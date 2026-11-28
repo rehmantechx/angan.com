@@ -109,7 +109,6 @@ export const PROJECT_DETAILS: Record<string, ProjectDetails> = {
     photos: [
       { file: "urban-drone.jpg", caption: "Urban City aerial view" },
       { file: "urban-golf.jpg", caption: "Urban City golf course" },
-      { file: "urban-mosque.jpg", caption: "Urban City Grand Mosque" },
     ],
     facts: [
       { label: "Location", value: "Lahore" },
