@@ -2604,14 +2604,18 @@ function WalkInLeadForm({ onCancel, onDone }: { onCancel: () => void; onDone: ()
       <div className="absolute inset-0 bg-black/50" onClick={onCancel} />
       <form onSubmit={submit} noValidate className="relative bg-white rounded-lg w-full max-w-md max-h-[90vh] overflow-y-auto shadow-lg p-5 grid gap-3">
         <h3 className="font-bold text-lg text-navy">Log walk-in / phone lead</h3>
-        <label className="text-sm font-semibold">Name
-          <input value={name} onChange={(e) => { setName(e.target.value); if (nameErr) setNameErr(""); }} placeholder="Ahmed Raza" aria-invalid={!!nameErr} className={inputCls + " mt-1 font-normal"} />
+        <div>
+          <label className="text-sm font-semibold">Name
+            <input value={name} onChange={(e) => { setName(e.target.value); if (nameErr) setNameErr(""); }} placeholder="Ahmed Raza" aria-invalid={!!nameErr} className={inputCls + " mt-1 font-normal"} />
+          </label>
           {nameErr ? <span role="alert" className="text-red-700 text-sm font-normal block mt-1">{nameErr}</span> : null}
-        </label>
-        <label className="text-sm font-semibold">Phone
-          <input value={phone} onChange={(e) => { setPhone(e.target.value); if (phoneErr) setPhoneErr(""); }} placeholder="+92 300 1234567" inputMode="tel" aria-invalid={!!phoneErr} className={inputCls + " mt-1 font-normal"} />
+        </div>
+        <div>
+          <label className="text-sm font-semibold">Phone
+            <input value={phone} onChange={(e) => { setPhone(e.target.value); if (phoneErr) setPhoneErr(""); }} placeholder="+92 300 1234567" inputMode="tel" aria-invalid={!!phoneErr} className={inputCls + " mt-1 font-normal"} />
+          </label>
           {phoneErr ? <span role="alert" className="text-red-700 text-sm font-normal block mt-1">{phoneErr}</span> : null}
-        </label>
+        </div>
         <label className="text-sm font-semibold">What they asked for
           <input value={asked} onChange={(e) => setAsked(e.target.value)} placeholder="2-bed flat in DHA Lahore" className={inputCls + " mt-1 font-normal"} />
         </label>
