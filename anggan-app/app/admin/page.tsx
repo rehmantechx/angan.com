@@ -1569,12 +1569,14 @@ function ProjectForm({ initial, onCancel, onSave }: { initial?: Project; onCance
   );
 }
 
-// FIX-08: agency add/edit form. Logo is a file name from the site
-// (partner-*.png/jpg in public/img) or a photo link, both optional;
-// a missing logo shows the navy monogram, never a fake logo.
+// FIX-08: agency add/edit form. Logo is upload only: the office
+// uploads a real logo photo. A missing logo shows the navy circle
+// with the agency initials, never a fake logo. An agency saved
+// earlier with a plain file name keeps working: the logo value is
+// passed through untouched and the preview maps a bare name to
+// /img/.
 function AgencyForm({ initial, onCancel, onSave }: { initial?: Agency; onCancel: () => void; onSave: (a: Agency) => Promise<void> | void }) {
   const [name, setName] = useState(initial?.name || "");
-  const [logo, setLogo] = useState(initial?.logo || "");
   const [logoUrl, setLogoUrl] = useState(initial?.logoUrl || "");
   const [link, setLink] = useState(initial?.link || "");
   const [saving, setSaving] = useState(false);
@@ -1583,7 +1585,9 @@ function AgencyForm({ initial, onCancel, onSave }: { initial?: Agency; onCancel:
     e.preventDefault();
     if (!name.trim() || saving) return;
     setSaving(true);
-    Promise.resolve(onSave({ id: initial?.id || newId, name: name.trim(), logo: logo.trim(), logoUrl: logoUrl.trim() || undefined, link: link.trim() || undefined })).finally(() => setSaving(false));
+    // The old plain file name (partner-*.png in /img), if the agency
+    // was saved with one, passes through untouched.
+    Promise.resolve(onSave({ id: initial?.id || newId, name: name.trim(), logo: initial?.logo || "", logoUrl: logoUrl.trim() || undefined, link: link.trim() || undefined })).finally(() => setSaving(false));
   }
   return (
     <form onSubmit={submit} className="border border-navy rounded-lg p-4 mt-4 bg-white grid gap-3 w-full max-w-xl min-w-0">
@@ -1591,16 +1595,13 @@ function AgencyForm({ initial, onCancel, onSave }: { initial?: Agency; onCancel:
       <label className="text-sm font-semibold">Agency name
         <input required value={name} onChange={(e) => setName(e.target.value)} placeholder="Agency name, for example ADARSH Associates" className={inputCls + " mt-1 font-normal"} />
       </label>
-      <label className="text-sm font-semibold">Logo file, optional
-        <input value={logo} onChange={(e) => setLogo(e.target.value)} placeholder="Logo file, for example partner-adarsh.png" className={inputCls + " mt-1 font-normal"} />
-      </label>
       <div>
-        <ImageUploadField value={logoUrl} onChange={setLogoUrl} folder="agencies" label="Logo upload or link, optional" />
+        <ImageUploadField value={logoUrl} onChange={setLogoUrl} folder="agencies" label="Logo photo, optional" />
       </div>
-      <label className="text-sm font-semibold">Website link, optional
-        <input value={link} onChange={(e) => setLink(e.target.value)} placeholder="Link, optional, for example https://example.com. Empty means the agency tile links to /contact." className={inputCls + " mt-1 font-normal"} />
+      <label className="text-sm font-semibold">Website, optional
+        <input value={link} onChange={(e) => setLink(e.target.value)} placeholder="Agency website" className={inputCls + " mt-1 font-normal"} />
       </label>
-      <p className="text-sm text-gray-600">Leave both logo fields empty and the agency shows a navy monogram with its initials.</p>
+      <p className="text-sm text-gray-600">Empty means the agency tile links to Contact.</p>
       <div className="flex gap-2">
         <button disabled={saving} className={btnRed + " disabled:opacity-50"}>{saving ? "Saving..." : "Save agency"}</button>
         <button type="button" disabled={saving} className={btnLine + " disabled:opacity-50"} onClick={onCancel}>Cancel</button>
@@ -2529,7 +2530,7 @@ function ListingForm({ initial, onCancel, onSave }: { initial?: Listing; onCance
       </label>
       <label className="text-sm font-semibold">Photo
         <select value={REAL_PHOTOS.includes(photo) ? photo : ""} onChange={(e) => setPhoto(e.target.value)} aria-label="Photo" className={inputCls + " mt-1 font-normal"}>
-          <option value="">No photo, or paste a photo link below</option>
+          <option value="">No photo</option>
           {REAL_PHOTOS.filter(Boolean).map((p) => <option key={p} value={p}>{photoLabel(p)}</option>)}
         </select>
       </label>
@@ -2539,9 +2540,9 @@ function ListingForm({ initial, onCancel, onSave }: { initial?: Listing; onCance
             picked above, the same as the Edit Project form. Passing ""
             here used to hide the preview for every real site photo, so
             the modal showed only the file name string. */}
-        <ImageUploadField value={photo} onChange={setPhoto} folder="listings" label="Photo upload or link, optional" />
+        <ImageUploadField value={photo} onChange={setPhoto} folder="listings" label="Photo, optional" />
       </div>
-      <p className="text-sm text-gray-600">Pick a real photo from the site above, upload a new photo, or paste a photo link. Uploaded photos go to Cloudinary and show on the site once you save.</p>
+      <p className="text-sm text-gray-600">Pick a real photo above, or upload a new photo. It shows on the site once you save.</p>
       {/* DASHBOARD EASY, 28 Nov 2026: the Google-only fields sit behind
           a closed toggle, so the main form is shorter. Same fields,
           same values, same save. */}

@@ -2,7 +2,7 @@
 // SECURITY 27 Nov 2026: the photo upload used an UNSIGNED Cloudinary
 // preset, so anyone who read the cloud name and preset name out of the
 // public JavaScript could upload images into the account (only images,
-// jpg/png/webp, 5 MB, into the anngan folder, but still: they could fill
+// jpg/png/webp, 20 MB, into the anngan folder, but still: they could fill
 // the free quota and break uploads for the office). This route signs
 // uploads with the Cloudinary API secret instead, so the browser never
 // sees the secret and Cloudinary only accepts uploads this server

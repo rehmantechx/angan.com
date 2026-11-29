@@ -13,7 +13,7 @@
 //      NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME
 //      NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET
 //    The preset must be Signing mode Unsigned, folder anngan, allowed
-//    formats jpg/png/webp, max 5 MB. Upload POSTs the file to
+//    formats jpg/png/webp, max 20 MB. Upload POSTs the file to
 //    https://api.cloudinary.com/v1_1/<cloud>/image/upload and the
 //    returned secure_url is saved in Firestore like any URL.
 //    SECURITY: anyone who reads the cloud name and preset name out of
@@ -25,14 +25,22 @@
 //    the Blaze plan (a card on file), which the owner has NOT
 //    approved. Until then this path throws the honest blocked message.
 // 4. If neither is set up, uploadImage throws UPLOAD_NOT_CONFIGURED,
-//    the dashboard shows that plainly, and the image URL field stays
-//    the fallback. Never invent a fake upload, never store a
-//    local-only path the live site cannot serve, never enable Blaze,
-//    never add a card, never pay anything.
+//    the dashboard shows that plainly. Never invent a fake upload,
+//    never store a local-only path the live site cannot serve, never
+//    enable Blaze, never add a card, never pay anything.
+//
+// QUALITY, 29 Nov 2026 (user order: never lower a photo's quality):
+// the original file is sent as it is. No resize, no compression,
+// no crop, no transformation anywhere in this file, in
+// ImageUploadField, or in the upload-signature route: the file goes
+// straight into the FormData and up to Cloudinary, and the
+// Cloudinary preset has no transformation set. The only limit is
+// size: photos up to 20 MB are accepted, so high-resolution phone
+// photos upload as they are.
 import { getFirebaseStorage } from "./firebase";
 
 export const UPLOAD_NOT_CONFIGURED =
-  "Photo upload is not set up yet. It needs a free Cloudinary account: create one, add an Unsigned upload preset, then set NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME and NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET in .env.local and in Vercel. Until then, paste an image URL below, or a file already on the site such as /img/mgh-lake-aerial.jpg. Firebase Storage is not an option without the Blaze plan (a card on file), which the owner has not approved.";
+  "Photo upload is not ready yet. Please tell the office so it can be set up. You cannot add photos until then.";
 
 export const UPLOAD_BLOCKED_MESSAGE = UPLOAD_NOT_CONFIGURED;
 
@@ -47,7 +55,7 @@ export function uploadConfigured(): boolean {
   return cloudinaryConfigured();
 }
 
-const MAX_BYTES = 5 * 1024 * 1024;
+const MAX_BYTES = 20 * 1024 * 1024;
 
 function safeName(name: string): string {
   return name
@@ -124,11 +132,7 @@ async function uploadToCloudinary(file: File, folder: string): Promise<string> {
     data = {};
   }
   if (!res.ok || !data.secure_url) {
-    throw new Error(
-      "Cloudinary upload failed: " +
-        (data.error?.message || "check the cloud name and upload preset, the preset must be Unsigned.") +
-        " The photo was not saved."
-    );
+    throw new Error("Photo upload failed. Please try again. If it keeps failing, tell the office.");
   }
   return data.secure_url;
 }
@@ -146,7 +150,7 @@ export async function uploadImage(file: File, folder: string): Promise<string> {
     throw new Error("That photo is not a JPG, PNG or WebP file. The upload only accepts JPG, PNG and WebP.");
   }
   if (file.size > MAX_BYTES) {
-    throw new Error("That photo is over 5 MB. Choose a smaller photo, or compress it first.");
+    throw new Error("That photo is too big. Photos up to 20 MB are accepted. Please choose another photo.");
   }
   if (cloudinaryConfigured()) {
     return uploadToCloudinary(file, folder);
@@ -162,8 +166,8 @@ export async function uploadImage(file: File, folder: string): Promise<string> {
     const err = e as { code?: string; message?: string };
     // Storage not enabled, no bucket, or Blaze not approved: the SDK
     // answers storage/unknown, storage/unauthorized, or a 402/403/404.
-    // All of those mean the same thing to the office: blocked, use
-    // the free Cloudinary setup or paste a URL.
+    // All of those mean the same thing to the office: blocked, the
+    // upload needs to be set up first.
     if (
       (err.code || "").startsWith("storage/") ||
       /402|403|404|bucket|billing|blaze/i.test(err.message || "")

@@ -197,7 +197,7 @@ export default function CreateListingPage() {
             />
             <span className="text-sm text-gray-600">{uploading > 0 ? `Uploading ${uploading} photo${uploading > 1 ? "s" : ""}...` : "Choose photos from your phone or computer."}</span>
           </div>
-          <p className="text-sm text-gray-600 mt-2">JPG, PNG or WebP, up to 5 MB each. The first photo is the main photo buyers see first.</p>
+          <p className="text-sm text-gray-600 mt-2">JPG, PNG or WebP, up to 20 MB each. The first photo is the main photo buyers see first.</p>
           {photoErr ? <p role="alert" className="text-red-700 text-sm font-semibold mt-2">{photoErr}</p> : null}
         </div>
         <label className="text-sm font-semibold">Title

@@ -1,9 +1,11 @@
 // Image field for /admin: pick a photo from the computer or phone
-// and upload it, or paste an image URL. Upload is wired to the free
-// Cloudinary unsigned preset (lib/upload.ts). Until the owner sets
-// up the free Cloudinary account and preset, the upload shows a
-// clear setup message and the URL field stays the way to set a
-// photo. Never a fake upload, never a local-only path.
+// and upload it. Upload only, no photo link field: the office
+// uploads a real photo and the photo goes up as it is, full
+// quality, no resize and no compression (lib/upload.ts). The upload
+// is wired to the free Cloudinary unsigned preset. Until the owner
+// sets up the free Cloudinary account and preset, the upload shows
+// a clear setup message. Never a fake upload, never a local-only
+// path.
 "use client";
 import { useRef, useState } from "react";
 import { uploadImage, UPLOAD_BLOCKED_MESSAGE } from "../lib/upload";
@@ -94,16 +96,6 @@ export function ImageUploadField({
         <p role="alert" className="text-sm text-red-900 bg-red-50 border border-red-200 rounded-lg p-3">{error}</p>
       ) : null}
       {done ? <p role="status" className="text-sm text-green-900 bg-green-50 border border-green-200 rounded-lg p-3">{done}</p> : null}
-      <label className="text-sm font-semibold">Or paste a photo link
-        <input
-          value={value}
-          disabled={disabled}
-          onChange={(e) => onChange(e.target.value)}
-          placeholder="/img/photo.jpg or https://example.com/photo.jpg"
-          aria-label={label + ", photo link"}
-          className="border border-gray-300 rounded px-3 py-2 w-full min-w-0 mt-1 font-normal"
-        />
-      </label>
       {hint ? <p className="text-sm text-gray-600">{hint}</p> : null}
     </div>
   );
