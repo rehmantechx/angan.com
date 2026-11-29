@@ -1131,22 +1131,11 @@ export default function AdminPage() {
           ) : (
             <p className="text-sm text-gray-600 mt-2">Your role is View only. You can see agencies but not change them.</p>
           )}
-          <div className="grid gap-3 mt-2 sm:grid-cols-2 w-full max-w-full min-w-0">
-          {agencies.map((a, ai) => (
-            <div key={a.id} className="border rounded p-3 flex items-center gap-3 min-w-0 flex-wrap">
-              <AgencyAvatar agency={a} />
-              <span className="font-semibold min-w-0 break-words flex-1">{a.name}</span>
-              {canEdit ? (
-                <span className="flex gap-2 shrink-0">
-                  <button type="button" disabled={ai === 0} onClick={() => moveItem("agencies", a.id, -1)} aria-label={"Move " + a.name + " up"} title="Move up" className={btnLine + " disabled:opacity-40"}>&uarr;</button>
-                  <button type="button" disabled={ai === agencies.length - 1} onClick={() => moveItem("agencies", a.id, 1)} aria-label={"Move " + a.name + " down"} title="Move down" className={btnLine + " disabled:opacity-40"}>&darr;</button>
-                  <button className={btnLine} onClick={() => { setShowAgencyAdd(false); setAgencyEdit(a); }}>Edit</button>
-                  <button type="button" className={btnLine} disabled={deletingId === a.id} onClick={() => setConfirmDelete({ kind: "agency", id: a.id, label: a.name })}>{deletingId === a.id ? "Deleting..." : "Delete"}</button>
-                </span>
-              ) : null}
-            </div>
-          ))}
-        </div>
+          {/* AGENCIES FORM AT THE TOP, 29 Nov 2026: the Add/Edit form
+              used to sit below all 13 agency cards, so on a phone a
+              tap on Add agency looked like nothing happened. The form
+              now opens right under the Add agency button, so it is
+              visible at once. Same form, same save. */}
           {(showAgencyAdd || agencyEdit) && canEdit ? (
             <AgencyForm
               initial={agencyEdit || undefined}
@@ -1168,6 +1157,22 @@ export default function AdminPage() {
               }}
             />
           ) : null}
+          <div className="grid gap-3 mt-2 sm:grid-cols-2 w-full max-w-full min-w-0">
+          {agencies.map((a, ai) => (
+            <div key={a.id} className="border rounded p-3 flex items-center gap-3 min-w-0 flex-wrap">
+              <AgencyAvatar agency={a} />
+              <span className="font-semibold min-w-0 break-words flex-1">{a.name}</span>
+              {canEdit ? (
+                <span className="flex gap-2 shrink-0">
+                  <button type="button" disabled={ai === 0} onClick={() => moveItem("agencies", a.id, -1)} aria-label={"Move " + a.name + " up"} title="Move up" className={btnLine + " disabled:opacity-40"}>&uarr;</button>
+                  <button type="button" disabled={ai === agencies.length - 1} onClick={() => moveItem("agencies", a.id, 1)} aria-label={"Move " + a.name + " down"} title="Move down" className={btnLine + " disabled:opacity-40"}>&darr;</button>
+                  <button className={btnLine} onClick={() => { setShowAgencyAdd(false); setAgencyEdit(a); }}>Edit</button>
+                  <button type="button" className={btnLine} disabled={deletingId === a.id} onClick={() => setConfirmDelete({ kind: "agency", id: a.id, label: a.name })}>{deletingId === a.id ? "Deleting..." : "Delete"}</button>
+                </span>
+              ) : null}
+            </div>
+          ))}
+        </div>
         </div>
       )}
 
