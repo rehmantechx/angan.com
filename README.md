@@ -1,96 +1,89 @@
 # Anngan
 
-Anngan (anngan.com) is a real estate service based in Paragon City, Lahore, Pakistan.
-This is the coded rebuild of anngan.com as a clean, fast, multi-page static website.
-No WordPress, no framework, no build step.
+Anngan (anngan.com) is a real estate service based in Paragon City, Lahore,
+Pakistan. This repository holds the live website and its office dashboard.
+
+Live site: https://anngan.vercel.app (anngan.com points here once the domain
+is connected).
+
+## What it is
+
+- Public website: property listings, projects, societies guide, tools,
+  blogs, and contact. Everything on it is real: real listings, real
+  projects, real photos, no placeholder content.
+- Office dashboard: the office team manages listings, projects, enquiries,
+  and website content themselves, no developer needed.
 
 ## Tech stack
 
-- HTML5 + CSS3 + vanilla JavaScript, no framework
-- Multi-page static site, one `.html` file per page
-- GitHub Pages ready
-- SEO, AEO and GEO only in the page head: title, meta description, geo meta,
-  JSON-LD RealEstateAgent / WebSite schema. No visible SEO sections.
+- Next.js 14, React 18, TypeScript, Tailwind CSS, App Router
+- Firebase: Firestore (database) and Firebase Auth (office sign-in)
+- Cloudinary: photo uploads (free tier)
+- Vercel: hosting, every push to `main` deploys automatically
 
 ## Run locally
 
 ```bash
-python3 -m http.server 8000
+cd anggan-app
+npm install
+npm run dev
 ```
 
-Then open http://localhost:8000/ in a browser.
+Open http://localhost:3000.
 
-Or open `index.html` directly in a browser.
+## Environment variables
+
+Copy `anggan-app/.env.local.example` to `anggan-app/.env.local` and fill in
+the values from the Firebase console and the Cloudinary dashboard. Never
+commit `.env.local`. Eight variables: the six `NEXT_PUBLIC_FIREBASE_*`
+values plus `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME` and
+`NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET`.
 
 ## Project structure
 
 ```
-index.html                  Home, search first
-about.html                  About Anngan and FAQ
-projects.html               All 7 projects
-project-mgh.html            MGH Pakistan, Mangla
-project-global.html         Global Homes Lahore (Zam Zam City)
-project-alghani.html        Al Ghani Phase 7, Lahore
-project-urban.html          Urban City, Lahore
-project-chinatown.html      China Town, Lahore
-project-grain.html          Pak China Grain Market, Multan (Coming Soon)
-project-kashmir.html        Kashmir Modern City (Sold Out)
-properties.html             Listings
-agencies.html               Agencies and business partners
-blogs.html                  Latest news and blogs
-societies.html              Societies guide
-contact.html                Contact
-companies.html              Anngan Companies
-angan-tech.html             Angan Tech (Anngan Technologies Pvt. Ltd)
-angan-tech-*.html           One page per Angan Tech service (8 services)
-create.html                 Create a Listing (preview only, no server, no payment)
-assets/css/style.css        All styles, colours from anngan.com
-assets/js/main.js           Menu drawer, search, listing preview, fade-in
-assets/img/                 Real photos only, see SOURCES.md
-admin/index.html            Private dashboard, office team only, Phase 1
-admin/login.html            Temporary office login gate, see below
-admin/js/gate.js            Temporary passcode gate, CHANGE THIS before sharing
-admin/css/admin.css         Dashboard styles, white light theme
-admin/js/data.js            Dashboard data, real listings, projects, blogs
-admin/js/admin.js           Dashboard search, filter, add, edit, hide, delete
-admin/js/firebase-config.js Firebase placeholder, NOT connected yet
+anggan-app/               The live website and office dashboard
+  app/                    Pages and routes (public site, /admin, /office-login)
+  components/             Shared UI (cards, gallery, lightbox, forms)
+  lib/                    Data, search, auth, upload, formatting
+  public/img/             Real photos only
+  firestore.rules         Database rules (public reads, office-only writes)
+index.html, about.html…   Legacy static site (repo root), still live on
+                          GitHub Pages, kept for reference
+assets/                   Legacy static site files
+SOURCES.md                Photo sources
 ```
 
-## Dashboard, Phase 1, Day 1-2
+## Office dashboard
 
-The dashboard lives at `/admin/` in this same repo, live at
-`https://rehmantechx.github.io/angan.com/admin/` after a Pages rebuild.
-It opens at `admin/login.html` first. The dashboard is behind a
-TEMPORARY office passcode gate until Firebase login is connected in
-Day 3-4. The passcode is in `admin/js/gate.js` as
-`OFFICE_PASSCODE = "CHANGE-THIS-CODE"`. CHANGE THIS to a code only
-the office team knows before sharing the dashboard link, and do not
-use a password used anywhere else. This gate is not real security:
-anyone who can read the file can read the code, and it only stops a
-casual visitor in that browser session. It must be replaced by
-Firebase login, and the gate file deleted, in Day 3-4. Do not merge
-or share the admin link as secure until then.
-Firebase Auth and Firestore are Day 3-4 work, and
-`admin/js/firebase-config.js` holds placeholder values only.
-Until then, add, edit, hide and delete save in the browser only
-(localStorage). Angan Tech has 9 real service pages, so the dashboard
-shows 9. Counts everywhere are 12 listings (9 for sale, 3 for rent:
-Lahore 7, Rawalpindi 2, Karachi 1, Multan 1, Islamabad 1), 7
-projects, 13 agencies, 23 blogs, 9 Angan Tech services. The
-Rs 35,000,000 house is not counted as a listing: it has no photo and
-no published location.
+- Sign in at `/office-login` with an office email and password. Only the
+  CEO and the SEO accounts can sign in. There is no public link to the
+  login page.
+- The dashboard has 16 sections: Overview, Listings, Enquiries, Projects,
+  Societies, Agencies, Services, Companies, Blogs, Home page, Top photos,
+  About and team, Top bar and footer, Contact and legal, Office details,
+  Office staff.
+- A new listing needs at least 3 photos. New listings wait for approval
+  before they show on the public site.
 
-## Deploy on GitHub Pages
+## Data
 
-1. Push to the `main` branch.
-2. In the repository, go to Settings, Pages.
-3. Under Build and deployment, choose Deploy from a branch, branch `main`, folder `/ (root)`.
-4. Save. The site is live at `https://rehmantechx.github.io/angan.com/`.
+12 live listings (9 for sale, 3 for rent), 7 projects, 13 agencies,
+23 blogs, 9 services. All content is real. Two places still show
+"Photo coming soon" (Pak China Grain Market and Paragon City, Lahore)
+because no real photo exists for them yet.
+
+## Security
+
+- No WordPress. Security headers and a content security policy are set in
+  `next.config.js`.
+- Firestore rules allow public reads and office-only writes, with strict
+  validation on public enquiry submissions.
+- Photo uploads go through Cloudinary with file type and size guards.
 
 ## Colours
 
-Red #DD3333, dark blue #004274, active tab #005F90, inactive tab #2F96CD,
-bright blue #4FC9FF, gold #DDB78B, white header.
+Red #DD3333, dark blue #004274, gold #DDB78B.
 
 ## Contact
 
