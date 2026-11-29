@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { getProjects, getAgencies } from "../lib/db";
+import { getProjects, getListings, getAgencies } from "../lib/db";
 import { getSiteContent, projectCardSrc, cityCardSrc, DEFAULT_SITE_CONTENT, SiteContent } from "../lib/siteContent";
 import { Project, PROJECTS, LISTINGS, Agency, AGENCIES } from "../lib/seed";
 import { ListingCard } from "../components/ListingCard";
@@ -51,6 +51,14 @@ export default function Home() {
   // first paint, the background refresh replaces them only if live
   // data actually differs.
   const [projects, setProjects] = useState<Project[]>(PROJECTS);
+
+  // Stats in "Who is Anngan?" are counted from the live data, never
+  // typed in: projects, live listings and partner agencies follow
+  // /admin edits. Each count starts empty and only shows once its
+  // live value has loaded, so the first paint never shows a stale
+  // number (the old defaults said 13 partner agencies before the
+  // live count of 12 arrived). Same fix as /about, 29 Nov 2026.
+  const [counts, setCounts] = useState({ projects: null as number | null, listings: null as number | null, agencies: null as number | null });
 
   // Old-style search panel below the hero. It never renders listings
   // on home: submit goes to /properties with the filters in the URL.
@@ -165,8 +173,9 @@ export default function Home() {
     // loads the admin-set hero slides, banner images and agencies,
     // so an office edit shows with no code change and no redeploy.
     const refresh = () => {
-      getProjects().then((rows) => { if (rows.length > 0) setProjects(rows); });
-      getAgencies().then((rows) => { if (rows.length > 0) setAgencies(rows); });
+      getProjects().then((rows) => { setCounts((v) => ({ ...v, projects: rows.length })); if (rows.length > 0) setProjects(rows); });
+      getListings().then((rows) => { const n = rows.filter((l) => l.liveStatus === "live" && l.visible !== false).length; setCounts((v) => ({ ...v, listings: n })); }).catch(() => {});
+      getAgencies().then((rows) => { setCounts((v) => ({ ...v, agencies: rows.length })); if (rows.length > 0) setAgencies(rows); });
       getSiteContent().then((c) => {
         setContent(c);
         if (c.heroSlides.length > 0) {
@@ -720,7 +729,9 @@ export default function Home() {
                 shown at its natural ratio with object-contain, no crop,
                 no cut at the bottom. Same file /about uses. Nothing
                 else in this section changed: heading, name, title,
-                7/12/13 stats and Read our story button are untouched. */}
+                stats and Read our story button are untouched. (The
+                stats now show a dash until the live counts load,
+                29 Nov 2026, same fix as /about.) */}
             <Image src={ceoPhoto || "/img/ceo-flat.jpg"} alt="Muhammad Mahmood Cheema, Chairman and Chief Executive Officer, Anngan" width={1024} height={683} className="w-full md:w-[450px] h-auto object-contain object-top rounded-lg" loading="lazy" sizes="(max-width: 768px) 100vw, 450px" />
           </div>
           <div>
@@ -728,9 +739,9 @@ export default function Home() {
             <p className="font-bold text-navy mt-2">Muhammad Mahmood Cheema</p>
             <p className="text-sm text-gray-600">Chairman and Chief Executive Officer</p>
             <div className="flex gap-3 mt-4 flex-wrap">
-              <span className="border border-slate-200 rounded-lg px-3 py-2 bg-[#F4F7FA] shadow-sm inline-flex items-center gap-2 font-bold text-navy"><BuildingIcon size={20} /> {projects.length} Projects</span>
-              <span className="border border-slate-200 rounded-lg px-3 py-2 bg-[#F4F7FA] shadow-sm inline-flex items-center gap-2 font-bold text-navy"><HomeIcon size={20} /> {LISTINGS.filter((l) => l.liveStatus === "live").length} Properties</span>
-              <span className="border border-slate-200 rounded-lg px-3 py-2 bg-[#F4F7FA] shadow-sm inline-flex items-center gap-2 font-bold text-navy"><UsersIcon size={20} /> {agencies.length} Partner agencies</span>
+              <span className="border border-slate-200 rounded-lg px-3 py-2 bg-[#F4F7FA] shadow-sm inline-flex items-center gap-2 font-bold text-navy"><BuildingIcon size={20} /> {counts.projects === null ? "–" : counts.projects} Projects</span>
+              <span className="border border-slate-200 rounded-lg px-3 py-2 bg-[#F4F7FA] shadow-sm inline-flex items-center gap-2 font-bold text-navy"><HomeIcon size={20} /> {counts.listings === null ? "–" : counts.listings} Properties</span>
+              <span className="border border-slate-200 rounded-lg px-3 py-2 bg-[#F4F7FA] shadow-sm inline-flex items-center gap-2 font-bold text-navy"><UsersIcon size={20} /> {counts.agencies === null ? "–" : counts.agencies} Partner agencies</span>
             </div>
             <div className="flex gap-2 mt-4 flex-wrap">
               <Link href="/about" className="btn btn-red">Read our story</Link>
