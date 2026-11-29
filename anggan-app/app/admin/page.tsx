@@ -405,10 +405,13 @@ export default function AdminPage() {
       if (!isHide && !isShow) setMsg("Saved.");
       else setMsg(isHide ? "Listing hidden. It is gone from the site." : "Listing is live on the site.");
     } catch (err) {
-      const e = err as { message?: string };
+      const e = err as { message?: string; code?: string };
       setMsgError(true);
       console.error("Save failed:", e.message);
-      setMsg("Could not save. The signed-in user needs the Full access or Staff role.");
+      // The role hint is only true for a permission error. Any other
+      // failure (network, quota, bad data) gets the plain message, so
+      // the office is never told it is a role problem when it is not.
+      setMsg(e.code === "permission-denied" ? "Could not save. The signed-in user needs the Full access or Staff role." : "Could not save. Please try again.");
     }
     await reload();
   }
@@ -471,14 +474,13 @@ export default function AdminPage() {
       setMsgError(false);
       setMsg(target.kind === "listing" ? "Deleted. It is gone from the site too." : target.kind === "agency" ? "Agency deleted." : target.kind === "project" ? "Project deleted. It is gone from the site too." : target.kind === "blog" ? "Blog post deleted. It is gone from the site too." : target.kind === "service" ? "Service deleted. It is gone from the site too." : "Enquiry deleted.");
     } catch (err) {
-      const e = err as { message?: string };
+      const e = err as { message?: string; code?: string };
       setMsgError(true);
       console.error("Delete failed:", e.message);
-      setMsg(
-        "Could not delete " +
-          (target.kind === "listing" ? "the listing" : target.kind === "agency" ? "the agency" : target.kind === "project" ? "the project" : target.kind === "blog" ? "the blog post" : target.kind === "service" ? "the service" : "the enquiry") +
-          ". The signed-in user needs the Full access or Staff role. The item is still there, try again."
-      );
+      // The role hint is only true for a permission error. Any other
+      // failure gets the plain message, never a misleading role hint.
+      const itemName = target.kind === "listing" ? "the listing" : target.kind === "agency" ? "the agency" : target.kind === "project" ? "the project" : target.kind === "blog" ? "the blog post" : target.kind === "service" ? "the service" : "the enquiry";
+      setMsg(e.code === "permission-denied" ? "Could not delete " + itemName + ". The signed-in user needs the Full access or Staff role. The item is still there, try again." : "Could not delete " + itemName + ". Please try again.");
     } finally {
       setDeletingId(null);
     }
