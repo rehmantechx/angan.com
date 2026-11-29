@@ -98,9 +98,9 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
   bannerImages: DEFAULT_BANNER_IMAGES,
   aboutStory: DEFAULT_ABOUT_STORY,
   team: DEFAULT_TEAM,
-  // Empty means the built-in CEO photos apply: ceo-portrait-v2.jpg on
-  // home, ceo-flat.jpg on About. When the office sets a photo link in
-  // /admin, home and About both use it.
+  // Empty means the built-in CEO photo applies: ceo-flat.jpg, the full
+  // real photo, on home and on About. When the office sets a photo link
+  // in /admin, home and About both use it.
   ceoPhoto: "",
   socialLinks: DEFAULT_SOCIAL_LINKS,
   footerAbout: DEFAULT_FOOTER_ABOUT,
