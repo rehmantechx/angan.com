@@ -153,7 +153,8 @@ export default function CreateListingPage() {
       setDone(true);
     } catch (err) {
       const e2 = err as { message?: string };
-      setError("Could not send the listing: " + (e2.message || "please try again or call the office."));
+      console.error("Send listing failed:", e2.message);
+      setError("Could not send the listing. Please try again or call the office.");
     } finally {
       busyRef.current = false;
       setBusy(false);

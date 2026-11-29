@@ -39,7 +39,8 @@ export function EnquiryForm({ asked, compact, heading }: { asked: string; compac
       setDone(true);
     } catch (err) {
       const e2 = err as { message?: string };
-      setError("Could not send the enquiry: " + (e2.message || "please try again or call the office on +92 304 1111 698."));
+      console.error("Send enquiry failed:", e2.message);
+      setError("Could not send the enquiry. Please try again or call the office on +92 304 1111 698.");
     } finally {
       setBusy(false);
     }

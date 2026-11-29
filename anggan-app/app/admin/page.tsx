@@ -246,7 +246,8 @@ export default function AdminPage() {
     } catch (err) {
       const e2 = err as { message?: string };
       setMsgError(true);
-      setMsg("Could not save: " + (e2.message || "permission denied"));
+      console.error("Save failed:", e2.message);
+      setMsg("Could not save. Please try again.");
     }
   }
 
@@ -406,7 +407,8 @@ export default function AdminPage() {
     } catch (err) {
       const e = err as { message?: string };
       setMsgError(true);
-      setMsg("Could not save: " + (e.message || "permission denied") + " The signed-in user needs the Full access or Staff role.");
+      console.error("Save failed:", e.message);
+      setMsg("Could not save. The signed-in user needs the Full access or Staff role.");
     }
     await reload();
   }
@@ -428,7 +430,8 @@ export default function AdminPage() {
     } catch (err) {
       const e2 = err as { message?: string };
       setMsgError(true);
-      setMsg("Could not save " + p.name + ": " + (e2.message || "permission denied"));
+      console.error("Save failed:", e2.message);
+      setMsg("Could not save " + p.name + ". Please try again.");
       await reload();
     } finally {
       setSavingProjectId(null);
@@ -470,12 +473,11 @@ export default function AdminPage() {
     } catch (err) {
       const e = err as { message?: string };
       setMsgError(true);
+      console.error("Delete failed:", e.message);
       setMsg(
         "Could not delete " +
           (target.kind === "listing" ? "the listing" : target.kind === "agency" ? "the agency" : target.kind === "project" ? "the project" : target.kind === "blog" ? "the blog post" : target.kind === "service" ? "the service" : "the enquiry") +
-          ": " +
-          (e.message || "permission denied") +
-          " The signed-in user needs the Full access or Staff role. The item is still there, try again."
+          ". The signed-in user needs the Full access or Staff role. The item is still there, try again."
       );
     } finally {
       setDeletingId(null);
@@ -504,7 +506,8 @@ export default function AdminPage() {
     } catch (err) {
       const e2 = err as { message?: string };
       setMsgError(true);
-      setMsg("Could not save the order: " + (e2.message || "permission denied"));
+      console.error("Save order failed:", e2.message);
+      setMsg("Could not save the order. Please try again.");
       await reload();
     }
   }
@@ -835,7 +838,8 @@ export default function AdminPage() {
                     } catch (err) {
                       const e2 = err as { message?: string };
                       setMsgError(true);
-                      setMsg("Could not restore the missing listing: " + (e2.message || "permission denied"));
+                      console.error("Restore failed:", e2.message);
+                      setMsg("Could not restore the missing listing. Please try again.");
                     }
                     await reload();
                   }}
@@ -1008,7 +1012,8 @@ export default function AdminPage() {
                 } catch (err) {
                   const e2 = err as { message?: string };
                   setMsgError(true);
-                  setMsg("Could not save " + p.name + ": " + (e2.message || "permission denied"));
+                  console.error("Save failed:", e2.message);
+      setMsg("Could not save " + p.name + ". Please try again.");
                 }
               }}
             />
@@ -1079,7 +1084,8 @@ export default function AdminPage() {
                       } catch (err) {
                         const e2 = err as { message?: string };
                         setMsgError(true);
-                        setMsg("Could not save " + p.name + ": " + (e2.message || "permission denied"));
+                        console.error("Save failed:", e2.message);
+      setMsg("Could not save " + p.name + ". Please try again.");
                       } finally {
                         setSavingProjectId(null);
                       }
@@ -1128,7 +1134,8 @@ export default function AdminPage() {
                 } catch (err) {
                   const e2 = err as { message?: string };
                   setMsgError(true);
-                  setMsg("Could not save the blog post: " + (e2.message || "permission denied"));
+                  console.error("Save blog failed:", e2.message);
+                  setMsg("Could not save the blog post. Please try again.");
                 }
               }}
             />
@@ -1196,7 +1203,8 @@ export default function AdminPage() {
                 } catch (err) {
                   const e2 = err as { message?: string };
                   setMsgError(true);
-                  setMsg("Could not save the agency: " + (e2.message || "permission denied"));
+                  console.error("Save agency failed:", e2.message);
+                  setMsg("Could not save the agency. Please try again.");
                 }
                 setAgencyEdit(null);
                 setShowAgencyAdd(false);
@@ -1247,7 +1255,8 @@ export default function AdminPage() {
                 } catch (err) {
                   const e2 = err as { message?: string };
                   setMsgError(true);
-                  setMsg("Could not save " + sv.name + ": " + (e2.message || "permission denied"));
+                  console.error("Save service failed:", e2.message);
+                  setMsg("Could not save " + sv.name + ". Please try again.");
                 }
               }}
             />
@@ -1293,7 +1302,8 @@ export default function AdminPage() {
               } catch (err) {
                 const e2 = err as { message?: string };
                 setMsgError(true);
-                setMsg("Could not save the hero and banners: " + (e2.message || "permission denied"));
+                console.error("Save top photos failed:", e2.message);
+                setMsg("Could not save the top photos. Please try again.");
               }
             }}
           />
@@ -1318,7 +1328,8 @@ export default function AdminPage() {
               } catch (err) {
                 const e2 = err as { message?: string };
                 setMsgError(true);
-                setMsg("Could not save the About page: " + (e2.message || "permission denied"));
+                console.error("Save About failed:", e2.message);
+                setMsg("Could not save the About page. Please try again.");
               }
             }}
           />
@@ -1417,7 +1428,8 @@ export default function AdminPage() {
             } catch (err) {
               const e2 = err as { message?: string };
               setMsgError(true);
-              setMsg("Could not update the staff role: " + (e2.message || "permission denied"));
+              console.error("Update staff role failed:", e2.message);
+              setMsg("Could not update the staff role. Please try again.");
             }
           }}
         />
