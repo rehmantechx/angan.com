@@ -110,7 +110,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   async function signInGoogle(): Promise<string | null> {
     const auth = await getFirebaseAuth();
-    if (!auth) return "Firebase is not connected. Fill in .env.local first.";
+    if (!auth) return "Not connected. Please tell the office.";
     try {
       const { GoogleAuthProvider, signInWithPopup } = await import("firebase/auth");
       await signInWithPopup(auth, new GoogleAuthProvider());
@@ -130,7 +130,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // a plain wrong-email-or-password error, never a fake credential.
   async function signInEmail(email: string, password: string): Promise<string | null> {
     const auth = await getFirebaseAuth();
-    if (!auth) return "Firebase is not connected. Fill in .env.local first.";
+    if (!auth) return "Not connected. Please tell the office.";
     try {
       const { signInWithEmailAndPassword, signOut: fbSignOut } = await import("firebase/auth");
       const cred = await signInWithEmailAndPassword(auth, email.trim(), password);
@@ -142,7 +142,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return null;
     } catch (e) {
       const err = e as { code?: string; message?: string };
-      if (err.code === "auth/operation-not-allowed") return "Email and password sign-in is not enabled yet in the Firebase console. Enable it under Authentication, Sign-in method.";
+      if (err.code === "auth/operation-not-allowed") return "Email and password sign-in is not turned on yet. Please tell the office.";
       if (err.code === "auth/too-many-requests") return "Too many tries. Wait a bit and try again.";
       if (err.code === "auth/invalid-credential" || err.code === "auth/user-not-found" || err.code === "auth/wrong-password" || err.code === "auth/invalid-email") return "Wrong email or password.";
       return err.message || "Sign-in failed.";

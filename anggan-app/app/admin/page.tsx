@@ -81,6 +81,54 @@ const TAB_GROUPS: { label: string; tabs: Tab[] }[] = [
 
 const PROJECT_STATUSES: ProjectStatus[] = ["Available", "Coming Soon", "Sold Out"];
 
+// PLAIN WORDS, 29 Nov 2026: where a card, chip or button goes is a
+// choice list, never a typed page address. The office picks plain
+// words ("Lahore listings", "MGH Pakistan") and the saved address
+// is stored. A saved address that is not in the list still works:
+// it shows as "Saved page" and is kept as it is.
+const PAGE_CHOICES: { value: string; label: string }[] = [
+  { value: "/properties", label: "All listings" },
+  { value: "/properties?city=Lahore", label: "Lahore listings" },
+  { value: "/properties?city=Karachi", label: "Karachi listings" },
+  { value: "/properties?city=Rawalpindi", label: "Rawalpindi listings" },
+  { value: "/properties?city=Multan", label: "Multan listings" },
+  { value: "/properties?city=Islamabad", label: "Islamabad listings" },
+  { value: "/properties?q=DHA", label: "DHA listings" },
+  { value: "/properties?q=Bahria", label: "Bahria listings" },
+  { value: "/projects/proj-1", label: "MGH Pakistan" },
+  { value: "/projects/proj-2", label: "Global Homes Lahore" },
+  { value: "/projects/proj-3", label: "Al Ghani Phase 7" },
+  { value: "/projects/proj-4", label: "Urban City" },
+  { value: "/projects/proj-5", label: "China Town" },
+  { value: "/projects/proj-6", label: "Pak China Grain Market" },
+  { value: "/projects/proj-7", label: "Kashmir Modern City" },
+  { value: "/contact", label: "Contact page" },
+];
+const COMPANY_CHOICES: { value: string; label: string }[] = [
+  { value: "/contact", label: "Contact page" },
+  { value: "/services", label: "Services page" },
+  { value: "/companies", label: "Companies page" },
+  { value: "tel:+923041111698", label: "Call the office" },
+];
+
+function DestinationSelect({ value, onChange, choices, label, disabled }: { value: string; onChange: (v: string) => void; choices: { value: string; label: string }[]; label: string; disabled?: boolean }) {
+  const listed = choices.some((c) => c.value === value);
+  return (
+    <label className="text-sm font-semibold">{label}
+      <select
+        value={listed ? value : "__saved__"}
+        disabled={disabled}
+        onChange={(e) => { if (e.target.value !== "__saved__") onChange(e.target.value); }}
+        aria-label={label}
+        className={inputCls + " mt-1 font-normal"}
+      >
+        {!listed && value ? <option value="__saved__">Saved page</option> : null}
+        {choices.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
+      </select>
+    </label>
+  );
+}
+
 const inputCls = "border border-gray-300 rounded px-3 py-2 w-full min-w-0";
 const btnRed = "bg-anngan text-white px-3 py-2.5 rounded min-h-[48px] inline-flex items-center text-sm";
 const btnNavy = "bg-navy text-white px-3 py-2.5 rounded min-h-[48px] inline-flex items-center text-sm";
@@ -189,7 +237,7 @@ export default function AdminPage() {
   // Save helper for the site-content tabs: one place, same toast
   // and error text everywhere, so a failed save is never silent.
   async function saveContentTab(c: SiteContent, done: string) {
-    if (isDemo) { setMsg("Demo mode, view only. Changes are not saved."); return; }
+    if (isDemo) { setMsg("Practice view only. Changes are not saved."); return; }
     try {
       await saveSiteContent(c);
       setSiteContent(c);
@@ -333,7 +381,7 @@ export default function AdminPage() {
 
   async function doSave(l: Listing) {
     if (isDemo) {
-      setMsg("Demo mode, view only. Changes are not saved.");
+      setMsg("Practice view only. Changes are not saved.");
       return;
     }
     // CRUD-02: update the row in local state at once, so Hide / Show
@@ -347,14 +395,14 @@ export default function AdminPage() {
       return [l, ...prev];
     });
     setMsgError(false);
-    if (isHide) setMsg("Listing hidden. It is gone from the public site.");
-    else if (isShow) setMsg("Listing is live on the public site.");
+    if (isHide) setMsg("Listing hidden. It is gone from the site.");
+    else if (isShow) setMsg("Listing is live on the site.");
     try {
       await saveListing(l);
       setEdit(null);
       setShowAdd(false);
-      if (!isHide && !isShow) setMsg("Saved. The public site uses the same data, so it updates too.");
-      else setMsg(isHide ? "Listing hidden. It is gone from the public site." : "Listing is live on the public site.");
+      if (!isHide && !isShow) setMsg("Saved.");
+      else setMsg(isHide ? "Listing hidden. It is gone from the site." : "Listing is live on the site.");
     } catch (err) {
       const e = err as { message?: string };
       setMsgError(true);
@@ -368,7 +416,7 @@ export default function AdminPage() {
   // changed a local draft and was lost if the office left the tab
   // without pressing Save project.
   async function saveProjectStatus(p: Project, status: ProjectStatus) {
-    if (isDemo) { setMsg("Demo mode, view only. Changes are not saved."); return; }
+    if (isDemo) { setMsg("Practice view only. Changes are not saved."); return; }
     setSavingProjectId(p.id);
     const updated: Project = { ...p, status };
     setProjects((prev) => prev.map((x) => (x.id === p.id ? updated : x)));
@@ -398,7 +446,7 @@ export default function AdminPage() {
     setConfirmDelete(null);
     if (isDemo) {
       setMsgError(false);
-      setMsg("Demo mode, view only. Changes are not saved.");
+      setMsg("Practice view only. Changes are not saved.");
       return;
     }
     setDeletingId(target.id);
@@ -418,7 +466,7 @@ export default function AdminPage() {
       else if (target.kind === "service") await deleteService(target.id);
       else await deleteEnquiry(target.id);
       setMsgError(false);
-      setMsg(target.kind === "listing" ? "Deleted. It is gone from the public site too." : target.kind === "agency" ? "Agency deleted." : target.kind === "project" ? "Project deleted. It is gone from the public site too." : target.kind === "blog" ? "Blog post deleted. It is gone from the public site too." : target.kind === "service" ? "Service deleted. It is gone from the public site too." : "Enquiry deleted.");
+      setMsg(target.kind === "listing" ? "Deleted. It is gone from the site too." : target.kind === "agency" ? "Agency deleted." : target.kind === "project" ? "Project deleted. It is gone from the site too." : target.kind === "blog" ? "Blog post deleted. It is gone from the site too." : target.kind === "service" ? "Service deleted. It is gone from the site too." : "Enquiry deleted.");
     } catch (err) {
       const e = err as { message?: string };
       setMsgError(true);
@@ -439,7 +487,7 @@ export default function AdminPage() {
   // Swaps the two rows in local state at once, then saves the new
   // order, so the change is visible immediately and survives reload.
   async function moveItem(kind: "projects" | "agencies" | "services", id: string, dir: number) {
-    if (isDemo) { setMsg("Demo mode, view only. Changes are not saved."); return; }
+    if (isDemo) { setMsg("Practice view only. Changes are not saved."); return; }
     const list = kind === "projects" ? projects : kind === "agencies" ? agencies : services;
     const i = list.findIndex((x) => x.id === id);
     const j = i + dir;
@@ -452,7 +500,7 @@ export default function AdminPage() {
     try {
       await saveOrder(kind, next.map((x) => x.id));
       setMsgError(false);
-      setMsg("Order saved. The public site shows the new order.");
+      setMsg("Order saved.");
     } catch (err) {
       const e2 = err as { message?: string };
       setMsgError(true);
@@ -562,7 +610,7 @@ export default function AdminPage() {
           and the notice is gone. */}
       {!noticeDismissed && !uploadConfigured() ? (
         <div className="bg-amber-50 border border-amber-200 text-amber-900 text-sm rounded-xl px-4 py-2.5 mt-4 flex gap-3 items-start">
-          <p className="flex-1 min-w-0">Photo upload is not set up yet, it needs a free Cloudinary account and upload preset. Until then, use the photo link field under each upload button.</p>
+          <p className="flex-1 min-w-0">Photo upload is not ready yet. Please tell the office.</p>
           <button type="button" onClick={() => setNoticeDismissed(true)} aria-label="Dismiss photo upload notice" className="shrink-0 px-2 py-1 rounded hover:bg-black/10 min-h-[32px] min-w-[32px] inline-flex items-center justify-center">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" /></svg>
           </button>
@@ -574,28 +622,28 @@ export default function AdminPage() {
           office user. */}
       {isDemo ? (
         <div className="bg-amber-100 text-amber-900 text-sm rounded p-3 mt-3 flex gap-3 items-center flex-wrap">
-          <span className="flex-1 min-w-0 break-words">Demo mode, view only. Changes are not saved. Sign in with an authorized office account for the real office dashboard.</span>
+          <span className="flex-1 min-w-0 break-words">Practice view only. Changes are not saved. Sign in with an office account for the real dashboard.</span>
           <button
             className="bg-navy text-white px-3 py-2 rounded min-h-[48px] inline-flex items-center text-sm"
             onClick={async () => { await signOut(); router.push("/office-login"); }}
           >
-            Exit demo
+            Sign in
           </button>
         </div>
       ) : null}
       {user.role === "View only" && !isDemo && firebaseOn() ? (
         <p className="bg-amber-100 text-amber-900 text-sm rounded p-3 mt-3">
-          Your role is View only. You can look but not change anything. Ask the CEO to change your role in the Staff tab.
+          You can look but not change anything. Ask the CEO to change your role.
         </p>
       ) : null}
       {!isDemo && !firebaseOn() ? (
         <p className="bg-amber-100 text-amber-900 text-sm rounded p-3 mt-3">
-          Not connected. Changes save in this browser only, not online.
+          Not connected. Changes save on this device only.
         </p>
       ) : null}
       {!isDemo && firebaseOn() ? (
         <p className="bg-green-50 text-green-900 text-sm rounded p-3 mt-3">
-          Connected. Changes save online and show on the public site.
+          Connected. Changes save and show on the site.
         </p>
       ) : null}
       {/* CRUD-07: the toast is fixed at the bottom of the screen, so
@@ -663,7 +711,7 @@ export default function AdminPage() {
           {/* DASHBOARD EASY, 28 Nov 2026: the number cards are buttons.
               Tap one to open that section, instead of finding the tab
               in the sidebar. */}
-          <button type="button" onClick={() => setTab("Listings")} className="border border-slate-200 rounded-lg p-4 text-left bg-white shadow-sm hover:border-navy hover:shadow"><p className="text-2xl font-bold text-navy">{live.length}</p><p>Live listings on the public site</p></button>
+          <button type="button" onClick={() => setTab("Listings")} className="border border-slate-200 rounded-lg p-4 text-left bg-white shadow-sm hover:border-navy hover:shadow"><p className="text-2xl font-bold text-navy">{live.length}</p><p>Live listings</p></button>
           <button type="button" onClick={() => setTab("Listings")} className="border border-slate-200 rounded-lg p-4 text-left bg-white shadow-sm hover:border-navy hover:shadow"><p className="text-2xl font-bold text-navy">{pending.length}</p><p>Waiting for approval</p></button>
           <button type="button" onClick={() => setTab("Listings")} className="border border-slate-200 rounded-lg p-4 text-left bg-white shadow-sm hover:border-navy hover:shadow"><p className="text-2xl font-bold text-navy">{hidden.length}</p><p>Hidden listings</p></button>
           <button type="button" onClick={() => setTab("Enquiries")} className="border border-slate-200 rounded-lg p-4 text-left bg-white shadow-sm hover:border-navy hover:shadow"><p className="text-2xl font-bold text-navy">{enquiries.length}</p><p>Enquiries ({newEnq} new)</p></button>
@@ -686,52 +734,52 @@ export default function AdminPage() {
                 shows while counts are still loading. */}
             {firebaseOn() && !isDemo && !seeded && !loadingData ? (
               <button className={btnNavy + " mt-3"} onClick={async () => { setMsg(await seedFirestore()); await reload(); }}>
-                Upload seed data to Firestore
+                Add the starting data
               </button>
             ) : null}
           </div>
           <div className="border border-slate-200 rounded-lg p-4 sm:col-span-2 lg:col-span-4 bg-white shadow-sm">
-            <p className="font-bold">Website content, no code needed</p>
-            <p className="text-sm text-gray-600 mt-1">Change these here and they show on the live site straight away. Every photo field has an upload button: pick a real photo from your computer or phone.</p>
+            <p className="font-bold">Website content</p>
+            <p className="text-sm text-gray-600 mt-1">Change it here and it shows on the site straight away.</p>
             <div className="grid gap-2 mt-3 sm:grid-cols-2 lg:grid-cols-4">
               <div className="border border-slate-200 rounded-lg p-3 flex flex-col justify-between bg-white shadow-sm">
                 <p className="font-semibold text-sm">Top photos</p>
-                <p className="text-sm text-gray-600 mt-1">Home hero photos, title and tagline.</p>
+                <p className="text-sm text-gray-600 mt-1">Home photos and title.</p>
                 <button className={btnNavy + " mt-auto self-start"} onClick={() => setTab("Hero")}>Edit top photos</button>
               </div>
               <div className="border border-slate-200 rounded-lg p-3 flex flex-col justify-between bg-white shadow-sm">
                 <p className="font-semibold text-sm">About</p>
-                <p className="text-sm text-gray-600 mt-1">Our Story text and Our Team members.</p>
+                <p className="text-sm text-gray-600 mt-1">Story and team.</p>
                 <button className={btnNavy + " mt-auto self-start"} onClick={() => setTab("About")}>Edit About</button>
               </div>
               <div className="border border-slate-200 rounded-lg p-3 flex flex-col justify-between bg-white shadow-sm">
                 <p className="font-semibold text-sm">Projects</p>
-                <p className="text-sm text-gray-600 mt-1">Project status and card photo.</p>
+                <p className="text-sm text-gray-600 mt-1">Status and photo.</p>
                 <button className={btnNavy + " mt-auto self-start"} onClick={() => setTab("Projects")}>Edit projects</button>
               </div>
               <div className="border border-slate-200 rounded-lg p-3 flex flex-col justify-between bg-white shadow-sm">
                 <p className="font-semibold text-sm">Partner agencies</p>
-                <p className="text-sm text-gray-600 mt-1">Agency name, logo and website link.</p>
+                <p className="text-sm text-gray-600 mt-1">Name, logo and website.</p>
                 <button className={btnNavy + " mt-auto self-start"} onClick={() => setTab("Agencies")}>Edit agencies</button>
               </div>
               <div className="border border-slate-200 rounded-lg p-3 flex flex-col justify-between bg-white shadow-sm">
                 <p className="font-semibold text-sm">Top bar and footer</p>
-                <p className="text-sm text-gray-600 mt-1">Social links, footer text and copyright.</p>
+                <p className="text-sm text-gray-600 mt-1">Social links and footer.</p>
                 <button className={btnNavy + " mt-auto self-start"} onClick={() => setTab("Header")}>Edit top bar and footer</button>
               </div>
               <div className="border border-slate-200 rounded-lg p-3 flex flex-col justify-between bg-white shadow-sm">
                 <p className="font-semibold text-sm">Home sections</p>
-                <p className="text-sm text-gray-600 mt-1">Section headings, city cards and societies strip.</p>
+                <p className="text-sm text-gray-600 mt-1">Headings and city cards.</p>
                 <button className={btnNavy + " mt-auto self-start"} onClick={() => setTab("Home")}>Edit home sections</button>
               </div>
               <div className="border border-slate-200 rounded-lg p-3 flex flex-col justify-between bg-white shadow-sm">
                 <p className="font-semibold text-sm">Societies and companies</p>
-                <p className="text-sm text-gray-600 mt-1">Societies guide and group companies.</p>
+                <p className="text-sm text-gray-600 mt-1">Societies and companies.</p>
                 <button className={btnNavy + " mt-auto self-start"} onClick={() => setTab("Societies")}>Edit societies</button>
               </div>
               <div className="border border-slate-200 rounded-lg p-3 flex flex-col justify-between bg-white shadow-sm">
                 <p className="font-semibold text-sm">Services</p>
-                <p className="text-sm text-gray-600 mt-1">Service names and notes.</p>
+                <p className="text-sm text-gray-600 mt-1">Names and notes.</p>
                 <button className={btnNavy + " mt-auto self-start"} onClick={() => setTab("Services")}>Edit services</button>
               </div>
             </div>
@@ -746,14 +794,14 @@ export default function AdminPage() {
             {canEdit ? (
               <button className={btnRed} onClick={() => { setEdit(null); setShowAdd(true); }}>Add listing</button>
             ) : (
-              <p className="text-sm text-gray-600">Your role is View only. You can see listings but not change them.</p>
+              <p className="text-sm text-gray-600">You can look but not change anything.</p>
             )}
             <Link href="/properties" className={btnLine}>See public site</Link>
           </div>
           {pending.length > 0 ? (
             <div className="mt-4">
               <h2 className="font-bold text-lg">Waiting for approval ({pending.length})</h2>
-              <p className="text-sm text-gray-600">These do not show on the public site until approved.</p>
+              <p className="text-sm text-gray-600">They show on the site after approval.</p>
               {pending.map((l) => (
                 <div key={l.id} className="border rounded p-3 mt-2 flex gap-2 items-center flex-wrap w-full max-w-full min-w-0">
                   <span className="font-semibold flex-1 min-w-0 break-words">{l.title} · {l.price} ({l.city})</span>
@@ -777,7 +825,6 @@ export default function AdminPage() {
           {missing.length > 0 && !loadingData ? (
             <div className="bg-amber-100 text-amber-900 text-sm rounded p-3 mt-3">
               <p className="font-semibold">{missing.length} real listing{missing.length > 1 ? "s are" : " is"} missing from the office records: {missing.map((l) => l.title + " (" + l.id + ")").join("; ")}.</p>
-              <p className="mt-1">This is a data gap, not a filter. Nothing was duplicated.</p>
               {canEdit ? (
                 <button
                   className={btnNavy + " mt-2"}
@@ -848,7 +895,7 @@ export default function AdminPage() {
               </div>
             ))}
           </div>
-          {hidden.length > 0 ? <p className="text-sm text-gray-600 mt-2">{hidden.length} hidden listing{hidden.length === 1 ? "" : "s"} do{hidden.length === 1 ? "es" : ""} not show on the public site.</p> : null}
+          {hidden.length > 0 ? <p className="text-sm text-gray-600 mt-2">{hidden.length} hidden listing{hidden.length === 1 ? "" : "s"} do{hidden.length === 1 ? "es" : ""} not show on the site.</p> : null}
           {/* CRUD-04: the Create/Edit listing form opens as a centered
               modal, not at the bottom of the page below all 14 rows,
               so it is visible the moment Add listing or Edit is
@@ -871,7 +918,7 @@ export default function AdminPage() {
       {tab === "Enquiries" && (
         <div className="mt-4">
           <h2 className="font-bold text-lg">Enquiries ({enquiries.length})</h2>
-          <p className="text-sm text-gray-600">Enquiries from the website form appear here.{canEdit ? " Change the stage as you work them." : ""}</p>
+          <p className="text-sm text-gray-600">{canEdit ? "Change the stage as you work them." : "New enquiries appear here."}</p>
           {enquiries.length === 0 ? (
             <div className="border border-dashed border-gray-300 rounded-xl p-6 mt-3 text-center bg-slate-50">
               <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="mx-auto text-gray-400">
@@ -879,7 +926,7 @@ export default function AdminPage() {
                 <path d="M8 9h8M8 12h5" />
               </svg>
               <p className="font-semibold mt-2">No enquiries yet</p>
-              <p className="text-sm text-gray-600 mt-1">Enquiries from the website form, and walk-in or phone leads you log, will show here.</p>
+              <p className="text-sm text-gray-600 mt-1">New enquiries and walk-in leads will show here.</p>
             </div>
           ) : null}
           <div className="grid gap-3 mt-2">
@@ -938,8 +985,8 @@ export default function AdminPage() {
       {tab === "Projects" && (
         <div className="mt-4">
           <h2 className="font-bold text-lg">Projects ({projects.length})</h2>
-          <p className="text-sm text-gray-600 bg-slate-50 border border-slate-200 border-l-4 border-l-navy rounded-lg px-3 py-2">Status and card photo are editable here and show on the live site straight away: the status badge appears on the home project card, on /projects and on the project page. Sold Out shows a red SOLD OUT badge, Coming Soon an amber COMING SOON badge, Available shows no badge. Card photo: a file already on the site, for example global-zamzam-house-wide-v4.jpg, or a full photo link. Add a project, or delete one, the same way: it shows on the home page, /projects and its project page straight away, no code change.</p>
-          {!canEdit ? <p className="text-sm text-gray-600 mt-1">Your role is View only. You can see projects but not change them.</p> : null}
+          <p className="text-sm text-gray-600 bg-slate-50 border border-slate-200 border-l-4 border-l-navy rounded-lg px-3 py-2">Change the status or photo here. It shows on the site straight away.</p>
+          {!canEdit ? <p className="text-sm text-gray-600 mt-1">You can look but not change anything.</p> : null}
           {canEdit && !showProjectAdd ? (
             <button className={btnRed + " mt-3"} onClick={() => setShowProjectAdd(true)}>Add project</button>
           ) : null}
@@ -948,7 +995,7 @@ export default function AdminPage() {
               initial={projectEdit || undefined}
               onCancel={() => { setShowProjectAdd(false); setProjectEdit(null); }}
               onSave={async (p) => {
-                if (isDemo) { setMsg("Demo mode, view only. Changes are not saved."); return; }
+                if (isDemo) { setMsg("Practice view only. Changes are not saved."); return; }
                 try {
                   await saveProject(p);
                   setProjects((prev) => (prev.some((x) => x.id === p.id) ? prev.map((x) => (x.id === p.id ? p : x)) : [p, ...prev]));
@@ -957,7 +1004,7 @@ export default function AdminPage() {
                   setShowProjectAdd(false);
                   setProjectEdit(null);
                   setMsgError(false);
-                  setMsg(wasEdit ? p.name + " saved." : p.name + " added. It now shows on the home page, /projects and its project page.");
+                  setMsg(wasEdit ? p.name + " saved." : p.name + " added.");
                 } catch (err) {
                   const e2 = err as { message?: string };
                   setMsgError(true);
@@ -1004,7 +1051,7 @@ export default function AdminPage() {
                       Save project button. Say so plainly when the
                       photo changed, so the office never loses it. */}
                   {draft.cardImg !== (p.cardImg || "") ? (
-                    <p className="text-sm text-amber-900 bg-amber-50 border border-amber-200 rounded-lg p-2 mt-2">Photo changed. Press Save project below to put it on the site.</p>
+                    <p className="text-sm text-amber-900 bg-amber-50 border border-amber-200 rounded-lg p-2 mt-2">Photo changed. Press Save project to put it on the site.</p>
                   ) : null}
                 </div>
               </div>
@@ -1021,14 +1068,14 @@ export default function AdminPage() {
                     className={btnNavy}
                     disabled={savingProjectId === p.id}
                     onClick={async () => {
-                      if (isDemo) { setMsg("Demo mode, view only. Changes are not saved."); return; }
+                      if (isDemo) { setMsg("Practice view only. Changes are not saved."); return; }
                       setSavingProjectId(p.id);
                       setMsgError(false);
                       try {
                         const updated: Project = { ...p, status: draft.status, cardImg: draft.cardImg.trim() || undefined };
                         await saveProject(updated);
                         setProjects((prev) => prev.map((x) => (x.id === p.id ? updated : x)));
-                        setMsg(p.name + " saved. Status " + draft.status + " now shows on the home card, /projects and the project page.");
+                        setMsg(p.name + " saved.");
                       } catch (err) {
                         const e2 = err as { message?: string };
                         setMsgError(true);
@@ -1060,8 +1107,8 @@ export default function AdminPage() {
       {tab === "Blogs" && (
         <div className="mt-4">
           <h2 className="font-bold text-lg">Blogs ({blogs.length})</h2>
-          <p className="text-sm text-gray-600">Post market news here, no developer needed. The 23 historic 2022-2023 articles stay exactly as they are unless you edit one. A new post shows on /blogs and its own page straight away.</p>
-          {!canEdit ? <p className="text-sm text-gray-600 mt-1">Your role is View only. You can see blog posts but not change them.</p> : null}
+          <p className="text-sm text-gray-600">Post market news here. A new post shows on the site straight away.</p>
+          {!canEdit ? <p className="text-sm text-gray-600 mt-1">You can look but not change anything.</p> : null}
           {canEdit && !showBlogAdd && !blogEdit ? (
             <button className={btnRed + " mt-3"} onClick={() => { setBlogEdit(null); setShowBlogAdd(true); }}>Add blog post</button>
           ) : null}
@@ -1070,14 +1117,14 @@ export default function AdminPage() {
               initial={blogEdit || undefined}
               onCancel={() => { setShowBlogAdd(false); setBlogEdit(null); }}
               onSave={async (b) => {
-                if (isDemo) { setMsg("Demo mode, view only. Changes are not saved."); return; }
+                if (isDemo) { setMsg("Practice view only. Changes are not saved."); return; }
                 try {
                   await saveBlog(b);
                   setBlogs((prev) => (prev.some((x) => x.id === b.id) ? prev.map((x) => (x.id === b.id ? b : x)) : [b, ...prev]));
                   setShowBlogAdd(false);
                   setBlogEdit(null);
                   setMsgError(false);
-                  setMsg(blogEdit ? "Blog post saved." : "Blog post added. It now shows on /blogs.");
+                  setMsg(blogEdit ? "Blog post saved." : "Blog post added.");
                 } catch (err) {
                   const e2 = err as { message?: string };
                   setMsgError(true);
@@ -1129,7 +1176,7 @@ export default function AdminPage() {
               <button className={btnRed} onClick={() => { setAgencyEdit(null); setShowAgencyAdd(true); }}>Add agency</button>
             </div>
           ) : (
-            <p className="text-sm text-gray-600 mt-2">Your role is View only. You can see agencies but not change them.</p>
+            <p className="text-sm text-gray-600 mt-2">You can look but not change anything.</p>
           )}
           {/* AGENCIES FORM AT THE TOP, 29 Nov 2026: the Add/Edit form
               used to sit below all 13 agency cards, so on a phone a
@@ -1141,7 +1188,7 @@ export default function AdminPage() {
               initial={agencyEdit || undefined}
               onCancel={() => { setAgencyEdit(null); setShowAgencyAdd(false); }}
               onSave={async (a) => {
-                if (isDemo) { setMsg("Demo mode, view only. Changes are not saved."); return; }
+                if (isDemo) { setMsg("Practice view only. Changes are not saved."); return; }
                 try {
                   await saveAgency(a);
                   setMsg("Agency saved.");
@@ -1179,8 +1226,8 @@ export default function AdminPage() {
       {tab === "Services" && (
         <div className="mt-4">
           <h2 className="font-bold text-lg">Services ({services.length})</h2>
-          <p className="text-sm text-gray-600">Name, short note and the office long text on each service page. A new service gets its own page at /services/&lt;page id&gt; automatically.</p>
-          {!canEdit ? <p className="text-sm text-gray-600 mt-1">Your role is View only. You can see services but not change them.</p> : null}
+          <p className="text-sm text-gray-600">Name, short note and office text.</p>
+          {!canEdit ? <p className="text-sm text-gray-600 mt-1">You can look but not change anything.</p> : null}
           {canEdit && !showServiceAdd && !serviceEdit ? (
             <button className={btnRed + " mt-3"} onClick={() => { setServiceEdit(null); setShowServiceAdd(true); }}>Add service</button>
           ) : null}
@@ -1189,14 +1236,14 @@ export default function AdminPage() {
               initial={serviceEdit || undefined}
               onCancel={() => { setServiceEdit(null); setShowServiceAdd(false); }}
               onSave={async (sv) => {
-                if (isDemo) { setMsg("Demo mode, view only. Changes are not saved."); return; }
+                if (isDemo) { setMsg("Practice view only. Changes are not saved."); return; }
                 try {
                   await saveService(sv);
                   setServices((prev) => (prev.some((x) => x.id === sv.id) ? prev.map((x) => (x.id === sv.id ? sv : x)) : [sv, ...prev]));
                   setServiceEdit(null);
                   setShowServiceAdd(false);
                   setMsgError(false);
-                  setMsg(sv.name + " saved. It now shows on the services list and its service page.");
+                  setMsg(sv.name + " saved.");
                 } catch (err) {
                   const e2 = err as { message?: string };
                   setMsgError(true);
@@ -1231,18 +1278,18 @@ export default function AdminPage() {
       {tab === "Hero" && (
         <div className="mt-4">
           <h2 className="font-bold text-lg">Top photos</h2>
-          <p className="text-sm text-gray-600">Changes here show on the home page straight away. Top photos: upload a real photo or paste a photo link, remove, or move up and down.</p>
+          <p className="text-sm text-gray-600">Changes show on the home page straight away.</p>
           <HeroForm
             initial={siteContent}
             canEdit={canEdit}
             isDemo={isDemo}
             onSave={async (c) => {
-              if (isDemo) { setMsg("Demo mode, view only. Changes are not saved."); return; }
+              if (isDemo) { setMsg("Practice view only. Changes are not saved."); return; }
               try {
                 await saveSiteContent(c);
                 setSiteContent(c);
                 setMsgError(false);
-                setMsg("Hero saved. The home page shows them straight away.");
+                setMsg("Top photos saved. The home page shows them straight away.");
               } catch (err) {
                 const e2 = err as { message?: string };
                 setMsgError(true);
@@ -1256,13 +1303,13 @@ export default function AdminPage() {
       {tab === "About" && (
         <div className="mt-4">
           <h2 className="font-bold text-lg">About</h2>
-          <p className="text-sm text-gray-600">Changes here show on the About page straight away. Our Team is the main team: M. Mahmood Cheema (Chairman and Chief Executive Officer), M. Talha Mahmood (Director Call Center), M. Taha Mahmood (Head Of Administration), with real photos. Change a name, role or photo only when the office gives the real one. CEO photo: leave empty to keep the built-in photos.</p>
+          <p className="text-sm text-gray-600">Changes show on the About page straight away.</p>
           <AboutForm
             initial={siteContent}
             canEdit={canEdit}
             isDemo={isDemo}
             onSave={async (c) => {
-              if (isDemo) { setMsg("Demo mode, view only. Changes are not saved."); return; }
+              if (isDemo) { setMsg("Practice view only. Changes are not saved."); return; }
               try {
                 await saveSiteContent(c);
                 setSiteContent(c);
@@ -1281,7 +1328,7 @@ export default function AdminPage() {
       {tab === "Header" && (
         <div className="mt-4">
           <h2 className="font-bold text-lg">Top bar and footer</h2>
-          <p className="text-sm text-gray-600">Social links, footer text and copyright, shown on every page. The logo is not editable here, it stays the full original logo.</p>
+          <p className="text-sm text-gray-600">Social links, footer text and copyright. The logo stays as it is.</p>
           <HeaderFooterForm
             initial={siteContent}
             canEdit={canEdit}
@@ -1294,7 +1341,7 @@ export default function AdminPage() {
       {tab === "Home" && (
         <div className="mt-4">
           <h2 className="font-bold text-lg">Home sections</h2>
-          <p className="text-sm text-gray-600">Section headings, the MGH spotlight text, the Browse by city cards and the Societies strip on home. City card photos are real famous-landmark photos only, never stock or AI.</p>
+          <p className="text-sm text-gray-600">Headings, city cards and the societies strip.</p>
           <HomePageForm
             initial={siteContent}
             canEdit={canEdit}
@@ -1307,7 +1354,7 @@ export default function AdminPage() {
       {tab === "Societies" && (
         <div className="mt-4">
           <h2 className="font-bold text-lg">Societies</h2>
-          <p className="text-sm text-gray-600">The Societies guide page. Set each society&apos;s status: Available, Coming Soon, or Sold Out. The status shows as a badge on the guide page.</p>
+          <p className="text-sm text-gray-600">Set each society's status. It shows as a badge.</p>
           <SocietiesForm
             initial={siteContent}
             canEdit={canEdit}
@@ -1320,7 +1367,7 @@ export default function AdminPage() {
       {tab === "Companies" && (
         <div className="mt-4">
           <h2 className="font-bold text-lg">Companies</h2>
-          <p className="text-sm text-gray-600">The Anngan group companies. They show on /companies and on the contact page. Add a new company, or remove one, below.</p>
+          <p className="text-sm text-gray-600">The Anngan group companies.</p>
           <CompaniesForm
             initial={siteContent}
             canEdit={canEdit}
@@ -1333,7 +1380,7 @@ export default function AdminPage() {
       {tab === "Contact" && (
         <div className="mt-4">
           <h2 className="font-bold text-lg">Contact</h2>
-          <p className="text-sm text-gray-600">The contact page intro and the privacy, terms and disclaimer texts. The office line under each legal page (address, phone, email) is edited in Settings.</p>
+          <p className="text-sm text-gray-600">Contact intro and the privacy, terms and disclaimer texts.</p>
           <ContactLegalForm
             initial={siteContent}
             canEdit={canEdit}
@@ -1361,7 +1408,7 @@ export default function AdminPage() {
           currentEmail={user.email || ""}
           isDemo={isDemo}
           onRoleChange={async (id, role) => {
-            if (isDemo) { setMsg("Demo mode, view only. Changes are not saved."); return; }
+            if (isDemo) { setMsg("Practice view only. Changes are not saved."); return; }
             try {
               await updateOfficeUserRole(id, role);
               setOfficeUsers(await getOfficeUsers());
@@ -1411,7 +1458,7 @@ export default function AdminPage() {
                 <button type="button" className={btnLine} disabled={deletingId === detail.id} onClick={() => { setConfirmDelete({ kind: "listing", id: detail.id, label: detail.title }); setDetail(null); }}>{deletingId === detail.id ? "Deleting..." : "Delete"}</button>
               </div>
             ) : (
-              <p className="text-sm text-gray-600 mt-4">Your role is View only. You can see this listing but not change it.</p>
+              <p className="text-sm text-gray-600 mt-4">You can look but not change it.</p>
             )}
           </div>
         </div>
@@ -1428,11 +1475,11 @@ export default function AdminPage() {
                 : confirmDelete.kind === "agency"
                   ? "Delete agency: " + confirmDelete.label + "? This cannot be undone."
                   : confirmDelete.kind === "project"
-                    ? "Delete project: " + confirmDelete.label + "? It will be gone from the home page, /projects and its project page too. This cannot be undone."
+                    ? "Delete project: " + confirmDelete.label + "? It will be gone from the site too. This cannot be undone."
                     : confirmDelete.kind === "blog"
-                      ? "Delete blog post: " + confirmDelete.label + "? It will be gone from /blogs too. This cannot be undone."
+                      ? "Delete blog post: " + confirmDelete.label + "? It will be gone from the site too. This cannot be undone."
                       : confirmDelete.kind === "service"
-                        ? "Delete service: " + confirmDelete.label + "? It will be gone from the services list and its service page too. This cannot be undone."
+                        ? "Delete service: " + confirmDelete.label + "? It will be gone from the site too. This cannot be undone."
                         : "Delete enquiry from " + confirmDelete.label + "? This cannot be undone."}
             </p>
             <div className="flex gap-2 mt-4 flex-wrap">
@@ -1477,9 +1524,9 @@ function AgencyAvatar({ agency }: { agency: Agency }) {
 
 // PROJECT ADD 25 Nov 2026 (user order: the office adds and deletes
 // projects in /admin, no code). A new project gets its own page at
-// /projects/<id> automatically. Photo: a real photo only, file
-// already on the site or a photo link; leave it empty and the card
-// shows "Photo coming soon" instead of any AI image.
+// /projects/<id> automatically. Photo: a real photo only, upload
+// it; leave it empty and the card shows "Photo coming soon"
+// instead of any AI image.
 function ProjectForm({ initial, onCancel, onSave }: { initial?: Project; onCancel: () => void; onSave: (p: Project) => Promise<void> | void }) {
   const [name, setName] = useState(initial?.name || "");
   const [city, setCity] = useState(initial?.city || "Lahore");
@@ -1520,7 +1567,7 @@ function ProjectForm({ initial, onCancel, onSave }: { initial?: Project; onCance
     <form onSubmit={submit} className="border border-navy rounded-lg p-4 mt-4 bg-white grid gap-3 w-full max-w-xl min-w-0">
       <h3 className="font-bold">{initial ? "Edit project" : "Add project"}</h3>
       <label className="text-sm font-semibold">Project name
-        <input required value={name} onChange={(e) => setName(e.target.value)} placeholder="Project name, for example New City Lahore" className={inputCls + " mt-1 font-normal"} />
+        <input required value={name} onChange={(e) => setName(e.target.value)} placeholder="For example New City Lahore" className={inputCls + " mt-1 font-normal"} />
       </label>
       <label className="text-sm font-semibold">City
         <select value={city} onChange={(e) => setCity(e.target.value)} className={inputCls + " mt-1 font-normal"}>
@@ -1528,10 +1575,10 @@ function ProjectForm({ initial, onCancel, onSave }: { initial?: Project; onCance
         </select>
       </label>
       <label className="text-sm font-semibold">Area
-        <input value={loc} onChange={(e) => setLoc(e.target.value)} placeholder="Area, for example Bhaini Road" className={inputCls + " mt-1 font-normal"} />
+        <input value={loc} onChange={(e) => setLoc(e.target.value)} placeholder="For example Bhaini Road" className={inputCls + " mt-1 font-normal"} />
       </label>
       <label className="text-sm font-semibold">Short note
-        <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="One line, for example 25% down, 3-year installments" className={inputCls + " mt-1 font-normal"} />
+        <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="For example 25% down, 3-year installments" className={inputCls + " mt-1 font-normal"} />
       </label>
       <label className="text-sm font-semibold">Status
         <select value={status} onChange={(e) => setStatus(e.target.value as ProjectStatus)} className={inputCls + " mt-1 font-normal"}>
@@ -1539,31 +1586,31 @@ function ProjectForm({ initial, onCancel, onSave }: { initial?: Project; onCance
         </select>
       </label>
       <div>
-        <ImageUploadField value={img} onChange={setImg} folder="projects" label="Main photo, real photo only, optional" />
+        <ImageUploadField value={img} onChange={setImg} folder="projects" label="Main photo, optional" />
       </div>
       <div>
-        <ImageUploadField value={cardImg} onChange={setCardImg} folder="projects" label="Card photo, optional, leave empty to use the main photo" />
+        <ImageUploadField value={cardImg} onChange={setCardImg} folder="projects" label="Card photo, optional" />
       </div>
-      <p className="text-sm text-gray-600">No photo, no problem: leave the photo empty and the card shows Photo coming soon. Never use an AI image.</p>
-      <label className="text-sm font-semibold">Office text, shown on the project page under From the office
-        <textarea value={details} onChange={(e) => setDetails(e.target.value)} rows={4} placeholder="Long text the office wants on this project page, blank line starts a new paragraph" className={inputCls + " mt-1 font-normal"} />
+      <p className="text-sm text-gray-600">No photo? The card shows Photo coming soon.</p>
+      <label className="text-sm font-semibold">Office text
+        <textarea value={details} onChange={(e) => setDetails(e.target.value)} rows={4} placeholder="Long text for this project page" className={inputCls + " mt-1 font-normal"} />
       </label>
       {/* DASHBOARD EASY, 28 Nov 2026: the Google-only fields sit behind
           a closed toggle, so the main form is shorter. Same fields,
           same values, same save. */}
       <details className="border border-gray-200 rounded-lg p-3">
-        <summary className="cursor-pointer text-sm font-semibold text-navy">More options, for Google (optional)</summary>
+        <summary className="cursor-pointer text-sm font-semibold text-navy">More options (optional)</summary>
         <div className="grid gap-3 mt-3">
-          <label className="text-sm font-semibold">Meta title, optional
-            <input value={metaTitle} onChange={(e) => setMetaTitle(e.target.value)} placeholder="The title Google shows for this page" aria-label="Meta title, optional" className={inputCls + " mt-1 font-normal"} />
+          <label className="text-sm font-semibold">Page title, optional
+            <input value={metaTitle} onChange={(e) => setMetaTitle(e.target.value)} placeholder="The title shown for this page" aria-label="Page title, optional" className={inputCls + " mt-1 font-normal"} />
           </label>
-          <label className="text-sm font-semibold">Meta description, optional
-            <input value={metaDescription} onChange={(e) => setMetaDescription(e.target.value)} placeholder="The short text Google shows under the title" aria-label="Meta description, optional" className={inputCls + " mt-1 font-normal"} />
+          <label className="text-sm font-semibold">Page description, optional
+            <input value={metaDescription} onChange={(e) => setMetaDescription(e.target.value)} placeholder="Short text shown under the title" aria-label="Page description, optional" className={inputCls + " mt-1 font-normal"} />
           </label>
           <label className="text-sm font-semibold">Page address, optional
             <input value={slug} onChange={(e) => setSlug(e.target.value)} placeholder="For example mgh-pakistan-mangla" aria-label="Page address, optional" className={inputCls + " mt-1 font-normal"} />
           </label>
-          <p className="text-sm text-gray-600">Leave these empty to use the project name and short note. The page address uses letters, numbers and - only. The old page address still works after you set a slug.</p>
+          <p className="text-sm text-gray-600">Leave empty to use the name. Use letters, numbers and - only. The old page address still works.</p>
         </div>
       </details>
       <div className="flex gap-2 flex-wrap">
@@ -1698,21 +1745,21 @@ function HeroForm({ initial, canEdit, isDemo, onSave }: { initial: SiteContent; 
   const fieldCls = canEdit ? inputCls : inputCls + " bg-gray-100 text-gray-500 cursor-not-allowed";
   return (
     <form onSubmit={submit} className="mt-4 grid gap-4 w-full min-w-0">
-      <label className="text-sm font-semibold">Hero heading
+      <label className="text-sm font-semibold">Top heading
         <input value={title} disabled={!canEdit} onChange={(e) => setTitle(e.target.value)} className={fieldCls + " mt-1 font-normal"} />
       </label>
-      <label className="text-sm font-semibold">Hero tagline
+      <label className="text-sm font-semibold">Top line
         <input value={tagline} disabled={!canEdit} onChange={(e) => setTagline(e.target.value)} className={fieldCls + " mt-1 font-normal"} />
       </label>
       {/* DASHBOARD EASY, 28 Nov 2026: a second Save button at the top,
           so the office does not have to scroll past all the photos to
           save. Same save as the button at the bottom. */}
-      {canEdit ? <button disabled={saving} className={btnRed + " w-fit disabled:opacity-50"}>{saving ? "Saving..." : "Save hero and banners"}</button> : null}
-      {slideRows(slides, setSlides, "Hero photos, in order")}
+      {canEdit ? <button disabled={saving} className={btnRed + " w-fit disabled:opacity-50"}>{saving ? "Saving..." : "Save top photos"}</button> : null}
+      {slideRows(slides, setSlides, "Top photos, in order")}
       <p className="text-sm text-gray-600">Hero photos change every 10 seconds with a slow zoom.</p>
-      {slideRows(banners, setBanners, "Banner photos, behind the search panel")}
+      {slideRows(banners, setBanners, "Banner photos")}
       <p className="text-sm text-gray-600">Banner photos show behind the search panel.</p>
-      {canEdit ? <button disabled={saving} className={btnRed + " w-fit disabled:opacity-50"}>{saving ? "Saving..." : "Save hero and banners"}</button> : <p className="text-sm text-gray-600">Your role is View only. You can see the hero and banners but not change them.</p>}
+      {canEdit ? <button disabled={saving} className={btnRed + " w-fit disabled:opacity-50"}>{saving ? "Saving..." : "Save top photos"}</button> : <p className="text-sm text-gray-600">Your role is View only. You can see the hero and banners but not change them.</p>}
     </form>
   );
 }
@@ -1769,23 +1816,23 @@ function AboutForm({ initial, canEdit, isDemo, onSave }: { initial: SiteContent;
       <div>
         <ImageUploadField value={ceoPhoto} onChange={setCeoPhoto} folder="team" label="CEO photo, optional" disabled={!canEdit} />
       </div>
-      <p className="text-sm text-gray-600">Leave empty to keep the built-in CEO photos. Real photo only, no AI face.</p>
+      <p className="text-sm text-gray-600">Leave empty to keep the built-in photos.</p>
       <div>
-        <p className="font-semibold text-sm">Videos on the About page ({videos.length})</p>
-        <p className="text-sm text-gray-600 mt-1">Real Anngan YouTube videos only. Video ID is the code after watch?v= in the YouTube link.</p>
+        <p className="font-semibold text-sm">Videos ({videos.length})</p>
+        <p className="text-sm text-gray-600 mt-1">Real Anngan videos only.</p>
         <div className="grid gap-2 mt-2">
           {videos.map((v, i) => (
             <div key={i} className="grid gap-2 border rounded p-3 sm:grid-cols-2 items-end">
               <label className="text-sm font-semibold">Video title
                 <input value={v.title} disabled={!canEdit} onChange={(e) => setVideos(videos.map((x, j) => (j === i ? { ...x, title: e.target.value } : x)))} aria-label={"Video " + (i + 1) + " title"} className={fieldCls + " mt-1 font-normal"} />
               </label>
-              <label className="text-sm font-semibold">YouTube video ID
+              <label className="text-sm font-semibold">Video code
                 <input value={v.id} disabled={!canEdit} onChange={(e) => setVideos(videos.map((x, j) => (j === i ? { ...x, id: e.target.value } : x)))} aria-label={"Video " + (i + 1) + " ID"} placeholder="For example McDA63SyDM0" className={fieldCls + " mt-1 font-normal"} />
               </label>
-              <label className="text-sm font-semibold">Views, as shown
+              <label className="text-sm font-semibold">Views
                 <input value={v.views} disabled={!canEdit} onChange={(e) => setVideos(videos.map((x, j) => (j === i ? { ...x, views: e.target.value } : x)))} aria-label={"Video " + (i + 1) + " views"} placeholder="For example 81 views" className={fieldCls + " mt-1 font-normal"} />
               </label>
-              <label className="text-sm font-semibold">Date, as shown
+              <label className="text-sm font-semibold">Date
                 <input value={v.date} disabled={!canEdit} onChange={(e) => setVideos(videos.map((x, j) => (j === i ? { ...x, date: e.target.value } : x)))} aria-label={"Video " + (i + 1) + " date"} placeholder="For example 2 Mar 2024" className={fieldCls + " mt-1 font-normal"} />
               </label>
               <button type="button" disabled={!canEdit} onClick={() => setVideos(videos.filter((_, j) => j !== i))} aria-label="Remove video" className={btnLine + " disabled:opacity-40 w-fit"}>Remove</button>
@@ -1812,15 +1859,15 @@ function AboutForm({ initial, canEdit, isDemo, onSave }: { initial: SiteContent;
         {canEdit ? <button type="button" className={btnLine + " mt-2"} onClick={() => setFaq([...faq, { q: "", a: "" }])}>Add a question</button> : null}
       </div>
       <div>
-        <ImageUploadField value={filesImg} onChange={setFilesImg} folder="about" label="Files section photo, the E-STAMP allotment letter" disabled={!canEdit} />
+        <ImageUploadField value={filesImg} onChange={setFilesImg} folder="about" label="Files photo" disabled={!canEdit} />
       </div>
-      <label className="text-sm font-semibold">Files section note
+      <label className="text-sm font-semibold">Files note
         <input value={filesNote} disabled={!canEdit} onChange={(e) => setFilesNote(e.target.value)} className={fieldCls + " mt-1 font-normal"} />
       </label>
       <div>
         <p className="font-semibold text-sm">Our Team ({team.length})</p>
         {team.length === 0 ? (
-          <p className="text-sm text-gray-600 mt-2 border border-gray-200 rounded-lg p-3 bg-white">No team members yet. The About page says team members will be added here. Add a member only when the office gives the real name, role and photo link.</p>
+          <p className="text-sm text-gray-600 mt-2 border border-gray-200 rounded-lg p-3 bg-white">No team members yet.</p>
         ) : null}
         <div className="grid gap-2 mt-2">
           {team.map((m, i) => (
@@ -1842,7 +1889,7 @@ function AboutForm({ initial, canEdit, isDemo, onSave }: { initial: SiteContent;
           <button type="button" className={btnLine + " mt-2"} onClick={() => setTeam([...team, { id: "team-" + Date.now().toString(36), name: "", role: "", photoUrl: "" }])}>Add a team member</button>
         ) : null}
       </div>
-      {canEdit ? <button disabled={saving} className={btnRed + " w-fit disabled:opacity-50"}>{saving ? "Saving..." : "Save About page"}</button> : <p className="text-sm text-gray-600">Your role is View only. You can see the About page content but not change it.</p>}
+      {canEdit ? <button disabled={saving} className={btnRed + " w-fit disabled:opacity-50"}>{saving ? "Saving..." : "Save About page"}</button> : <p className="text-sm text-gray-600">You can look but not change anything.</p>}
     </form>
   );
 }
@@ -1878,7 +1925,7 @@ function HeaderFooterForm({ initial, canEdit, isDemo, onSave }: { initial: SiteC
     <form onSubmit={submit} className="mt-4 grid gap-4 w-full min-w-0">
       <div>
         <p className="font-semibold text-sm">Top menu sections</p>
-        <p className="text-sm text-gray-600 mt-1">Show or hide a section in the red top navbar. HOME is always shown, so navigation can never be broken from here. BLOGS is off until you turn it on.</p>
+        <p className="text-sm text-gray-600 mt-1">HOME is always shown.</p>
         <div className="grid gap-2 mt-2 sm:grid-cols-2">
           {NAV_TOGGLE_LABELS.map((label) => {
             const shown = !navHidden.includes(label);
@@ -1901,15 +1948,15 @@ function HeaderFooterForm({ initial, canEdit, isDemo, onSave }: { initial: SiteC
       </div>
       <div>
         <p className="font-semibold text-sm">Social links ({socialLinks.length})</p>
-        <p className="text-sm text-gray-600 mt-1">Shown in the header top bar and the footer, on every page. Network is the name, for example Facebook, X, LinkedIn, Instagram, YouTube. Link is the full profile URL.</p>
+        <p className="text-sm text-gray-600 mt-1">Shown on every page.</p>
         <div className="grid gap-2 mt-2">
           {socialLinks.map((l, i) => (
             <div key={i} className="grid gap-2 border rounded p-3 sm:grid-cols-[160px_1fr_auto] items-end">
-              <label className="text-sm font-semibold">Network
-                <input value={l.label} disabled={!canEdit} onChange={(e) => setSocialLinks(socialLinks.map((x, j) => (j === i ? { ...x, label: e.target.value } : x)))} aria-label={"Social link " + (i + 1) + " network"} className={fieldCls + " mt-1 font-normal"} />
+              <label className="text-sm font-semibold">Name
+                <input value={l.label} disabled={!canEdit} onChange={(e) => setSocialLinks(socialLinks.map((x, j) => (j === i ? { ...x, label: e.target.value } : x)))} aria-label={"Social link " + (i + 1) + " name"} className={fieldCls + " mt-1 font-normal"} />
               </label>
-              <label className="text-sm font-semibold">Profile link
-                <input value={l.href} disabled={!canEdit} onChange={(e) => setSocialLinks(socialLinks.map((x, j) => (j === i ? { ...x, href: e.target.value } : x)))} aria-label={"Social link " + (i + 1) + " URL"} placeholder="https://www.facebook.com/annganpk" className={fieldCls + " mt-1 font-normal"} />
+              <label className="text-sm font-semibold">Profile address
+                <input value={l.href} disabled={!canEdit} onChange={(e) => setSocialLinks(socialLinks.map((x, j) => (j === i ? { ...x, href: e.target.value } : x)))} aria-label={"Social link " + (i + 1) + " address"} className={fieldCls + " mt-1 font-normal"} />
               </label>
               <button type="button" disabled={!canEdit} onClick={() => setSocialLinks(socialLinks.filter((_, j) => j !== i))} aria-label="Remove social link" className={btnLine + " disabled:opacity-40"}>Remove</button>
             </div>
@@ -1917,13 +1964,13 @@ function HeaderFooterForm({ initial, canEdit, isDemo, onSave }: { initial: SiteC
         </div>
         {canEdit ? <button type="button" className={btnLine + " mt-2"} onClick={() => setSocialLinks([...socialLinks, { label: "", href: "" }])}>Add a social link</button> : null}
       </div>
-      <label className="text-sm font-semibold">Footer text, under the logo
+      <label className="text-sm font-semibold">Footer text
         <textarea value={footerAbout} disabled={!canEdit} onChange={(e) => setFooterAbout(e.target.value)} rows={3} className={fieldCls + " mt-1 font-normal"} />
       </label>
       <label className="text-sm font-semibold">Copyright line
         <input value={footerCopyright} disabled={!canEdit} onChange={(e) => setFooterCopyright(e.target.value)} className={fieldCls + " mt-1 font-normal"} />
       </label>
-      {canEdit ? <button disabled={saving} className={btnRed + " w-fit disabled:opacity-50"}>{saving ? "Saving..." : "Save header and footer"}</button> : <p className="text-sm text-gray-600">Your role is View only. You can see this but not change it.</p>}
+      {canEdit ? <button disabled={saving} className={btnRed + " w-fit disabled:opacity-50"}>{saving ? "Saving..." : "Save header and footer"}</button> : <p className="text-sm text-gray-600">You can look but not change anything.</p>}
     </form>
   );
 }
@@ -1958,12 +2005,12 @@ function HomePageForm({ initial, canEdit, isDemo, onSave }: { initial: SiteConte
   }
   const fieldCls = canEdit ? inputCls : inputCls + " bg-gray-100 text-gray-500 cursor-not-allowed";
   const headingFields: { key: keyof typeof headings; label: string }[] = [
-    { key: "browseCities", label: "Browse by city heading" },
-    { key: "featured", label: "Featured Properties heading" },
-    { key: "societies", label: "Societies heading" },
-    { key: "partnerAgencies", label: "Partner agencies heading" },
-    { key: "ourProjects", label: "Our projects heading" },
-    { key: "whoIsAnngan", label: "Who is Anngan? heading" },
+    { key: "browseCities", label: "Browse by city" },
+    { key: "featured", label: "Featured Properties" },
+    { key: "societies", label: "Societies" },
+    { key: "partnerAgencies", label: "Partner agencies" },
+    { key: "ourProjects", label: "Our projects" },
+    { key: "whoIsAnngan", label: "Who is Anngan?" },
   ];
   return (
     <form onSubmit={submit} className="mt-4 grid gap-4 w-full min-w-0">
@@ -1974,31 +2021,29 @@ function HomePageForm({ initial, canEdit, isDemo, onSave }: { initial: SiteConte
           </label>
         ))}
       </div>
-      <label className="text-sm font-semibold">MGH spotlight title, on home
+      <label className="text-sm font-semibold">MGH title
         <input value={mghTitle} disabled={!canEdit} onChange={(e) => setMghTitle(e.target.value)} className={fieldCls + " mt-1 font-normal"} />
       </label>
-      <label className="text-sm font-semibold">MGH spotlight text, on home
+      <label className="text-sm font-semibold">MGH text
         <textarea value={mghText} disabled={!canEdit} onChange={(e) => setMghText(e.target.value)} rows={5} className={fieldCls + " mt-1 font-normal"} />
       </label>
-      <p className="text-sm text-gray-600">Blank line between paragraphs starts a new paragraph on the home page.</p>
+      <p className="text-sm text-gray-600">Blank line starts a new paragraph.</p>
       <div>
         <p className="font-semibold text-sm">Browse by city cards ({cityCards.length})</p>
-        <p className="text-sm text-gray-600 mt-1">The photo is the famous landmark of that city. Landmark shows under the city name.</p>
+        <p className="text-sm text-gray-600 mt-1">The photo is the famous landmark of the city.</p>
         <div className="grid gap-2 mt-2">
           {cityCards.map((c, i) => (
             <div key={i} className="grid gap-2 border rounded p-3 sm:grid-cols-2 items-end">
               <label className="text-sm font-semibold">City name
                 <input value={c.name} disabled={!canEdit} onChange={(e) => setCityCards(cityCards.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))} aria-label={"City card " + (i + 1) + " name"} className={fieldCls + " mt-1 font-normal"} />
               </label>
-              <label className="text-sm font-semibold">Famous landmark, shown under the name
+              <label className="text-sm font-semibold">Famous landmark
                 <input value={c.landmark} disabled={!canEdit} onChange={(e) => setCityCards(cityCards.map((x, j) => (j === i ? { ...x, landmark: e.target.value } : x)))} aria-label={"City card " + (i + 1) + " landmark"} className={fieldCls + " mt-1 font-normal"} />
               </label>
               <div className="sm:col-span-2">
                 <ImageUploadField value={c.img} onChange={(v) => setCityCards(cityCards.map((x, j) => (j === i ? { ...x, img: v } : x)))} folder="cities" label={"City card " + (i + 1) + " photo"} disabled={!canEdit} />
               </div>
-              <label className="text-sm font-semibold">Link, where the card goes
-                <input value={c.href} disabled={!canEdit} onChange={(e) => setCityCards(cityCards.map((x, j) => (j === i ? { ...x, href: e.target.value } : x)))} aria-label={"City card " + (i + 1) + " link"} placeholder="/properties?city=Lahore" className={fieldCls + " mt-1 font-normal"} />
-              </label>
+              <DestinationSelect value={c.href} onChange={(v) => setCityCards(cityCards.map((x, j) => (j === i ? { ...x, href: v } : x)))} choices={PAGE_CHOICES} label="Page it opens" disabled={!canEdit} />
               <label className="text-sm font-semibold">Card type
                 <select value={c.kind} disabled={!canEdit} onChange={(e) => setCityCards(cityCards.map((x, j) => (j === i ? { ...x, kind: e.target.value as CityCard["kind"] } : x)))} aria-label={"City card " + (i + 1) + " type"} className={fieldCls + " mt-1 font-normal"}>
                   <option value="listings">City listings, shows the live count</option>
@@ -2006,12 +2051,12 @@ function HomePageForm({ initial, canEdit, isDemo, onSave }: { initial: SiteConte
                   <option value="all">All cities, shows the total count</option>
                 </select>
               </label>
-              <label className="text-sm font-semibold">Project name, only for a project card
+              <label className="text-sm font-semibold">Project name
                 <input value={c.sub || ""} disabled={!canEdit} onChange={(e) => setCityCards(cityCards.map((x, j) => (j === i ? { ...x, sub: e.target.value } : x)))} aria-label={"City card " + (i + 1) + " project name"} placeholder="For example Kashmir Modern City" className={fieldCls + " mt-1 font-normal"} />
               </label>
               <label className="text-sm font-semibold">Photo position
                 <select value={c.pos || "object-top"} disabled={!canEdit} onChange={(e) => setCityCards(cityCards.map((x, j) => (j === i ? { ...x, pos: e.target.value } : x)))} aria-label={"City card " + (i + 1) + " photo position"} className={fieldCls + " mt-1 font-normal"}>
-                  {["object-top", "object-left-top", "object-center", "object-bottom"].map((o) => <option key={o} value={o}>{o}</option>)}
+                  {[{ v: "object-top", label: "Top" }, { v: "object-left-top", label: "Top left" }, { v: "object-center", label: "Middle" }, { v: "object-bottom", label: "Bottom" }].map((o) => <option key={o.v} value={o.v}>{o.label}</option>)}
                 </select>
               </label>
               <button type="button" disabled={!canEdit} onClick={() => setCityCards(cityCards.filter((_, j) => j !== i))} aria-label="Remove city card" className={btnLine + " disabled:opacity-40 w-fit"}>Remove</button>
@@ -2028,9 +2073,7 @@ function HomePageForm({ initial, canEdit, isDemo, onSave }: { initial: SiteConte
               <label className="text-sm font-semibold">Name
                 <input value={c.name} disabled={!canEdit} onChange={(e) => setHomeSocieties(homeSocieties.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))} aria-label={"Society chip " + (i + 1) + " name"} className={fieldCls + " mt-1 font-normal"} />
               </label>
-              <label className="text-sm font-semibold">Link, where the chip goes
-                <input value={c.href} disabled={!canEdit} onChange={(e) => setHomeSocieties(homeSocieties.map((x, j) => (j === i ? { ...x, href: e.target.value } : x)))} aria-label={"Society chip " + (i + 1) + " link"} placeholder="/properties?q=DHA or /projects/proj-1" className={fieldCls + " mt-1 font-normal"} />
-              </label>
+              <DestinationSelect value={c.href} onChange={(v) => setHomeSocieties(homeSocieties.map((x, j) => (j === i ? { ...x, href: v } : x)))} choices={PAGE_CHOICES} label="Page it opens" disabled={!canEdit} />
               <div className="sm:col-span-2">
                 <ImageUploadField value={c.img} onChange={(v) => setHomeSocieties(homeSocieties.map((x, j) => (j === i ? { ...x, img: v } : x)))} folder="societies" label={"Society chip " + (i + 1) + " photo"} disabled={!canEdit} />
               </div>
@@ -2040,7 +2083,7 @@ function HomePageForm({ initial, canEdit, isDemo, onSave }: { initial: SiteConte
         </div>
         {canEdit ? <button type="button" className={btnLine + " mt-2"} onClick={() => setHomeSocieties([...homeSocieties, { name: "", img: "", href: "/properties" }])}>Add a society chip</button> : null}
       </div>
-      {canEdit ? <button disabled={saving} className={btnRed + " w-fit disabled:opacity-50"}>{saving ? "Saving..." : "Save home page"}</button> : <p className="text-sm text-gray-600">Your role is View only. You can see this but not change it.</p>}
+      {canEdit ? <button disabled={saving} className={btnRed + " w-fit disabled:opacity-50"}>{saving ? "Saving..." : "Save home page"}</button> : <p className="text-sm text-gray-600">You can look but not change anything.</p>}
     </form>
   );
 }
@@ -2089,16 +2132,14 @@ function SocietiesForm({ initial, canEdit, isDemo, onSave }: { initial: SiteCont
                   {PROJECT_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
                 </select>
               </label>
-              <label className="text-sm font-semibold">Link, where the card goes
-                <input value={g.href} disabled={!canEdit} onChange={(e) => setGuides(guides.map((x, j) => (j === i ? { ...x, href: e.target.value } : x)))} aria-label={"Society " + (i + 1) + " link"} placeholder="/properties?q=DHA or /projects/proj-1" className={fieldCls + " mt-1 font-normal"} />
-              </label>
+              <DestinationSelect value={g.href} onChange={(v) => setGuides(guides.map((x, j) => (j === i ? { ...x, href: v } : x)))} choices={PAGE_CHOICES} label="Page it opens" disabled={!canEdit} />
               <label className="text-sm font-semibold sm:col-span-2">Short description
                 <input value={g.note} disabled={!canEdit} onChange={(e) => setGuides(guides.map((x, j) => (j === i ? { ...x, note: e.target.value } : x)))} aria-label={"Society " + (i + 1) + " description"} className={fieldCls + " mt-1 font-normal"} />
               </label>
               <label className="text-sm font-semibold">Button text
                 <input value={g.label} disabled={!canEdit} onChange={(e) => setGuides(guides.map((x, j) => (j === i ? { ...x, label: e.target.value } : x)))} aria-label={"Society " + (i + 1) + " button text"} className={fieldCls + " mt-1 font-normal"} />
               </label>
-              <label className="text-sm font-semibold">Photo caption, under the photo
+              <label className="text-sm font-semibold">Photo caption
                 <input value={g.caption} disabled={!canEdit} onChange={(e) => setGuides(guides.map((x, j) => (j === i ? { ...x, caption: e.target.value } : x)))} aria-label={"Society " + (i + 1) + " caption"} className={fieldCls + " mt-1 font-normal"} />
               </label>
               <label className="text-sm font-semibold flex items-center gap-2">Fit whole photo in the frame
@@ -2113,7 +2154,7 @@ function SocietiesForm({ initial, canEdit, isDemo, onSave }: { initial: SiteCont
         </div>
         {canEdit ? <button type="button" className={btnLine + " mt-2"} onClick={() => setGuides([...guides, { name: "", note: "", href: "/properties", label: "Open", img: "", caption: "", contain: false }])}>Add a society</button> : null}
       </div>
-      {canEdit ? <button disabled={saving} className={btnRed + " w-fit disabled:opacity-50"}>{saving ? "Saving..." : "Save societies"}</button> : <p className="text-sm text-gray-600">Your role is View only. You can see this but not change it.</p>}
+      {canEdit ? <button disabled={saving} className={btnRed + " w-fit disabled:opacity-50"}>{saving ? "Saving..." : "Save societies"}</button> : <p className="text-sm text-gray-600">You can look but not change anything.</p>}
     </form>
   );
 }
@@ -2147,9 +2188,7 @@ function CompaniesForm({ initial, canEdit, isDemo, onSave }: { initial: SiteCont
               <label className="text-sm font-semibold">Company name
                 <input value={c.name} disabled={!canEdit} onChange={(e) => setCompanies(companies.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))} aria-label={"Company " + (i + 1) + " name"} className={fieldCls + " mt-1 font-normal"} />
               </label>
-              <label className="text-sm font-semibold">Button link
-                <input value={c.href} disabled={!canEdit} onChange={(e) => setCompanies(companies.map((x, j) => (j === i ? { ...x, href: e.target.value } : x)))} aria-label={"Company " + (i + 1) + " link"} placeholder="/services or tel:+923041111698" className={fieldCls + " mt-1 font-normal"} />
-              </label>
+              <DestinationSelect value={c.href} onChange={(v) => setCompanies(companies.map((x, j) => (j === i ? { ...x, href: v } : x)))} choices={COMPANY_CHOICES} label="Button goes to" disabled={!canEdit} />
               <label className="text-sm font-semibold sm:col-span-2">Short description
                 <textarea value={c.desc} disabled={!canEdit} onChange={(e) => setCompanies(companies.map((x, j) => (j === i ? { ...x, desc: e.target.value } : x)))} rows={2} aria-label={"Company " + (i + 1) + " description"} className={fieldCls + " mt-1 font-normal"} />
               </label>
@@ -2162,7 +2201,7 @@ function CompaniesForm({ initial, canEdit, isDemo, onSave }: { initial: SiteCont
         </div>
         {canEdit ? <button type="button" className={btnLine + " mt-2"} onClick={() => setCompanies([...companies, { id: "company-" + Date.now().toString(36), name: "", desc: "", href: "/contact", linkLabel: "Ask the team" }])}>Add a company</button> : null}
       </div>
-      {canEdit ? <button disabled={saving} className={btnRed + " w-fit disabled:opacity-50"}>{saving ? "Saving..." : "Save companies"}</button> : <p className="text-sm text-gray-600">Your role is View only. You can see this but not change it.</p>}
+      {canEdit ? <button disabled={saving} className={btnRed + " w-fit disabled:opacity-50"}>{saving ? "Saving..." : "Save companies"}</button> : <p className="text-sm text-gray-600">You can look but not change anything.</p>}
     </form>
   );
 }
@@ -2193,7 +2232,7 @@ function ContactLegalForm({ initial, canEdit, isDemo, onSave }: { initial: SiteC
   const fieldCls = canEdit ? inputCls : inputCls + " bg-gray-100 text-gray-500 cursor-not-allowed";
   return (
     <form onSubmit={submit} className="mt-4 grid gap-4 w-full min-w-0">
-      <label className="text-sm font-semibold">Contact page intro, under Talk to Anngan
+      <label className="text-sm font-semibold">Contact intro
         <textarea value={contactIntro} disabled={!canEdit} onChange={(e) => setContactIntro(e.target.value)} rows={3} className={fieldCls + " mt-1 font-normal"} />
       </label>
       <label className="text-sm font-semibold">Privacy policy text
@@ -2205,8 +2244,8 @@ function ContactLegalForm({ initial, canEdit, isDemo, onSave }: { initial: SiteC
       <label className="text-sm font-semibold">Disclaimer text
         <textarea value={legalDisclaimer} disabled={!canEdit} onChange={(e) => setLegalDisclaimer(e.target.value)} rows={6} className={fieldCls + " mt-1 font-normal"} />
       </label>
-      <p className="text-sm text-gray-600">Blank line between paragraphs starts a new paragraph on the legal pages.</p>
-      {canEdit ? <button disabled={saving} className={btnRed + " w-fit disabled:opacity-50"}>{saving ? "Saving..." : "Save contact and legal"}</button> : <p className="text-sm text-gray-600">Your role is View only. You can see this but not change it.</p>}
+      <p className="text-sm text-gray-600">Blank line starts a new paragraph.</p>
+      {canEdit ? <button disabled={saving} className={btnRed + " w-fit disabled:opacity-50"}>{saving ? "Saving..." : "Save contact and legal"}</button> : <p className="text-sm text-gray-600">You can look but not change anything.</p>}
     </form>
   );
 }
@@ -2255,36 +2294,36 @@ function BlogForm({ initial, onCancel, onSave }: { initial?: Blog; onCancel: () 
     <form onSubmit={submit} className="border border-navy rounded-lg p-4 mt-4 bg-white grid gap-3 w-full max-w-xl min-w-0">
       <h3 className="font-bold">{initial ? "Edit blog post" : "Add blog post"}</h3>
       <label className="text-sm font-semibold">Title
-        <input required value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Post title, for example Lahore property rates this month" className={inputCls + " mt-1 font-normal"} />
+        <input required value={title} onChange={(e) => setTitle(e.target.value)} placeholder="For example Lahore property rates this month" className={inputCls + " mt-1 font-normal"} />
       </label>
       <label className="text-sm font-semibold">Date
         <input value={date} onChange={(e) => setDate(e.target.value)} placeholder="For example 25 Nov 2026" className={inputCls + " mt-1 font-normal"} />
       </label>
       <div>
-        <ImageUploadField value={coverImg} onChange={setCoverImg} folder="blogs" label="Cover photo, real photo only, optional" />
+        <ImageUploadField value={coverImg} onChange={setCoverImg} folder="blogs" label="Cover photo, optional" />
       </div>
       <label className="text-sm font-semibold">Short body
-        <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={5} placeholder="A few lines of market news, in your own words. No invented rates or facts." className={inputCls + " mt-1 font-normal"} />
+        <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={5} placeholder="A few lines of market news" className={inputCls + " mt-1 font-normal"} />
       </label>
-      <label className="text-sm font-semibold">Link, optional
-        <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="Link to the full story, optional, for example https://example.com/story" className={inputCls + " mt-1 font-normal"} />
+      <label className="text-sm font-semibold">Story address, optional
+        <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="Full story address" className={inputCls + " mt-1 font-normal"} />
       </label>
       {/* DASHBOARD EASY, 28 Nov 2026: the Google-only fields sit behind
           a closed toggle, so the main form is shorter. Same fields,
           same values, same save. */}
       <details className="border border-gray-200 rounded-lg p-3">
-        <summary className="cursor-pointer text-sm font-semibold text-navy">More options, for Google (optional)</summary>
+        <summary className="cursor-pointer text-sm font-semibold text-navy">More options (optional)</summary>
         <div className="grid gap-3 mt-3">
-          <label className="text-sm font-semibold">Meta title, optional
-            <input value={metaTitle} onChange={(e) => setMetaTitle(e.target.value)} placeholder="The title Google shows for this page" aria-label="Meta title, optional" className={inputCls + " mt-1 font-normal"} />
+          <label className="text-sm font-semibold">Page title, optional
+            <input value={metaTitle} onChange={(e) => setMetaTitle(e.target.value)} placeholder="The title shown for this page" aria-label="Page title, optional" className={inputCls + " mt-1 font-normal"} />
           </label>
-          <label className="text-sm font-semibold">Meta description, optional
-            <input value={metaDescription} onChange={(e) => setMetaDescription(e.target.value)} placeholder="The short text Google shows under the title" aria-label="Meta description, optional" className={inputCls + " mt-1 font-normal"} />
+          <label className="text-sm font-semibold">Page description, optional
+            <input value={metaDescription} onChange={(e) => setMetaDescription(e.target.value)} placeholder="Short text shown under the title" aria-label="Page description, optional" className={inputCls + " mt-1 font-normal"} />
           </label>
           <label className="text-sm font-semibold">Page address, optional
             <input value={slug} onChange={(e) => setSlug(e.target.value)} placeholder="For example lahore-rates-this-month" aria-label="Page address, optional" className={inputCls + " mt-1 font-normal"} />
           </label>
-          <p className="text-sm text-gray-600">Leave these empty to use the title and body text. The page address uses letters, numbers and - only. The old page address still works after you set a slug.</p>
+          <p className="text-sm text-gray-600">Leave empty to use the title. Use letters, numbers and - only. The old page address still works.</p>
         </div>
       </details>
       <div className="flex gap-2 flex-wrap">
@@ -2305,10 +2344,10 @@ function StaffAccessTab({ users, currentEmail, isDemo, onRoleChange }: { users: 
   const [savingId, setSavingId] = useState<string | null>(null);
   return (
     <div className="mt-4">
-      <h2 className="font-bold text-lg">Staff access</h2>
-      <p className="text-sm text-gray-600">Staff means the office people who can sign in to this dashboard at /admin. Right now the staff are: the CEO, ceo@anngan.com; the SEO, seo@anngan.com; and the owner, pakmultilinks@gmail.com. Each person is listed below with their email and their role.</p>
-      <p className="text-sm text-gray-600 mt-2"><span className="font-semibold text-navy">Full access</span> means the person can add, edit and delete listings, projects, blogs and website content. <span className="font-semibold text-navy">View only</span> means the person can look at the dashboard but cannot save any change. Only the owner sees this tab, and only the owner can change a role here.</p>
-      {isDemo ? <p className="text-sm text-gray-600 mt-2">Demo mode, view only. Changes are not saved.</p> : null}
+      <h2 className="font-bold text-lg">Office staff</h2>
+      <p className="text-sm text-gray-600">The office people who can sign in here. Each person is listed below with their email and their role.</p>
+      <p className="text-sm text-gray-600 mt-2"><span className="font-semibold text-navy">Full access</span> can add, edit and delete. <span className="font-semibold text-navy">View only</span> can only look. Only the owner sees this tab, and only the owner can change a role here.</p>
+      {isDemo ? <p className="text-sm text-gray-600 mt-2">Practice view only. Changes are not saved.</p> : null}
       {users.length === 0 ? <p className="text-sm mt-2">No office users found yet.</p> : null}
       <div className="grid gap-3 mt-3">
         {users.map((u) => {
@@ -2343,7 +2382,7 @@ function StaffAccessTab({ users, currentEmail, isDemo, onRoleChange }: { users: 
           );
         })}
       </div>
-      <p className="text-sm text-gray-600 mt-3">New office accounts are still created in the Firebase console first (Authentication, Add user, then a users document with the role). They appear here once created.</p>
+      <p className="text-sm text-gray-600 mt-3">Ask the office to make a new account. It appears here after that.</p>
     </div>
   );
 }
@@ -2374,14 +2413,14 @@ function ServiceForm({ initial, onCancel, onSave }: { initial?: Service; onCance
       <label className="text-sm font-semibold">Service name
         <input required value={name} onChange={(e) => setName(e.target.value)} placeholder="Service name, for example Property Photography" className={inputCls + " mt-1 font-normal"} />
       </label>
-      <label className="text-sm font-semibold">Short note, shown on the services list
+      <label className="text-sm font-semibold">Short note
         <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="One short line" className={inputCls + " mt-1 font-normal"} />
       </label>
-      <label className="text-sm font-semibold">Page id, the short name in the page link
-        <input value={page} onChange={(e) => setPage(e.target.value)} placeholder="For example web-design, leave empty to make one from the name" className={inputCls + " mt-1 font-normal"} />
+      <label className="text-sm font-semibold">Page name
+        <input value={page} onChange={(e) => setPage(e.target.value)} placeholder="For example web-design" className={inputCls + " mt-1 font-normal"} />
       </label>
-      <label className="text-sm font-semibold">Office text, shown on the service page under From the office
-        <textarea value={details} onChange={(e) => setDetails(e.target.value)} rows={4} placeholder="Long text the office wants on this service page, blank line starts a new paragraph" className={inputCls + " mt-1 font-normal"} />
+      <label className="text-sm font-semibold">Office text
+        <textarea value={details} onChange={(e) => setDetails(e.target.value)} rows={4} placeholder="Long text for this service page" className={inputCls + " mt-1 font-normal"} />
       </label>
       <div className="flex gap-2 flex-wrap">
         <button type="submit" disabled={saving} className={btnRed + " disabled:opacity-50"}>{saving ? "Saving..." : initial ? "Save service" : "Add service"}</button>
@@ -2488,7 +2527,7 @@ function ListingForm({ initial, onCancel, onSave }: { initial?: Listing; onCance
           so once a user types, the field is still named. Placeholders
           are hints only, never the only label. */}
       <label className="text-sm font-semibold">Title
-        <input required value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Title" aria-label="Title" className={inputCls + " mt-1 font-normal"} />
+        <input required value={title} onChange={(e) => setTitle(e.target.value)} placeholder="For example 5 Marla house in DHA" aria-label="Title" className={inputCls + " mt-1 font-normal"} />
       </label>
       <label className="text-sm font-semibold">Price (Rs)
         <span className="flex items-center gap-1 mt-1">
@@ -2499,10 +2538,10 @@ function ListingForm({ initial, onCancel, onSave }: { initial?: Listing; onCance
       </label>
       <div className="grid grid-cols-2 gap-3">
         <label className="text-sm font-semibold">Beds
-          <input value={beds} onChange={(e) => setBeds(e.target.value)} placeholder="Beds" inputMode="numeric" aria-label="Beds" className={inputCls + " mt-1 font-normal"} />
+          <input value={beds} onChange={(e) => setBeds(e.target.value)} inputMode="numeric" aria-label="Beds" className={inputCls + " mt-1 font-normal"} />
         </label>
         <label className="text-sm font-semibold">Baths
-          <input value={baths} onChange={(e) => setBaths(e.target.value)} placeholder="Baths" inputMode="numeric" aria-label="Baths" className={inputCls + " mt-1 font-normal"} />
+          <input value={baths} onChange={(e) => setBaths(e.target.value)} inputMode="numeric" aria-label="Baths" className={inputCls + " mt-1 font-normal"} />
         </label>
       </div>
       <div className="grid grid-cols-2 gap-3">
@@ -2531,7 +2570,7 @@ function ListingForm({ initial, onCancel, onSave }: { initial?: Listing; onCance
         </label>
       </div>
       <label className="text-sm font-semibold">Area or society
-        <input required value={loc} onChange={(e) => setLoc(e.target.value)} placeholder="Area or society" aria-label="Area or society" className={inputCls + " mt-1 font-normal"} />
+        <input required value={loc} onChange={(e) => setLoc(e.target.value)} placeholder="For example DHA Phase 7" aria-label="Area or society" className={inputCls + " mt-1 font-normal"} />
       </label>
       <label className="text-sm font-semibold">Photo
         <select value={REAL_PHOTOS.includes(photo) ? photo : ""} onChange={(e) => setPhoto(e.target.value)} aria-label="Photo" className={inputCls + " mt-1 font-normal"}>
@@ -2552,18 +2591,18 @@ function ListingForm({ initial, onCancel, onSave }: { initial?: Listing; onCance
           a closed toggle, so the main form is shorter. Same fields,
           same values, same save. */}
       <details className="border border-gray-200 rounded-lg p-3">
-        <summary className="cursor-pointer text-sm font-semibold text-navy">More options, for Google (optional)</summary>
+        <summary className="cursor-pointer text-sm font-semibold text-navy">More options (optional)</summary>
         <div className="grid gap-3 mt-3">
-          <label className="text-sm font-semibold">Meta title, optional
-            <input value={metaTitle} onChange={(e) => setMetaTitle(e.target.value)} placeholder="The title Google shows for this page" aria-label="Meta title, optional" className={inputCls + " mt-1 font-normal"} />
+          <label className="text-sm font-semibold">Page title, optional
+            <input value={metaTitle} onChange={(e) => setMetaTitle(e.target.value)} placeholder="The title shown for this page" aria-label="Page title, optional" className={inputCls + " mt-1 font-normal"} />
           </label>
-          <label className="text-sm font-semibold">Meta description, optional
-            <input value={metaDescription} onChange={(e) => setMetaDescription(e.target.value)} placeholder="The short text Google shows under the title" aria-label="Meta description, optional" className={inputCls + " mt-1 font-normal"} />
+          <label className="text-sm font-semibold">Page description, optional
+            <input value={metaDescription} onChange={(e) => setMetaDescription(e.target.value)} placeholder="Short text shown under the title" aria-label="Page description, optional" className={inputCls + " mt-1 font-normal"} />
           </label>
           <label className="text-sm font-semibold">Page address, optional
             <input value={slug} onChange={(e) => setSlug(e.target.value)} placeholder="For example dha-1-kanal-house" aria-label="Page address, optional" className={inputCls + " mt-1 font-normal"} />
           </label>
-          <p className="text-sm text-gray-600">Leave these empty to use the title and normal text. The page address uses letters, numbers and - only. The old page address still works after you set a slug.</p>
+          <p className="text-sm text-gray-600">Leave empty to use the title. Use letters, numbers and - only. The old page address still works.</p>
         </div>
       </details>
       <div className="flex gap-2">
@@ -2663,12 +2702,12 @@ function SettingsForm({ initial, canEdit, onSave }: { initial: OfficeSettings; c
     >
       <h2 className="font-bold text-lg">Office details</h2>
       <label className="text-sm">Phone<input disabled={!canEdit} value={phone} onChange={(e) => setPhone(e.target.value)} className={fieldCls} /></label>
-      <label className="text-sm">WhatsApp number, digits only, for example 923041111698<input disabled={!canEdit} value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} className={fieldCls} /></label>
-      <p className="text-sm text-gray-600">Phone shows on the header, the contact page and every Call button. WhatsApp number is the number every WhatsApp button opens. Change them here and the whole site follows.</p>
+      <label className="text-sm">WhatsApp number, digits only<input disabled={!canEdit} value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} className={fieldCls} /></label>
+      <p className="text-sm text-gray-600">Change them here and the whole site follows.</p>
       <label className="text-sm">Email<input disabled={!canEdit} value={email} onChange={(e) => setEmail(e.target.value)} className={fieldCls} /></label>
       <label className="text-sm">Office address<input disabled={!canEdit} value={address} onChange={(e) => setAddress(e.target.value)} className={fieldCls} /></label>
       <label className="text-sm">CEO<input disabled={!canEdit} value={ceo} onChange={(e) => setCeo(e.target.value)} className={fieldCls} /></label>
-      {canEdit ? <button className={btnRed + " w-fit"}>Save settings</button> : <p className="text-sm text-gray-600">Your role is View only. You can see settings but not change them.</p>}
+      {canEdit ? <button className={btnRed + " w-fit"}>Save settings</button> : <p className="text-sm text-gray-600">You can look but not change anything.</p>}
     </form>
   );
 }

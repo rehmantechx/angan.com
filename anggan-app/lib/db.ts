@@ -400,7 +400,7 @@ export async function getPublicListings(): Promise<Listing[]> {
 }
 
 export async function saveListing(l: Listing): Promise<void> {
-  if (demoMode) throw new Error("Demo mode, view only. Changes are not saved.");
+  if (demoMode) throw new Error("Practice view only. Changes are not saved.");
 
   const db = await getDb();
   if (db) {
@@ -417,7 +417,7 @@ export async function saveListing(l: Listing): Promise<void> {
 }
 
 export async function deleteListing(id: string): Promise<void> {
-  if (demoMode) throw new Error("Demo mode, view only. Changes are not saved.");
+  if (demoMode) throw new Error("Practice view only. Changes are not saved.");
 
   const db = await getDb();
   if (db) {
@@ -455,7 +455,7 @@ function mergeSeedProjects(rows: Project[]): Project[] {
 }
 
 export async function saveProject(p: Project): Promise<void> {
-  if (demoMode) throw new Error("Demo mode, view only. Changes are not saved.");
+  if (demoMode) throw new Error("Practice view only. Changes are not saved.");
 
   const db = await getDb();
   if (db) {
@@ -478,7 +478,7 @@ export async function saveProject(p: Project): Promise<void> {
 // Edge case: deleting EVERY project falls back to the local seed
 // list, so the last project cannot be deleted this way.
 export async function deleteProject(id: string): Promise<void> {
-  if (demoMode) throw new Error("Demo mode, view only. Changes are not saved.");
+  if (demoMode) throw new Error("Practice view only. Changes are not saved.");
 
   const db = await getDb();
   if (db) {
@@ -521,7 +521,7 @@ export async function getServices(): Promise<Service[]> {
 }
 
 export async function saveService(s: Service): Promise<void> {
-  if (demoMode) throw new Error("Demo mode, view only. Changes are not saved.");
+  if (demoMode) throw new Error("Practice view only. Changes are not saved.");
 
   const db = await getDb();
   if (db) {
@@ -538,7 +538,7 @@ export async function saveService(s: Service): Promise<void> {
 }
 
 export async function saveBlog(b: Blog): Promise<void> {
-  if (demoMode) throw new Error("Demo mode, view only. Changes are not saved.");
+  if (demoMode) throw new Error("Practice view only. Changes are not saved.");
 
   const db = await getDb();
   if (db) {
@@ -555,7 +555,7 @@ export async function saveBlog(b: Blog): Promise<void> {
 }
 
 export async function deleteBlog(id: string): Promise<void> {
-  if (demoMode) throw new Error("Demo mode, view only. Changes are not saved.");
+  if (demoMode) throw new Error("Practice view only. Changes are not saved.");
 
   const db = await getDb();
   if (db) {
@@ -569,7 +569,7 @@ export async function deleteBlog(id: string): Promise<void> {
 }
 
 export async function deleteService(id: string): Promise<void> {
-  if (demoMode) throw new Error("Demo mode, view only. Changes are not saved.");
+  if (demoMode) throw new Error("Practice view only. Changes are not saved.");
 
   const db = await getDb();
   if (db) {
@@ -594,7 +594,7 @@ export async function saveOrder(
   kind: "projects" | "agencies" | "services",
   orderedIds: string[]
 ): Promise<void> {
-  if (demoMode) throw new Error("Demo mode, view only. Changes are not saved.");
+  if (demoMode) throw new Error("Practice view only. Changes are not saved.");
   const db = await getDb();
   if (db) {
     const { doc, setDoc } = await fs();
@@ -667,7 +667,7 @@ export async function getOfficeUsers(): Promise<OfficeUser[]> {
 }
 
 export async function updateOfficeUserRole(id: string, role: OfficeUser["role"]): Promise<void> {
-  if (demoMode) throw new Error("Demo mode, view only. Changes are not saved.");
+  if (demoMode) throw new Error("Practice view only. Changes are not saved.");
   const db = await getDb();
   if (db) {
     const { doc, updateDoc } = await fs();
@@ -680,7 +680,7 @@ export async function updateOfficeUserRole(id: string, role: OfficeUser["role"])
 
 // ---- Agencies ----
 export async function saveAgency(a: Agency): Promise<void> {
-  if (demoMode) throw new Error("Demo mode, view only. Changes are not saved.");
+  if (demoMode) throw new Error("Practice view only. Changes are not saved.");
 
   const db = await getDb();
   if (db) {
@@ -697,7 +697,7 @@ export async function saveAgency(a: Agency): Promise<void> {
 }
 
 export async function deleteAgency(id: string): Promise<void> {
-  if (demoMode) throw new Error("Demo mode, view only. Changes are not saved.");
+  if (demoMode) throw new Error("Practice view only. Changes are not saved.");
 
   const db = await getDb();
   if (db) {
@@ -723,7 +723,7 @@ export function missingSeedListings(loaded: Listing[]): Listing[] {
 // store, so a polluted local store cannot re-seed a short list.
 export async function restoreMissingSeedListings(missing: Listing[]): Promise<string> {
   if (missing.length === 0) return "No real listing is missing.";
-  if (demoMode) throw new Error("Demo mode, view only. Changes are not saved.");
+  if (demoMode) throw new Error("Practice view only. Changes are not saved.");
   const db = await getDb();
   if (db) {
     const { doc, setDoc } = await fs();
@@ -764,7 +764,7 @@ export async function getEnquiries(): Promise<Enquiry[]> {
 }
 
 export async function addEnquiry(e: Omit<Enquiry, "id" | "date" | "stage"> & { stage?: Enquiry["stage"] }): Promise<Enquiry> {
-  if (demoMode) throw new Error("Demo mode, view only. Changes are not saved.");
+  if (demoMode) throw new Error("Practice view only. Changes are not saved.");
   const full: Enquiry = {
     ...e,
     id: "enq-" + Date.now().toString(36),
@@ -785,7 +785,7 @@ export async function addEnquiry(e: Omit<Enquiry, "id" | "date" | "stage"> & { s
 }
 
 export async function updateEnquiryStage(id: string, stage: Enquiry["stage"], next: string): Promise<void> {
-  if (demoMode) throw new Error("Demo mode, view only. Changes are not saved.");
+  if (demoMode) throw new Error("Practice view only. Changes are not saved.");
 
   const db = await getDb();
   if (db) {
@@ -803,7 +803,7 @@ export async function updateEnquiryStage(id: string, stage: Enquiry["stage"], ne
 }
 
 export async function deleteEnquiry(id: string): Promise<void> {
-  if (demoMode) throw new Error("Demo mode, view only. Changes are not saved.");
+  if (demoMode) throw new Error("Practice view only. Changes are not saved.");
 
   const db = await getDb();
   if (db) {
@@ -834,7 +834,7 @@ export async function getSettings(): Promise<OfficeSettings> {
 }
 
 export async function saveSettings(s: OfficeSettings): Promise<void> {
-  if (demoMode) throw new Error("Demo mode, view only. Changes are not saved.");
+  if (demoMode) throw new Error("Practice view only. Changes are not saved.");
 
   const db = await getDb();
   if (db) {
@@ -849,10 +849,10 @@ export async function saveSettings(s: OfficeSettings): Promise<void> {
 
 // ---- Seed upload helper (used once from the dashboard when Firebase is connected) ----
 export async function seedFirestore(): Promise<string> {
-  if (demoMode) return "Demo mode, view only. Changes are not saved.";
+  if (demoMode) return "Practice view only. Changes are not saved.";
 
   const db = await getDb();
-  if (!db) return "Firebase is not connected.";
+  if (!db) return "Not connected.";
   const { doc, setDoc } = await fs();
   try {
     // FIX-01: seed from the canonical seed constants, not from the
@@ -881,14 +881,8 @@ export async function seedFirestore(): Promise<string> {
       await setDoc(doc(db, "services", id), rest);
     }
     await setDoc(doc(db, "settings", "office"), SETTINGS);
-    return "Seed data uploaded to Firestore.";
-  } catch (e) {
-    const err = e as { message?: string; code?: string };
-    return (
-      "Seed upload failed: " +
-      (err.code ? err.code + " : " : "") +
-      (err.message || "permission denied") +
-      " The signed-in user needs the Full access role in the users collection first."
-    );
+    return "Starting data added.";
+  } catch {
+    return "Could not add the starting data. Please try again.";
   }
 }

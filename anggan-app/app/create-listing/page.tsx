@@ -114,7 +114,7 @@ export default function CreateListingPage() {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (busyRef.current) return;
-    if (user?.demo || user?.email === DEMO_EMAIL) { setError("Demo, view only. Sign in with an authorized office account to send a listing."); return; }
+    if (user?.demo || user?.email === DEMO_EMAIL) { setError("Practice view only. Sign in with an office account to send a listing."); return; }
     if (!title.trim() || !loc.trim()) { setError("Please write a title and an area or society for the property."); return; }
     let ok = true;
     const n = parseInt(price.replace(/[^0-9]/g, ""), 10) || 0;
@@ -165,7 +165,7 @@ export default function CreateListingPage() {
       <h1 className="text-3xl font-bold text-navy">List a property</h1>
       <ListSteps />
       {user.demo || user.email === DEMO_EMAIL ? (
-        <p className="bg-amber-100 text-amber-900 text-sm rounded p-3 mt-3">Demo, view only. You can see the form, but you cannot send a listing. Sign in with an authorized office account to send one.</p>
+        <p className="bg-amber-100 text-amber-900 text-sm rounded p-3 mt-3">Practice view only. You can see the form, but you cannot send a listing. Sign in with an office account to send one.</p>
       ) : null}
       <p className="text-gray-600 mt-1 break-words">
         Signed in as {user.email}. Your listing goes to the office for approval and does not go live until approved.

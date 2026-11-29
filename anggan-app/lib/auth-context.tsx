@@ -58,8 +58,8 @@ const Ctx = createContext<AuthCtx>({
   user: null,
   loading: true,
   firebaseOn: false,
-  signInGoogle: async () => "Firebase is not connected.",
-  signInEmail: async () => "Firebase is not connected.",
+  signInGoogle: async () => "Not connected. Please tell the office.",
+  signInEmail: async () => "Not connected. Please tell the office.",
   signOut: async () => {},
 });
 
