@@ -1300,17 +1300,19 @@ export default function AdminPage() {
             canEdit={canEdit}
             isDemo={isDemo}
             onSave={async (c) => {
-              if (isDemo) { setMsg("Practice view only. Changes are not saved."); return; }
+              if (isDemo) { setMsg("Practice view only. Changes are not saved."); return false; }
               try {
                 await saveSiteContent(c);
                 setSiteContent(c);
                 setMsgError(false);
                 setMsg("Top photos saved. The home page shows them straight away.");
+                return true;
               } catch (err) {
                 const e2 = err as { message?: string };
                 setMsgError(true);
                 console.error("Save top photos failed:", e2.message);
                 setMsg("Could not save the top photos. Please try again.");
+                return false;
               }
             }}
           />
@@ -1326,17 +1328,19 @@ export default function AdminPage() {
             canEdit={canEdit}
             isDemo={isDemo}
             onSave={async (c) => {
-              if (isDemo) { setMsg("Practice view only. Changes are not saved."); return; }
+              if (isDemo) { setMsg("Practice view only. Changes are not saved."); return false; }
               try {
                 await saveSiteContent(c);
                 setSiteContent(c);
                 setMsgError(false);
                 setMsg("About page saved. The About page shows it straight away.");
+                return true;
               } catch (err) {
                 const e2 = err as { message?: string };
                 setMsgError(true);
                 console.error("Save About failed:", e2.message);
                 setMsg("Could not save the About page. Please try again.");
+                return false;
               }
             }}
           />
@@ -1351,7 +1355,7 @@ export default function AdminPage() {
             initial={siteContent}
             canEdit={canEdit}
             isDemo={isDemo}
-            onSave={async (c) => { await saveContentTab(c, "Header saved. The header and footer show it straight away."); }}
+            onSave={(c) => saveContentTab(c, "Header saved. The header and footer show it straight away.")}
           />
         </div>
       )}
@@ -1364,7 +1368,7 @@ export default function AdminPage() {
             initial={siteContent}
             canEdit={canEdit}
             isDemo={isDemo}
-            onSave={async (c) => { await saveContentTab(c, "Home saved. The home page shows it straight away."); }}
+            onSave={(c) => saveContentTab(c, "Home saved. The home page shows it straight away.")}
           />
         </div>
       )}
@@ -1377,7 +1381,7 @@ export default function AdminPage() {
             initial={siteContent}
             canEdit={canEdit}
             isDemo={isDemo}
-            onSave={async (c) => { await saveContentTab(c, "Societies saved. The Societies guide shows it straight away."); }}
+            onSave={(c) => saveContentTab(c, "Societies saved. The Societies guide shows it straight away.")}
           />
         </div>
       )}
@@ -1403,7 +1407,7 @@ export default function AdminPage() {
             initial={siteContent}
             canEdit={canEdit}
             isDemo={isDemo}
-            onSave={async (c) => { await saveContentTab(c, "Contact saved. The pages show it straight away."); }}
+            onSave={(c) => saveContentTab(c, "Contact saved. The pages show it straight away.")}
           />
         </div>
       )}
@@ -1681,7 +1685,7 @@ function AgencyForm({ initial, onCancel, onSave }: { initial?: Agency; onCancel:
   );
 }
 
-function HeroForm({ initial, canEdit, isDemo, onSave }: { initial: SiteContent; canEdit: boolean; isDemo: boolean; onSave: (c: SiteContent) => Promise<void> | void }) {
+function HeroForm({ initial, canEdit, isDemo, onSave }: { initial: SiteContent; canEdit: boolean; isDemo: boolean; onSave: (c: SiteContent) => Promise<boolean> | boolean | Promise<void> | void }) {
   const [title, setTitle] = useState(initial.heroTitle);
   const [tagline, setTagline] = useState(initial.heroTagline);
   const [slides, setSlides] = useState<HeroSlide[]>(initial.heroSlides);
@@ -1754,12 +1758,20 @@ function HeroForm({ initial, canEdit, isDemo, onSave }: { initial: SiteContent; 
       </div>
     );
   }
-  function submit(e: React.FormEvent) {
+  async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (saving || isDemo) return;
     setSaving(true);
     const clean = (rows: HeroSlide[]) => rows.filter((r) => r.src.trim()).map((r) => ({ src: r.src.trim(), alt: r.alt.trim() || "Anngan project photo" }));
-    Promise.resolve(onSave({ ...initial, heroTitle: title.trim(), heroTagline: tagline.trim(), heroSlides: clean(slides), bannerImages: clean(banners) })).finally(() => setSaving(false));
+    try {
+      // On a failed save the change was never saved, so put the form
+      // back to the saved data: it must never show an unsaved change
+      // as if it were saved. Same pattern as CompaniesForm.
+      const ok = await onSave({ ...initial, heroTitle: title.trim(), heroTagline: tagline.trim(), heroSlides: clean(slides), bannerImages: clean(banners) });
+      if (ok === false) { setTitle(initial.heroTitle); setTagline(initial.heroTagline); setSlides(initial.heroSlides); setBanners(initial.bannerImages); }
+    } finally {
+      setSaving(false);
+    }
   }
   const fieldCls = canEdit ? inputCls : inputCls + " bg-gray-100 text-gray-500 cursor-not-allowed";
   return (
@@ -1783,7 +1795,7 @@ function HeroForm({ initial, canEdit, isDemo, onSave }: { initial: SiteContent; 
   );
 }
 
-function AboutForm({ initial, canEdit, isDemo, onSave }: { initial: SiteContent; canEdit: boolean; isDemo: boolean; onSave: (c: SiteContent) => Promise<void> | void }) {
+function AboutForm({ initial, canEdit, isDemo, onSave }: { initial: SiteContent; canEdit: boolean; isDemo: boolean; onSave: (c: SiteContent) => Promise<boolean> | boolean | Promise<void> | void }) {
   const [story, setStory] = useState(initial.aboutStory);
   const [team, setTeam] = useState<TeamMember[]>(initial.team);
   const [ceoPhoto, setCeoPhoto] = useState(initial.ceoPhoto);
@@ -1814,13 +1826,21 @@ function AboutForm({ initial, canEdit, isDemo, onSave }: { initial: SiteContent;
       linkedinUrl: (m.linkedinUrl || "").trim(),
     }));
   }
-  function submit(e: React.FormEvent) {
+  async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (saving || isDemo) return;
     setSaving(true);
     const cleanVideos = videos.filter((v) => v.id.trim()).map((v) => ({ id: v.id.trim(), title: v.title.trim() || "Anngan video", views: v.views.trim(), date: v.date.trim() }));
     const cleanFaq = faq.filter((f) => f.q.trim()).map((f) => ({ q: f.q.trim(), a: f.a.trim() }));
-    Promise.resolve(onSave({ ...initial, aboutStory: story.trim(), team: cleanMembers(team), ceoPhoto: ceoPhoto.trim(), aboutIntro: aboutIntro.trim(), aboutVideos: cleanVideos, aboutFaq: cleanFaq, aboutFilesImg: filesImg.trim(), aboutFilesNote: filesNote.trim() })).finally(() => setSaving(false));
+    try {
+      // On a failed save the change was never saved, so put the form
+      // back to the saved data: it must never show an unsaved change
+      // as if it were saved. Same pattern as CompaniesForm.
+      const ok = await onSave({ ...initial, aboutStory: story.trim(), team: cleanMembers(team), ceoPhoto: ceoPhoto.trim(), aboutIntro: aboutIntro.trim(), aboutVideos: cleanVideos, aboutFaq: cleanFaq, aboutFilesImg: filesImg.trim(), aboutFilesNote: filesNote.trim() });
+      if (ok === false) { setStory(initial.aboutStory); setTeam(initial.team); setCeoPhoto(initial.ceoPhoto); setAboutIntro(initial.aboutIntro); setVideos(initial.aboutVideos); setFaq(initial.aboutFaq); setFilesImg(initial.aboutFilesImg); setFilesNote(initial.aboutFilesNote); }
+    } finally {
+      setSaving(false);
+    }
   }
   const fieldCls = canEdit ? inputCls : inputCls + " bg-gray-100 text-gray-500 cursor-not-allowed";
   return (
@@ -1918,7 +1938,7 @@ function AboutForm({ initial, canEdit, isDemo, onSave }: { initial: SiteContent;
 // copyright, shown on every page (header top bar, footer). The logo
 // is NOT editable here, it is the full original logo, never changed
 // in /admin by the owner's order.
-function HeaderFooterForm({ initial, canEdit, isDemo, onSave }: { initial: SiteContent; canEdit: boolean; isDemo: boolean; onSave: (c: SiteContent) => Promise<void> | void }) {
+function HeaderFooterForm({ initial, canEdit, isDemo, onSave }: { initial: SiteContent; canEdit: boolean; isDemo: boolean; onSave: (c: SiteContent) => Promise<boolean> | boolean | Promise<void> | void }) {
   const [socialLinks, setSocialLinks] = useState<SocialLink[]>(initial.socialLinks);
   const [footerAbout, setFooterAbout] = useState(initial.footerAbout);
   const [footerCopyright, setFooterCopyright] = useState(initial.footerCopyright);
@@ -1932,12 +1952,20 @@ function HeaderFooterForm({ initial, canEdit, isDemo, onSave }: { initial: SiteC
     setFooterCopyright(initial.footerCopyright);
     setNavHidden(initial.navHidden || ["BLOGS"]);
   }
-  function submit(e: React.FormEvent) {
+  async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (saving || isDemo) return;
     setSaving(true);
     const clean = socialLinks.filter((l) => l.href.trim()).map((l) => ({ label: l.label.trim() || "Facebook", href: l.href.trim() }));
-    Promise.resolve(onSave({ ...initial, socialLinks: clean, footerAbout: footerAbout.trim(), footerCopyright: footerCopyright.trim(), navHidden })).finally(() => setSaving(false));
+    try {
+      // On a failed save the change was never saved, so put the form
+      // back to the saved data: it must never show an unsaved change
+      // as if it were saved. Same pattern as CompaniesForm.
+      const ok = await onSave({ ...initial, socialLinks: clean, footerAbout: footerAbout.trim(), footerCopyright: footerCopyright.trim(), navHidden });
+      if (ok === false) { setSocialLinks(initial.socialLinks); setFooterAbout(initial.footerAbout); setFooterCopyright(initial.footerCopyright); setNavHidden(initial.navHidden || ["BLOGS"]); }
+    } finally {
+      setSaving(false);
+    }
   }
   const fieldCls = canEdit ? inputCls : inputCls + " bg-gray-100 text-gray-500 cursor-not-allowed";
   return (
@@ -1998,7 +2026,7 @@ function HeaderFooterForm({ initial, canEdit, isDemo, onSave }: { initial: SiteC
 // Browse by city cards and the Societies strip on home. The city
 // cards are the famous-landmark photos; change a photo only to a
 // real photo of that city, never a stock or AI image.
-function HomePageForm({ initial, canEdit, isDemo, onSave }: { initial: SiteContent; canEdit: boolean; isDemo: boolean; onSave: (c: SiteContent) => Promise<void> | void }) {
+function HomePageForm({ initial, canEdit, isDemo, onSave }: { initial: SiteContent; canEdit: boolean; isDemo: boolean; onSave: (c: SiteContent) => Promise<boolean> | boolean | Promise<void> | void }) {
   const [headings, setHeadings] = useState(initial.homeHeadings);
   const [mghTitle, setMghTitle] = useState(initial.homeMghTitle);
   const [mghText, setMghText] = useState(initial.homeMghText);
@@ -2014,13 +2042,21 @@ function HomePageForm({ initial, canEdit, isDemo, onSave }: { initial: SiteConte
     setCityCards(initial.cityCards);
     setHomeSocieties(initial.homeSocieties);
   }
-  function submit(e: React.FormEvent) {
+  async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (saving || isDemo) return;
     setSaving(true);
     const cleanCards = cityCards.filter((c) => c.name.trim() && c.img.trim()).map((c) => ({ name: c.name.trim(), landmark: c.landmark.trim(), img: c.img.trim(), alt: c.alt.trim() || c.name.trim(), href: c.href.trim() || "/properties", kind: c.kind, sub: (c.sub || "").trim(), pos: c.pos || "object-top" }));
     const cleanSoc = homeSocieties.filter((c) => c.name.trim() && c.img.trim()).map((c) => ({ name: c.name.trim(), img: c.img.trim(), href: c.href.trim() || "/properties" }));
-    Promise.resolve(onSave({ ...initial, homeHeadings: headings, homeMghTitle: mghTitle.trim(), homeMghText: mghText.trim(), cityCards: cleanCards, homeSocieties: cleanSoc })).finally(() => setSaving(false));
+    try {
+      // On a failed save the change was never saved, so put the form
+      // back to the saved data: it must never show an unsaved change
+      // as if it were saved. Same pattern as CompaniesForm.
+      const ok = await onSave({ ...initial, homeHeadings: headings, homeMghTitle: mghTitle.trim(), homeMghText: mghText.trim(), cityCards: cleanCards, homeSocieties: cleanSoc });
+      if (ok === false) { setHeadings(initial.homeHeadings); setMghTitle(initial.homeMghTitle); setMghText(initial.homeMghText); setCityCards(initial.cityCards); setHomeSocieties(initial.homeSocieties); }
+    } finally {
+      setSaving(false);
+    }
   }
   const fieldCls = canEdit ? inputCls : inputCls + " bg-gray-100 text-gray-500 cursor-not-allowed";
   const headingFields: { key: keyof typeof headings; label: string }[] = [
@@ -2110,7 +2146,7 @@ function HomePageForm({ initial, canEdit, isDemo, onSave }: { initial: SiteConte
 // SOCIETIES 25 Nov 2026: the Societies guide page, title, intro and
 // the 6 guide cards. The guide entries are the real societies and
 // projects Anngan covers, nothing invented.
-function SocietiesForm({ initial, canEdit, isDemo, onSave }: { initial: SiteContent; canEdit: boolean; isDemo: boolean; onSave: (c: SiteContent) => Promise<void> | void }) {
+function SocietiesForm({ initial, canEdit, isDemo, onSave }: { initial: SiteContent; canEdit: boolean; isDemo: boolean; onSave: (c: SiteContent) => Promise<boolean> | boolean | Promise<void> | void }) {
   const [title, setTitle] = useState(initial.societiesTitle);
   const [intro, setIntro] = useState(initial.societiesIntro);
   const [guides, setGuides] = useState<SocietyGuide[]>(initial.societies);
@@ -2122,12 +2158,20 @@ function SocietiesForm({ initial, canEdit, isDemo, onSave }: { initial: SiteCont
     setIntro(initial.societiesIntro);
     setGuides(initial.societies);
   }
-  function submit(e: React.FormEvent) {
+  async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (saving || isDemo) return;
     setSaving(true);
     const clean = guides.filter((g) => g.name.trim() && g.img.trim()).map((g) => ({ name: g.name.trim(), note: g.note.trim(), href: g.href.trim() || "/properties", label: g.label.trim() || "Open", img: g.img.trim(), caption: g.caption.trim(), contain: !!g.contain, status: (PROJECT_STATUSES.includes(g.status as ProjectStatus) ? g.status : "Available") as ProjectStatus }));
-    Promise.resolve(onSave({ ...initial, societiesTitle: title.trim(), societiesIntro: intro.trim(), societies: clean })).finally(() => setSaving(false));
+    try {
+      // On a failed save the change was never saved, so put the form
+      // back to the saved data: it must never show an unsaved change
+      // as if it were saved. Same pattern as CompaniesForm.
+      const ok = await onSave({ ...initial, societiesTitle: title.trim(), societiesIntro: intro.trim(), societies: clean });
+      if (ok === false) { setTitle(initial.societiesTitle); setIntro(initial.societiesIntro); setGuides(initial.societies); }
+    } finally {
+      setSaving(false);
+    }
   }
   const fieldCls = canEdit ? inputCls : inputCls + " bg-gray-100 text-gray-500 cursor-not-allowed";
   return (
@@ -2236,7 +2280,7 @@ function CompaniesForm({ initial, canEdit, isDemo, onSave }: { initial: SiteCont
 // CONTACT AND LEGAL 25 Nov 2026: the contact page intro and the
 // privacy, terms and disclaimer texts. The office line under each
 // legal page (address, phone, email) comes from Settings, not here.
-function ContactLegalForm({ initial, canEdit, isDemo, onSave }: { initial: SiteContent; canEdit: boolean; isDemo: boolean; onSave: (c: SiteContent) => Promise<void> | void }) {
+function ContactLegalForm({ initial, canEdit, isDemo, onSave }: { initial: SiteContent; canEdit: boolean; isDemo: boolean; onSave: (c: SiteContent) => Promise<boolean> | boolean | Promise<void> | void }) {
   const [contactIntro, setContactIntro] = useState(initial.contactIntro);
   const [legalPrivacy, setLegalPrivacy] = useState(initial.legalPrivacy);
   const [legalTerms, setLegalTerms] = useState(initial.legalTerms);
@@ -2250,11 +2294,19 @@ function ContactLegalForm({ initial, canEdit, isDemo, onSave }: { initial: SiteC
     setLegalTerms(initial.legalTerms);
     setLegalDisclaimer(initial.legalDisclaimer);
   }
-  function submit(e: React.FormEvent) {
+  async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (saving || isDemo) return;
     setSaving(true);
-    Promise.resolve(onSave({ ...initial, contactIntro: contactIntro.trim(), legalPrivacy: legalPrivacy.trim(), legalTerms: legalTerms.trim(), legalDisclaimer: legalDisclaimer.trim() })).finally(() => setSaving(false));
+    try {
+      // On a failed save the change was never saved, so put the form
+      // back to the saved data: it must never show an unsaved change
+      // as if it were saved. Same pattern as CompaniesForm.
+      const ok = await onSave({ ...initial, contactIntro: contactIntro.trim(), legalPrivacy: legalPrivacy.trim(), legalTerms: legalTerms.trim(), legalDisclaimer: legalDisclaimer.trim() });
+      if (ok === false) { setContactIntro(initial.contactIntro); setLegalPrivacy(initial.legalPrivacy); setLegalTerms(initial.legalTerms); setLegalDisclaimer(initial.legalDisclaimer); }
+    } finally {
+      setSaving(false);
+    }
   }
   const fieldCls = canEdit ? inputCls : inputCls + " bg-gray-100 text-gray-500 cursor-not-allowed";
   return (
