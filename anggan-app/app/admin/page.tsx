@@ -236,18 +236,23 @@ export default function AdminPage() {
 
   // Save helper for the site-content tabs: one place, same toast
   // and error text everywhere, so a failed save is never silent.
-  async function saveContentTab(c: SiteContent, done: string) {
-    if (isDemo) { setMsg("Practice view only. Changes are not saved."); return; }
+  // Returns true when the save landed, false when it did not, so a
+  // form can put its own fields back on a failure instead of showing
+  // an unsaved change as if it were saved.
+  async function saveContentTab(c: SiteContent, done: string): Promise<boolean> {
+    if (isDemo) { setMsg("Practice view only. Changes are not saved."); return false; }
     try {
       await saveSiteContent(c);
       setSiteContent(c);
       setMsgError(false);
       setMsg(done);
+      return true;
     } catch (err) {
       const e2 = err as { message?: string };
       setMsgError(true);
       console.error("Save failed:", e2.message);
       setMsg("Could not save. Please try again.");
+      return false;
     }
   }
 
@@ -1385,7 +1390,7 @@ export default function AdminPage() {
             initial={siteContent}
             canEdit={canEdit}
             isDemo={isDemo}
-            onSave={async (c) => { await saveContentTab(c, "Companies saved. The Companies page shows it straight away."); }}
+            onSave={(c) => saveContentTab(c, "Companies saved. The Companies page shows it straight away.")}
           />
         </div>
       )}
@@ -2176,7 +2181,7 @@ function SocietiesForm({ initial, canEdit, isDemo, onSave }: { initial: SiteCont
 // COMPANIES 25 Nov 2026: the three Anngan group companies on
 // /companies. The office band under them (address, phone, email)
 // comes from Settings, not from here.
-function CompaniesForm({ initial, canEdit, isDemo, onSave }: { initial: SiteContent; canEdit: boolean; isDemo: boolean; onSave: (c: SiteContent) => Promise<void> | void }) {
+function CompaniesForm({ initial, canEdit, isDemo, onSave }: { initial: SiteContent; canEdit: boolean; isDemo: boolean; onSave: (c: SiteContent) => Promise<boolean> | boolean | Promise<void> | void }) {
   const [companies, setCompanies] = useState<CompanyCard[]>(initial.companies);
   const [saving, setSaving] = useState(false);
   const [loadedFor, setLoadedFor] = useState(initial);
@@ -2184,12 +2189,20 @@ function CompaniesForm({ initial, canEdit, isDemo, onSave }: { initial: SiteCont
     setLoadedFor(initial);
     setCompanies(initial.companies);
   }
-  function submit(e: React.FormEvent) {
+  async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (saving || isDemo) return;
     setSaving(true);
     const clean = companies.filter((c) => c.name.trim()).map((c) => ({ id: c.id || "company-" + Date.now().toString(36), name: c.name.trim(), desc: c.desc.trim(), href: c.href.trim() || "/contact", linkLabel: c.linkLabel.trim() || "Ask the team" }));
-    Promise.resolve(onSave({ ...initial, companies: clean })).finally(() => setSaving(false));
+    try {
+      // On a failed save the added company was never saved, so put the
+      // list back to the saved data: the "Group companies" count must
+      // never show a company that is not on the site.
+      const ok = await onSave({ ...initial, companies: clean });
+      if (ok === false) setCompanies(initial.companies);
+    } finally {
+      setSaving(false);
+    }
   }
   const fieldCls = canEdit ? inputCls : inputCls + " bg-gray-100 text-gray-500 cursor-not-allowed";
   return (
