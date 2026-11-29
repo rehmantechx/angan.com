@@ -1072,7 +1072,7 @@ export default function AdminPage() {
                       setSavingProjectId(p.id);
                       setMsgError(false);
                       try {
-                        const updated: Project = { ...p, status: draft.status, cardImg: draft.cardImg.trim() || undefined };
+                        const updated: Project = { ...p, status: draft.status, cardImg: draft.cardImg.trim() };
                         await saveProject(updated);
                         setProjects((prev) => prev.map((x) => (x.id === p.id ? updated : x)));
                         setMsg(p.name + " saved.");
@@ -1555,12 +1555,12 @@ function ProjectForm({ initial, onCancel, onSave }: { initial?: Project; onCance
       page: initial?.page || "",
       img: img.trim(),
       note: note.trim(),
-      cardImg: cardImg.trim() || undefined,
+      cardImg: cardImg.trim(),
       status,
-      details: details.trim() || undefined,
-      metaTitle: metaTitle.trim() || undefined,
-      metaDescription: metaDescription.trim() || undefined,
-      slug: normalizeSlug(slug) || undefined,
+      details: details.trim(),
+      metaTitle: metaTitle.trim(),
+      metaDescription: metaDescription.trim(),
+      slug: normalizeSlug(slug),
     })).finally(() => setSaving(false));
   }
   return (
@@ -1639,7 +1639,7 @@ function AgencyForm({ initial, onCancel, onSave }: { initial?: Agency; onCancel:
     setSaving(true);
     // The old plain file name (partner-*.png in /img), if the agency
     // was saved with one, passes through untouched.
-    Promise.resolve(onSave({ id: initial?.id || newId, name: name.trim(), logo: initial?.logo || "", logoUrl: logoUrl.trim() || undefined, link: link.trim() || undefined })).finally(() => setSaving(false));
+    Promise.resolve(onSave({ id: initial?.id || newId, name: name.trim(), logo: initial?.logo || "", logoUrl: logoUrl.trim(), link: link.trim() })).finally(() => setSaving(false));
   }
   return (
     <form onSubmit={submit} className="border border-navy rounded-lg p-4 mt-4 bg-white grid gap-3 w-full max-w-xl min-w-0">
@@ -1791,8 +1791,8 @@ function AboutForm({ initial, canEdit, isDemo, onSave }: { initial: SiteContent;
       ...m,
       name: m.name.trim(),
       role: m.role.trim(),
-      photoUrl: (m.photoUrl || "").trim() || undefined,
-      linkedinUrl: (m.linkedinUrl || "").trim() || undefined,
+      photoUrl: (m.photoUrl || "").trim(),
+      linkedinUrl: (m.linkedinUrl || "").trim(),
     }));
   }
   function submit(e: React.FormEvent) {
@@ -1999,7 +1999,7 @@ function HomePageForm({ initial, canEdit, isDemo, onSave }: { initial: SiteConte
     e.preventDefault();
     if (saving || isDemo) return;
     setSaving(true);
-    const cleanCards = cityCards.filter((c) => c.name.trim() && c.img.trim()).map((c) => ({ name: c.name.trim(), landmark: c.landmark.trim(), img: c.img.trim(), alt: c.alt.trim() || c.name.trim(), href: c.href.trim() || "/properties", kind: c.kind, sub: (c.sub || "").trim() || undefined, pos: c.pos || "object-top" }));
+    const cleanCards = cityCards.filter((c) => c.name.trim() && c.img.trim()).map((c) => ({ name: c.name.trim(), landmark: c.landmark.trim(), img: c.img.trim(), alt: c.alt.trim() || c.name.trim(), href: c.href.trim() || "/properties", kind: c.kind, sub: (c.sub || "").trim(), pos: c.pos || "object-top" }));
     const cleanSoc = homeSocieties.filter((c) => c.name.trim() && c.img.trim()).map((c) => ({ name: c.name.trim(), img: c.img.trim(), href: c.href.trim() || "/properties" }));
     Promise.resolve(onSave({ ...initial, homeHeadings: headings, homeMghTitle: mghTitle.trim(), homeMghText: mghText.trim(), cityCards: cleanCards, homeSocieties: cleanSoc })).finally(() => setSaving(false));
   }
@@ -2283,11 +2283,11 @@ function BlogForm({ initial, onCancel, onSave }: { initial?: Blog; onCancel: () 
       date: date.trim() || new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }),
       title: title.trim(),
       url: url.trim() || "",
-      coverImg: coverImg.trim() || undefined,
-      body: body.trim() || undefined,
-      metaTitle: metaTitle.trim() || undefined,
-      metaDescription: metaDescription.trim() || undefined,
-      slug: normalizeSlug(slug) || undefined,
+      coverImg: coverImg.trim(),
+      body: body.trim(),
+      metaTitle: metaTitle.trim(),
+      metaDescription: metaDescription.trim(),
+      slug: normalizeSlug(slug),
     })).finally(() => setSaving(false));
   }
   return (
@@ -2404,7 +2404,7 @@ function ServiceForm({ initial, onCancel, onSave }: { initial?: Service; onCance
       name: name.trim(),
       note: note.trim(),
       page: slug,
-      details: details.trim() || undefined,
+      details: details.trim(),
     })).finally(() => setSaving(false));
   }
   return (
@@ -2508,9 +2508,9 @@ function ListingForm({ initial, onCancel, onSave }: { initial?: Listing; onCance
       img: photo.trim(),
       badge: status === "rent" ? "For Rent" : "For Sale",
       url: initial?.url || "",
-      metaTitle: metaTitle.trim() || undefined,
-      metaDescription: metaDescription.trim() || undefined,
-      slug: normalizeSlug(slug) || undefined,
+      metaTitle: metaTitle.trim(),
+      metaDescription: metaDescription.trim(),
+      slug: normalizeSlug(slug),
       liveStatus: initial?.liveStatus || "live",
       visible: initial?.visible !== false,
       createdAt: initial?.createdAt || new Date().toISOString().slice(0, 10),

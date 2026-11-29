@@ -153,8 +153,8 @@ function cleanTeam(rows: unknown): TeamMember[] {
       id: String((r as { id?: unknown }).id || "team-" + out.length),
       name,
       role: String((r as { role?: unknown }).role || "").trim(),
-      photoUrl: String((r as { photoUrl?: unknown }).photoUrl || "").trim() || undefined,
-      linkedinUrl: String((r as { linkedinUrl?: unknown }).linkedinUrl || "").trim() || undefined,
+      photoUrl: String((r as { photoUrl?: unknown }).photoUrl || "").trim(),
+      linkedinUrl: String((r as { linkedinUrl?: unknown }).linkedinUrl || "").trim(),
     });
   }
   return out;
@@ -189,8 +189,8 @@ export function cleanCityCards(rows: unknown): CityCard[] {
       alt: String((r as { alt?: unknown }).alt || "").trim() || name,
       href: String((r as { href?: unknown }).href || "").trim() || "/properties",
       kind: kind === "project" ? "project" : kind === "all" ? "all" : "listings",
-      sub: String((r as { sub?: unknown }).sub || "").trim() || undefined,
-      pos: String((r as { pos?: unknown }).pos || "").trim() || undefined,
+      sub: String((r as { sub?: unknown }).sub || "").trim(),
+      pos: String((r as { pos?: unknown }).pos || "").trim(),
     });
   }
   return out;
