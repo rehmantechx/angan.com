@@ -46,6 +46,48 @@ function demoStore(): LocalStore {
 
 const LOCAL_KEY = "anngan-local-v1";
 
+// LIVE SAVE BUG 29 Nov 2026: Firestore rejects undefined values
+// outright, so one empty optional field failed the whole save on the
+// live site ("Could not save MGH: Function setDoc() called with
+// invalid data..."). Two guards stop it ever happening again:
+// 1. cleanForFirestore strips undefined (deep, including nested
+//    objects and arrays) before every live Firestore write, so no
+//    write can ever carry undefined again.
+// 2. assertNoUndefined makes the local test save behave like real
+//    Firestore: it throws on undefined, so the test harness catches
+//    a form that sends undefined instead of passing silently.
+//    The thrown detail goes to the console only; the office always
+//    sees a short plain message.
+export function cleanForFirestore<T>(value: T): T {
+  if (Array.isArray(value)) {
+    return value.filter((v) => v !== undefined).map((v) => cleanForFirestore(v)) as T;
+  }
+  if (value instanceof Date) return value;
+  if (value && typeof value === "object") {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+      if (v === undefined) continue;
+      out[k] = cleanForFirestore(v);
+    }
+    return out as T;
+  }
+  return value;
+}
+
+function assertNoUndefined(value: unknown, label: string): void {
+  if (value === undefined) throw new Error("Firestore would reject this save: undefined value in " + label);
+  if (Array.isArray(value)) {
+    value.forEach((v, i) => assertNoUndefined(v, label + "[" + i + "]"));
+    return;
+  }
+  if (value instanceof Date) return;
+  if (value && typeof value === "object") {
+    for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+      assertNoUndefined(v, label + "." + k);
+    }
+  }
+}
+
 type LocalStore = {
   listings: Listing[];
   projects: Project[];
@@ -406,9 +448,10 @@ export async function saveListing(l: Listing): Promise<void> {
   if (db) {
     const { doc, setDoc } = await fs();
     const { id, ...rest } = l;
-    await withTimeout(setDoc(doc(db, "listings", id), rest, { merge: true }), WRITE_TIMEOUT_MS, "Saving the listing");
+    await withTimeout(setDoc(doc(db, "listings", id), cleanForFirestore(rest), { merge: true }), WRITE_TIMEOUT_MS, "Saving the listing");
     return;
   }
+  assertNoUndefined(l, "listing");
   const store = loadLocal();
   const i = store.listings.findIndex((x) => x.id === l.id);
   if (i >= 0) store.listings[i] = l;
@@ -461,9 +504,10 @@ export async function saveProject(p: Project): Promise<void> {
   if (db) {
     const { doc, setDoc } = await fs();
     const { id, ...rest } = p;
-    await withTimeout(setDoc(doc(db, "projects", id), rest, { merge: true }), WRITE_TIMEOUT_MS, "Saving the project");
+    await withTimeout(setDoc(doc(db, "projects", id), cleanForFirestore(rest), { merge: true }), WRITE_TIMEOUT_MS, "Saving the project");
     return;
   }
+  assertNoUndefined(p, "project");
   const store = loadLocal();
   const i = store.projects.findIndex((x) => x.id === p.id);
   if (i >= 0) store.projects[i] = p;
@@ -527,9 +571,10 @@ export async function saveService(s: Service): Promise<void> {
   if (db) {
     const { doc, setDoc } = await fs();
     const { id, ...rest } = s;
-    await withTimeout(setDoc(doc(db, "services", id), rest, { merge: true }), WRITE_TIMEOUT_MS, "Saving the service");
+    await withTimeout(setDoc(doc(db, "services", id), cleanForFirestore(rest), { merge: true }), WRITE_TIMEOUT_MS, "Saving the service");
     return;
   }
+  assertNoUndefined(s, "service");
   const store = loadLocal();
   const i = store.services.findIndex((x) => x.id === s.id);
   if (i >= 0) store.services[i] = s;
@@ -544,9 +589,10 @@ export async function saveBlog(b: Blog): Promise<void> {
   if (db) {
     const { doc, setDoc } = await fs();
     const { id, ...rest } = b;
-    await withTimeout(setDoc(doc(db, "blogs", id), rest, { merge: true }), WRITE_TIMEOUT_MS, "Saving the blog");
+    await withTimeout(setDoc(doc(db, "blogs", id), cleanForFirestore(rest), { merge: true }), WRITE_TIMEOUT_MS, "Saving the blog");
     return;
   }
+  assertNoUndefined(b, "blog");
   const store = loadLocal();
   const i = store.blogs.findIndex((x) => x.id === b.id);
   if (i >= 0) store.blogs[i] = b;
@@ -600,7 +646,7 @@ export async function saveOrder(
     const { doc, setDoc } = await fs();
     for (let i = 0; i < orderedIds.length; i++) {
       await withTimeout(
-        setDoc(doc(db, kind, orderedIds[i]), { order: i }, { merge: true }),
+        setDoc(doc(db, kind, orderedIds[i]), cleanForFirestore({ order: i }), { merge: true }),
         WRITE_TIMEOUT_MS,
         "Saving the order"
       );
@@ -671,9 +717,10 @@ export async function updateOfficeUserRole(id: string, role: OfficeUser["role"])
   const db = await getDb();
   if (db) {
     const { doc, updateDoc } = await fs();
-    await withTimeout(updateDoc(doc(db, "users", id), { role }), WRITE_TIMEOUT_MS, "Updating the staff role");
+    await withTimeout(updateDoc(doc(db, "users", id), cleanForFirestore({ role })), WRITE_TIMEOUT_MS, "Updating the staff role");
     return;
   }
+  assertNoUndefined({ role }, "staff role");
   const users = localUsers().map((u) => (u.id === id ? { ...u, role } : u));
   if (typeof window !== "undefined") window.localStorage.setItem(LOCAL_USERS_KEY, JSON.stringify(users));
 }
@@ -686,9 +733,10 @@ export async function saveAgency(a: Agency): Promise<void> {
   if (db) {
     const { doc, setDoc } = await fs();
     const { id, ...rest } = a;
-    await withTimeout(setDoc(doc(db, "agencies", id), rest, { merge: true }), WRITE_TIMEOUT_MS, "Saving the agency");
+    await withTimeout(setDoc(doc(db, "agencies", id), cleanForFirestore(rest), { merge: true }), WRITE_TIMEOUT_MS, "Saving the agency");
     return;
   }
+  assertNoUndefined(a, "agency");
   const store = loadLocal();
   const i = store.agencies.findIndex((x) => x.id === a.id);
   if (i >= 0) store.agencies[i] = a;
@@ -729,7 +777,7 @@ export async function restoreMissingSeedListings(missing: Listing[]): Promise<st
     const { doc, setDoc } = await fs();
     for (const l of missing) {
       const { id, ...rest } = l;
-      await withTimeout(setDoc(doc(db, "listings", id), rest), WRITE_TIMEOUT_MS, "Restoring the listing");
+      await withTimeout(setDoc(doc(db, "listings", id), cleanForFirestore(rest)), WRITE_TIMEOUT_MS, "Restoring the listing");
     }
   } else {
     const store = loadLocal();
@@ -775,9 +823,10 @@ export async function addEnquiry(e: Omit<Enquiry, "id" | "date" | "stage"> & { s
   if (db) {
     const { doc, setDoc } = await fs();
     const { id, ...rest } = full;
-    await withTimeout(setDoc(doc(db, "enquiries", id), rest), WRITE_TIMEOUT_MS, "Sending the enquiry");
+    await withTimeout(setDoc(doc(db, "enquiries", id), cleanForFirestore(rest)), WRITE_TIMEOUT_MS, "Sending the enquiry");
     return full;
   }
+  assertNoUndefined(full, "enquiry");
   const store = loadLocal();
   store.enquiries.unshift(full);
   saveLocal(store);
@@ -790,9 +839,10 @@ export async function updateEnquiryStage(id: string, stage: Enquiry["stage"], ne
   const db = await getDb();
   if (db) {
     const { doc, updateDoc } = await fs();
-    await withTimeout(updateDoc(doc(db, "enquiries", id), { stage, next }), WRITE_TIMEOUT_MS, "Updating the enquiry");
+    await withTimeout(updateDoc(doc(db, "enquiries", id), cleanForFirestore({ stage, next })), WRITE_TIMEOUT_MS, "Updating the enquiry");
     return;
   }
+  assertNoUndefined({ stage, next }, "enquiry");
   const store = loadLocal();
   const item = store.enquiries.find((x) => x.id === id);
   if (item) {
@@ -839,9 +889,10 @@ export async function saveSettings(s: OfficeSettings): Promise<void> {
   const db = await getDb();
   if (db) {
     const { doc, setDoc } = await fs();
-    await withTimeout(setDoc(doc(db, "settings", "office"), s, { merge: true }), WRITE_TIMEOUT_MS, "Saving the settings");
+    await withTimeout(setDoc(doc(db, "settings", "office"), cleanForFirestore(s), { merge: true }), WRITE_TIMEOUT_MS, "Saving the settings");
     return;
   }
+  assertNoUndefined(s, "settings");
   const store = loadLocal();
   store.settings = s;
   saveLocal(store);
@@ -862,25 +913,25 @@ export async function seedFirestore(): Promise<string> {
     // to Firestore and the 12th was silently missing everywhere.
     for (const l of LISTINGS) {
       const { id, ...rest } = l;
-      await setDoc(doc(db, "listings", id), rest);
+      await setDoc(doc(db, "listings", id), cleanForFirestore(rest));
     }
     for (const p of PROJECTS) {
       const { id, ...rest } = p;
-      await setDoc(doc(db, "projects", id), rest);
+      await setDoc(doc(db, "projects", id), cleanForFirestore(rest));
     }
     for (const b of BLOGS) {
       const { id, ...rest } = b;
-      await setDoc(doc(db, "blogs", id), rest);
+      await setDoc(doc(db, "blogs", id), cleanForFirestore(rest));
     }
     for (const a of AGENCIES) {
       const { id, ...rest } = a;
-      await setDoc(doc(db, "agencies", id), rest);
+      await setDoc(doc(db, "agencies", id), cleanForFirestore(rest));
     }
     for (const s of SERVICES) {
       const { id, ...rest } = s;
-      await setDoc(doc(db, "services", id), rest);
+      await setDoc(doc(db, "services", id), cleanForFirestore(rest));
     }
-    await setDoc(doc(db, "settings", "office"), SETTINGS);
+    await setDoc(doc(db, "settings", "office"), cleanForFirestore(SETTINGS));
     return "Starting data added.";
   } catch {
     return "Could not add the starting data. Please try again.";
