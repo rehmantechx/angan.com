@@ -42,8 +42,11 @@ export default function AboutPage() {
   const [ceoPhoto, setCeoPhoto] = useState(DEFAULT_SITE_CONTENT.ceoPhoto);
   const [content, setContent] = useState(DEFAULT_SITE_CONTENT);
   // Stats are counted from the live data, never typed in: projects,
-  // live listings and partner agencies follow /admin edits.
-  const [counts, setCounts] = useState({ projects: 7, listings: 12, agencies: 13 });
+  // live listings and partner agencies follow /admin edits. Each
+  // count starts empty and only shows once its live value has loaded,
+  // so the first paint never shows a stale number (the old defaults
+  // said 13 partner agencies before the live count of 12 arrived).
+  const [counts, setCounts] = useState({ projects: null as number | null, listings: null as number | null, agencies: null as number | null });
   useEffect(() => {
     getSiteContent().then((c) => {
       setContent(c);
@@ -51,9 +54,9 @@ export default function AboutPage() {
       setTeam(c.team);
       setCeoPhoto(c.ceoPhoto);
     });
-    getProjects().then((rows) => { if (rows.length > 0) setCounts((v) => ({ ...v, projects: rows.length })); }).catch(() => {});
-    getListings().then((rows) => { const n = rows.filter((l) => l.liveStatus === "live" && l.visible !== false).length; if (n > 0) setCounts((v) => ({ ...v, listings: n })); }).catch(() => {});
-    getAgencies().then((rows) => { if (rows.length > 0) setCounts((v) => ({ ...v, agencies: rows.length })); }).catch(() => {});
+    getProjects().then((rows) => { setCounts((v) => ({ ...v, projects: rows.length })); }).catch(() => {});
+    getListings().then((rows) => { const n = rows.filter((l) => l.liveStatus === "live" && l.visible !== false).length; setCounts((v) => ({ ...v, listings: n })); }).catch(() => {});
+    getAgencies().then((rows) => { setCounts((v) => ({ ...v, agencies: rows.length })); }).catch(() => {});
   }, []);
 
   return (
@@ -83,21 +86,21 @@ export default function AboutPage() {
           <dl className="mt-3 grid grid-cols-3 gap-2 sm:gap-3 text-center">
             <div className="border border-gray-200 rounded-xl p-3 sm:p-4 bg-white flex flex-col justify-between shadow-sm">
               <dt className="text-xs sm:text-sm text-gray-600">Projects on this site</dt>
-              <dd className="text-2xl font-bold text-navy">{counts.projects}</dd>
+              <dd className="text-2xl font-bold text-navy">{counts.projects === null ? "–" : counts.projects}</dd>
             </div>
             <div className="border border-gray-200 rounded-xl p-3 sm:p-4 bg-white flex flex-col justify-between shadow-sm">
               <dt className="text-xs sm:text-sm text-gray-600">Live listings</dt>
-              <dd className="text-2xl font-bold text-navy">{counts.listings}</dd>
+              <dd className="text-2xl font-bold text-navy">{counts.listings === null ? "–" : counts.listings}</dd>
             </div>
             <div className="border border-gray-200 rounded-xl p-3 sm:p-4 bg-white flex flex-col justify-between shadow-sm">
               <dt className="text-xs sm:text-sm text-gray-600">Partner agencies</dt>
-              <dd className="text-2xl font-bold text-navy">{counts.agencies}</dd>
+              <dd className="text-2xl font-bold text-navy">{counts.agencies === null ? "–" : counts.agencies}</dd>
             </div>
           </dl>
 
           <div className="mt-6 flex gap-2 flex-wrap">
             <Link href="/projects" className="btn btn-red text-sm">
-              See our {counts.projects} projects
+              {counts.projects === null ? "See our projects" : "See our " + counts.projects + " projects"}
             </Link>
             <Link href="/properties" className="btn btn-outline-navy text-sm">
               Houses and flats for sale
