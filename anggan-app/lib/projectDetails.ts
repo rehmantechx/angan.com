@@ -26,14 +26,20 @@ export const PROJECT_DETAILS: Record<string, ProjectDetails> = {
     // mgh-precinct-02-night.jpg, is a CGI render, not a real photo,
     // so it is out of the gallery. The two new photos are real
     // Wikimedia Commons photographs of Mangla Dam and Mangla Lake,
-    // read by eye before use. The map and the allotment letter stay
-    // in this list but render in their own rows, not in the photo grid.
+    // read by eye before use. The sunset photo was square, so it
+    // rendered small with big white bars in its 16/10 box; the
+    // gallery now uses mgh-mangla-lake-sunset-wide.jpg, the same
+    // photo centre-cropped to 1600x1000 (30 Nov 2026, read by eye:
+    // horizon, lake and golden shore all survive). The original
+    // square file is kept in the repo. The map and the allotment
+    // letter stay in this list but render in their own rows, not
+    // in the photo grid.
     photos: [
       { file: "mgh-lake-aerial.jpg", caption: "Mangla Lake" },
       { file: "mgh-mangla-dam-aerial.jpg", caption: "Mangla Dam" },
       { file: "mgh-precinct-01.jpg", caption: "Precinct 01" },
       { file: "mgh-serene-farmhouses.jpg", caption: "Serene Farm Houses" },
-      { file: "mgh-mangla-lake-sunset.jpg", caption: "Lake at sunset" },
+      { file: "mgh-mangla-lake-sunset-wide.jpg", caption: "Lake at sunset" },
       { file: "mgh-map.jpg", caption: "MGH map" },
       { file: "mgh-zamindar-file.jpg", caption: "Zamindar File letter" },
     ],

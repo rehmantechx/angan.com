@@ -1,9 +1,12 @@
 // Project gallery, rebuilt 26 Nov 2026 (user order: the MGH picture
-// layout was bad). Pictorial only: one big photo first, then the rest
-// in a clean two-column grid, every photo the same size, one short
-// plain caption under each (2-4 words). Real photos only, in story
-// order. Tap a photo to zoom; Next and Prev move through the photos
-// (see Lightbox, bubbling fix 26 Nov 2026).
+// layout was bad). Pictorial only: every photo in the same equal
+// box, a clean two-column grid at sm and up, one column on mobile,
+// same 16/10 box, whole photo showing, nothing cut, one short plain
+// caption under each (2-4 words). Real photos only, in story order.
+// Tap a photo to zoom; Next and Prev move through the photos (see
+// Lightbox, bubbling fix 26 Nov 2026). No photo is bigger than the
+// others: the first photo used to span both columns and render twice
+// as big, fixed 30 Nov 2026 (user order: all pictures the same size).
 // The map is NOT in the photo grid: it has small text in it, so it
 // gets its own full-width row with the whole map showing, nothing
 // cut. The allotment letter is a document, not a photo, and keeps its
@@ -37,9 +40,9 @@ export function ProjectGallery({
             {(open) => (
               <div className="grid gap-4 mt-4 sm:grid-cols-2">
                 {galleryPhotos.map((ph, i) => (
-                  <figure key={ph.file} className={i === 0 ? "sm:col-span-2" : ""}>
+                  <figure key={ph.file}>
                     <button type="button" onClick={() => open(i)} className="block w-full text-left focus:outline-none focus:ring-2 focus:ring-anngan rounded-lg" aria-label={"Zoom photo: " + ph.caption}>
-                      <Image src={`/img/${ph.file}`} alt={ph.caption} width={1200} height={750} className="w-full aspect-[16/10] rounded-lg object-contain bg-white border border-gray-200" loading={i === 0 ? "eager" : "lazy"} sizes={i === 0 ? "100vw" : "(max-width: 768px) 100vw, 50vw"} />
+                      <Image src={`/img/${ph.file}`} alt={ph.caption} width={1200} height={750} className="w-full aspect-[16/10] rounded-lg object-contain bg-white border border-gray-200" loading={i === 0 ? "eager" : "lazy"} sizes="(max-width: 768px) 100vw, 50vw" />
                     </button>
                     <figcaption className="font-bold text-navy mt-2">{ph.caption}</figcaption>
                   </figure>
