@@ -7,14 +7,17 @@
 // fields saved in /admin can feed generateMetadata().
 "use client";
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { PROJECTS, GRAIN_MARKET, Project } from "../../../lib/seed";
 import { resolveProject, getSettings, normalizeSlug } from "../../../lib/db";
+import { projectCardSrc } from "../../../lib/siteContent";
 import { SETTINGS, OfficeSettings } from "../../../lib/seed";
 import { PROJECT_DETAILS } from "../../../lib/projectDetails";
 import { EnquiryForm } from "../../../components/EnquiryForm";
 import { ProjectFallback } from "../../../components/ProjectFallback";
 import { ProjectGallery } from "../../../components/ProjectGallery";
+import { GalleryLightbox } from "../../../components/Lightbox";
 import { StatusBadge } from "../../../components/StatusBadge";
 
 export function ProjectDetail({ id }: { id: string }) {
@@ -75,6 +78,18 @@ export function ProjectDetail({ id }: { id: string }) {
   const documentPhotos = d.photos.filter((ph) => isDocument(ph.file, ph.caption));
   const galleryCount = galleryPhotos.length;
 
+  // A card photo set in /admin (p.cardImg) is the project's cover, but
+  // the detail gallery is built only from d.photos, so a project with
+  // no detail photos showed "Photo coming soon" even after the office
+  // set a card photo. When the detail gallery is empty, show the card
+  // photo here instead, resolved the same way the card resolves it
+  // (projectCardSrc: a full URL as-is, a bare file name from /img).
+  // It is never passed to ProjectGallery, which renders /img/${file}
+  // and would mangle a full URL. The fallback stays only when there
+  // is truly no photo at all.
+  const cardSrc = projectCardSrc(p);
+  const noDetailPhotos = galleryCount === 0 && mapPhotos.length === 0 && documentPhotos.length === 0;
+
   return (
     <div>
       <p className="text-sm">
@@ -108,7 +123,24 @@ export function ProjectDetail({ id }: { id: string }) {
 
       <ProjectGallery galleryPhotos={galleryPhotos} mapPhotos={mapPhotos} documentPhotos={documentPhotos} />
 
-      {galleryCount === 0 && mapPhotos.length === 0 && documentPhotos.length === 0 ? (
+      {noDetailPhotos && cardSrc ? (
+        <div className="mt-6">
+          <h2 className="text-xl font-bold text-navy">Photos</h2>
+          <p className="text-sm text-gray-600 mt-1">Tap a photo to see it big.</p>
+          <GalleryLightbox images={[{ src: cardSrc, alt: p.name }]}>
+            {(open) => (
+              <figure className="mt-4">
+                <button type="button" onClick={() => open(0)} className="block w-full text-left focus:outline-none focus:ring-2 focus:ring-anngan rounded-lg" aria-label={"Zoom photo: " + p.name}>
+                  <Image src={cardSrc} alt={p.name} width={1200} height={750} className="w-full aspect-[16/10] rounded-lg object-cover bg-white border border-gray-200" loading="eager" sizes="100vw" />
+                </button>
+                <figcaption className="font-bold text-navy mt-2">{p.name}</figcaption>
+              </figure>
+            )}
+          </GalleryLightbox>
+        </div>
+      ) : null}
+
+      {noDetailPhotos && !cardSrc ? (
         <div className="mt-5 rounded-lg overflow-hidden">
           <ProjectFallback name={p.name} loc={p.loc} className="w-full h-56" />
         </div>
