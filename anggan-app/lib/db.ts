@@ -207,7 +207,24 @@ export async function getListings(): Promise<Listing[]> {
         );
         return snap.docs.map((d) => ({ id: d.id, ...(d.data() as object) }) as Listing);
       };
-      const settled = await Promise.allSettled([byStatus("live"), byStatus("pending"), byStatus("hidden")]);
+      // Best-effort unfiltered read. A listing whose liveStatus is
+      // missing or holds some other value is invisible to the three
+      // by-status queries above, so it would silently vanish from
+      // /admin (11 instead of 12) with no clue. The published rules
+      // file now allows an office list, so when the published rules
+      // allow it this catches those rows; when they deny it the read
+      // fails and is ignored, exactly as before.
+      // SPEED 30 Nov 2026: this read used to run AFTER the three
+      // by-status reads, adding a whole extra round trip to every
+      // listings load. It now runs in the same batch, so it costs no
+      // extra waiting time. The merge order is unchanged (live,
+      // pending, hidden, then unfiltered extras), so the result is
+      // the same list as before.
+      const unfiltered = async (): Promise<Listing[]> => {
+        const allSnap = await withTimeout(getDocs(collection(db, "listings")), READ_TIMEOUT_MS, "Reading listings");
+        return allSnap.docs.map((d) => ({ id: d.id, ...(d.data() as object) }) as Listing);
+      };
+      const settled = await Promise.allSettled([byStatus("live"), byStatus("pending"), byStatus("hidden"), unfiltered()]);
       const seen = new Set<string>();
       const rows: Listing[] = [];
       for (const r of settled) {
@@ -218,25 +235,6 @@ export async function getListings(): Promise<Listing[]> {
             rows.push(l);
           }
         }
-      }
-      // Best-effort unfiltered read, merged in. A listing whose
-      // liveStatus is missing or holds some other value is invisible to
-      // the three by-status queries above, so it would silently vanish
-      // from /admin (11 instead of 12) with no clue. The published
-      // rules file now allows an office list, so when the published
-      // rules allow it this catches those rows; when they deny it the
-      // read fails and is ignored, exactly as before.
-      try {
-        const allSnap = await withTimeout(getDocs(collection(db, "listings")), READ_TIMEOUT_MS, "Reading listings");
-        for (const d of allSnap.docs) {
-          const l = { id: d.id, ...(d.data() as object) } as Listing;
-          if (!seen.has(l.id)) {
-            seen.add(l.id);
-            rows.push(l);
-          }
-        }
-      } catch {
-        // Unfiltered list denied by the published rules, ignore.
       }
       if (rows.length > 0) return rows;
       // Firestore reachable but no listings. If the settings document

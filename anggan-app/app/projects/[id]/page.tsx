@@ -5,11 +5,21 @@
 // project name and short note. A saved URL slug resolves here too,
 // and the old id address keeps working.
 import type { Metadata } from "next";
+import { cache } from "react";
 import { resolveProject } from "../../../lib/db";
 import { ProjectDetail } from "./ProjectDetail";
 
+// SPEED 30 Nov 2026: this page resolved the same project twice per
+// request, once for the head (generateMetadata) and once for the
+// body, and each resolve is a Firestore document read. React cache()
+// answers the second call from the first call's promise, inside one
+// request only, so a project page now costs one Firestore read
+// instead of two. Nothing is kept between requests, so an office
+// edit still shows on the very next load, exactly as before.
+const getProject = cache((id: string) => resolveProject(id));
+
 export async function generateMetadata({ params }: { params: { id: string } }): Promise<Metadata> {
-  const p = await resolveProject(params.id).catch(() => null);
+  const p = await getProject(params.id).catch(() => null);
   if (!p) {
     return { title: "Project not found | Anngan" };
   }
@@ -29,6 +39,6 @@ export default async function ProjectPage({ params }: { params: { id: string } }
   // until the client-side lookup lands. When the resolve fails or
   // finds nothing, the body falls back to the seed plus its own
   // client-side lookup, exactly as before.
-  const p = await resolveProject(params.id).catch(() => null);
+  const p = await getProject(params.id).catch(() => null);
   return <ProjectDetail id={params.id} initialProject={p ?? undefined} />;
 }

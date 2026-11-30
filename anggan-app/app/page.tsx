@@ -102,11 +102,34 @@ export default function Home() {
   const [bannerImages, setBannerImages] = useState(DEFAULT_SITE_CONTENT.bannerImages);
   const [ceoPhoto, setCeoPhoto] = useState(DEFAULT_SITE_CONTENT.ceoPhoto);
   const [bannerIdx, setBannerIdx] = useState(0);
+  // Speed, same pattern as the hero: only the first banner photo
+  // loads on first paint. The next one starts downloading 5 seconds
+  // in, halfway to its turn, so it is ready for the crossfade but
+  // the first paint never downloads all three banner photos at once.
+  // The photo that just faded out stays mounted for 1.2 seconds so
+  // the crossfade finishes before it leaves.
+  const [bannerPrev, setBannerPrev] = useState<number | null>(null);
+  const [bannerPreload, setBannerPreload] = useState(false);
+  const bannerRef = useRef(0);
+  const bannerNext = bannerImages.length > 0 ? (bannerIdx + 1) % bannerImages.length : 0;
+
+  function goToBanner(i: number) {
+    if (i === bannerRef.current) return;
+    setBannerPrev(bannerRef.current);
+    bannerRef.current = i;
+    setBannerIdx(i);
+  }
   const [agencies, setAgencies] = useState<Agency[]>(AGENCIES);
   const [hero, setHero] = useState(0);
   const [heroPrev, setHeroPrev] = useState<number | null>(null);
   const [heroIn, setHeroIn] = useState(true);
   const [heroPaused, setHeroPaused] = useState(false);
+  // Speed: the MGH video below is a photo with a play button until
+  // it is tapped. YouTube's player JavaScript is heavy, about half
+  // a megabyte, and it used to load for every visitor who scrolled
+  // past, even those who never watch. Now it loads only on tap, and
+  // the video then plays at once, exactly as before.
+  const [videoPlaying, setVideoPlaying] = useState(false);
   // Speed: only the first hero photo loads on first paint. The next
   // photo starts downloading 5 seconds in, halfway to its turn, so it
   // is ready for the crossfade but never competes with first paint.
@@ -139,9 +162,25 @@ export default function Home() {
   // Banner images behind the search panel rotate on their own timer.
   useEffect(() => {
     if (bannerImages.length < 2) return;
-    const id = setInterval(() => setBannerIdx((i) => (i + 1) % bannerImages.length), 10000);
+    const id = setInterval(() => goToBanner((bannerRef.current + 1) % bannerImages.length), 10000);
     return () => clearInterval(id);
   }, [bannerImages.length]);
+
+  useEffect(() => {
+    // Download the next banner photo 5 seconds after this one
+    // appears, halfway to its turn, so first paint only ever
+    // downloads one banner photo.
+    setBannerPreload(false);
+    const t = setTimeout(() => setBannerPreload(true), 5000);
+    return () => clearTimeout(t);
+  }, [bannerIdx]);
+
+  useEffect(() => {
+    // Drop the faded-out banner photo once the crossfade is done.
+    if (bannerPrev === null) return;
+    const t = setTimeout(() => setBannerPrev(null), 1200);
+    return () => clearTimeout(t);
+  }, [bannerPrev]);
 
   useEffect(() => {
     // Start the 1 second crossfade just after the new photo mounts.
@@ -238,7 +277,7 @@ export default function Home() {
             aria-hidden="true"
             fill
             quality={90}
-            sizes="100vw"
+            sizes="(max-width: 1600px) 100vw, 1600px"
             className="absolute inset-0 w-full h-full object-cover opacity-100"
           />
         ) : null}
@@ -250,7 +289,7 @@ export default function Home() {
             fill
             priority={hero === 0}
             quality={90}
-            sizes="100vw"
+            sizes="(max-width: 1600px) 100vw, 1600px"
             // Ken Burns: the active photo zooms and pans slowly the
             // whole time it is on screen, alternating direction per
             // slide, so the hero moves continuously instead of
@@ -268,7 +307,7 @@ export default function Home() {
             aria-hidden="true"
             fill
             quality={90}
-            sizes="100vw"
+            sizes="(max-width: 1600px) 100vw, 1600px"
             loading="eager"
             className="absolute inset-0 w-full h-full object-cover opacity-0 pointer-events-none"
           />
@@ -305,20 +344,28 @@ export default function Home() {
           dark navy overlay), so the office can change the banner
           photos in /admin without a code change. */}
       <section className="relative overflow-hidden bg-navy px-4 pt-1 pb-3" aria-label="Search properties">
-        {bannerImages.map((b, i) => (
-          <Image
-            key={b.src + i}
-            src={b.src}
-            alt=""
-            aria-hidden="true"
-            fill
-            quality={90}
-            sizes="100vw"
-            loading="lazy"
-            className="absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 pointer-events-none"
-            style={{ opacity: bannerIdx === i ? 1 : 0 }}
-          />
-        ))}
+        {bannerImages.map((b, i) => {
+          // Only the current photo, the one fading out, and the next
+          // one (once its 5-second preload has started) are in the
+          // page at all. The rest are not downloaded until their turn
+          // comes, so first paint carries one banner photo, not three.
+          const show = i === bannerIdx || i === bannerPrev || (i === bannerNext && bannerPreload);
+          if (!show) return null;
+          return (
+            <Image
+              key={b.src + i}
+              src={b.src}
+              alt=""
+              aria-hidden="true"
+              fill
+              quality={90}
+              sizes="100vw"
+              loading="lazy"
+              className="absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 pointer-events-none"
+              style={{ opacity: bannerIdx === i ? 1 : 0 }}
+            />
+          );
+        })}
         <div className="absolute inset-0 bg-navy/85 pointer-events-none" aria-hidden="true" />
         <div className="relative">
         <div className="flex justify-center gap-2 flex-wrap" role="tablist" aria-label="For sale or rent">
@@ -548,18 +595,28 @@ export default function Home() {
                     <Link key={a.id + "-" + copy} href={a.link || "/contact"} aria-label={a.name + ", partner agency, contact the office"} className="bg-white border border-slate-200 rounded-lg p-2 shadow-[0_2px_14px_rgba(0,66,116,0.10)] flex flex-col items-center gap-1 w-[150px] sm:w-[168px] shrink-0">
                       <span className="relative block w-full aspect-[5/4]">
                         {src ? (
-                          // Plain img, not next/image: an admin-set
-                          // logo URL can be any real http(s) link, and
-                          // next/image only serves configured remote
-                          // hosts. Local /img files work the same way.
-                          // HUNT 26 Nov 2026: loading="lazy" left the
-                          // marquee logos unloaded (empty boxes) until
-                          // each one slid into view, so a fast scroll
-                          // or screenshot showed them broken. 13 small
-                          // logos are cheap: load them eagerly so the
-                          // strip is complete from the first paint.
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img src={src} alt={a.name + " logo"} loading="eager" className="absolute inset-0 w-full h-full object-contain p-3" />
+                          src.startsWith("/img/") ? (
+                            // SPEED 30 Nov 2026: a local logo file goes
+                            // through next/image, so the strip serves a
+                            // small WebP (256px, the box is 168px wide)
+                            // instead of the full PNG, some over 100 KB.
+                            // A remote logo URL pasted in /admin keeps
+                            // the plain img below: some hosts block the
+                            // optimizer, and a blocked logo must never
+                            // break the strip.
+                            <Image src={src} alt={a.name + " logo"} fill sizes="168px" quality={90} className="absolute inset-0 w-full h-full object-contain p-3" />
+                          ) : (
+                            // Plain img, not next/image: an admin-set
+                            // logo URL can be any real http(s) link.
+                            // HUNT 26 Nov 2026: loading="lazy" left the
+                            // marquee logos unloaded (empty boxes) until
+                            // each one slid into view, so a fast scroll
+                            // or screenshot showed them broken. The
+                            // logos are small: load them eagerly so the
+                            // strip is complete from the first paint.
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img src={src} alt={a.name + " logo"} loading="eager" className="absolute inset-0 w-full h-full object-contain p-3" />
+                          )
                         ) : (
                           <span className="absolute inset-0 flex items-center justify-center rounded bg-navy text-white text-2xl font-bold">{a.name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase()}</span>
                         )}
@@ -696,14 +753,26 @@ export default function Home() {
               image. */}
           <div className="relative w-full aspect-video rounded-lg overflow-hidden shadow-[0_2px_14px_rgba(0,66,116,0.10)] bg-navy">
             <Image src="/img/mgh-lake-aerial.jpg" alt="" aria-hidden="true" fill className="object-cover" sizes="(max-width: 1024px) 100vw, 50vw" />
-            <iframe
-              src="https://www.youtube-nocookie.com/embed/UxOpwyG6YJA"
-              title="MGH Pakistan, Zamindar File walkthrough"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              allowFullScreen
-              loading="lazy"
-              className="absolute inset-0 w-full h-full"
-            />
+            {videoPlaying ? (
+              <iframe
+                src="https://www.youtube-nocookie.com/embed/UxOpwyG6YJA?autoplay=1"
+                title="MGH Pakistan, Zamindar File walkthrough"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowFullScreen
+                className="absolute inset-0 w-full h-full"
+              />
+            ) : (
+              <button
+                type="button"
+                onClick={() => setVideoPlaying(true)}
+                aria-label="Play video: MGH Pakistan, Zamindar File walkthrough"
+                className="absolute inset-0 w-full h-full flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-anngan"
+              >
+                <span className="flex items-center justify-center w-16 h-16 rounded-full bg-anngan shadow-lg" aria-hidden="true">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z" /></svg>
+                </span>
+              </button>
+            )}
           </div>
           <div>
             <h3 className="font-bold text-navy text-lg">{content.homeMghTitle}</h3>

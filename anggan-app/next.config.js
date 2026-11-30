@@ -15,7 +15,14 @@ const nextConfig = {
     // the 1200px one. The hero shows up to 1920px wide plus a 1.08
     // Ken Burns zoom, so a 1200px source was always upscaled and
     // blurry.
-    deviceSizes: [640, 750, 828, 1080, 1200, 1920],
+    // SPEED 30 Nov 2026: 1600 added and the hero caps its request
+    // at 1600px (see app/page.tsx). The 2400px hero sources used to
+    // serve a 1920px variant, 1.2 MB for the Sharda slide alone,
+    // while a 1600px variant is about a third smaller and still
+    // sharp at every real screen width. The 1200px sources are
+    // unaffected: the optimizer never upscales past the source, so
+    // they still serve their own width.
+    deviceSizes: [640, 750, 828, 1080, 1200, 1600, 1920],
     imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
     minimumCacheTTL: 31536000,
     // Admin-set image URLs (hero slides, banner images, project card
