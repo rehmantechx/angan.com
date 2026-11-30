@@ -39,7 +39,7 @@ export function ProjectGallery({
                 {galleryPhotos.map((ph, i) => (
                   <figure key={ph.file} className={i === 0 ? "sm:col-span-2" : ""}>
                     <button type="button" onClick={() => open(i)} className="block w-full text-left focus:outline-none focus:ring-2 focus:ring-anngan rounded-lg" aria-label={"Zoom photo: " + ph.caption}>
-                      <Image src={`/img/${ph.file}`} alt={ph.caption} width={1200} height={750} className="w-full aspect-[16/10] rounded-lg object-cover bg-white border border-gray-200" loading={i === 0 ? "eager" : "lazy"} sizes={i === 0 ? "100vw" : "(max-width: 768px) 100vw, 50vw"} />
+                      <Image src={`/img/${ph.file}`} alt={ph.caption} width={1200} height={750} className="w-full aspect-[16/10] rounded-lg object-contain bg-white border border-gray-200" loading={i === 0 ? "eager" : "lazy"} sizes={i === 0 ? "100vw" : "(max-width: 768px) 100vw, 50vw"} />
                     </button>
                     <figcaption className="font-bold text-navy mt-2">{ph.caption}</figcaption>
                   </figure>

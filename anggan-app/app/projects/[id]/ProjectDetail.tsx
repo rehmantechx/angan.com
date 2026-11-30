@@ -131,7 +131,7 @@ export function ProjectDetail({ id }: { id: string }) {
             {(open) => (
               <figure className="mt-4">
                 <button type="button" onClick={() => open(0)} className="block w-full text-left focus:outline-none focus:ring-2 focus:ring-anngan rounded-lg" aria-label={"Zoom photo: " + p.name}>
-                  <Image src={cardSrc} alt={p.name} width={1200} height={750} className="w-full aspect-[16/10] rounded-lg object-cover bg-white border border-gray-200" loading="eager" sizes="100vw" />
+                  <Image src={cardSrc} alt={p.name} width={1200} height={750} className="w-full aspect-[16/10] rounded-lg object-contain bg-white border border-gray-200" loading="eager" sizes="100vw" />
                 </button>
                 <figcaption className="font-bold text-navy mt-2">{p.name}</figcaption>
               </figure>
