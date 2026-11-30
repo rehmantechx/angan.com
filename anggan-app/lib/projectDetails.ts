@@ -31,14 +31,18 @@ export const PROJECT_DETAILS: Record<string, ProjectDetails> = {
     // gallery now uses mgh-mangla-lake-sunset-wide.jpg, the same
     // photo centre-cropped to 1600x1000 (30 Nov 2026, read by eye:
     // horizon, lake and golden shore all survive). The original
-    // square file is kept in the repo. The map and the allotment
-    // letter stay in this list but render in their own rows, not
-    // in the photo grid.
+    // square file is kept in the repo. The gallery photos are all
+    // 16:10 now (30 Nov 2026): mgh-lake-aerial and mgh-precinct-01
+    // are centre-cropped to 1080x675, mgh-serene-farmhouses to
+    // 1200x750 (top water cut, bottom houses kept); the originals
+    // are kept and still used on the home page and cards. The map
+    // and the allotment letter stay in this list but render in
+    // their own rows, not in the photo grid.
     photos: [
-      { file: "mgh-lake-aerial.jpg", caption: "Mangla Lake" },
+      { file: "mgh-lake-aerial-16x10.jpg", caption: "Mangla Lake" },
       { file: "mgh-mangla-dam-aerial.jpg", caption: "Mangla Dam" },
-      { file: "mgh-precinct-01.jpg", caption: "Precinct 01" },
-      { file: "mgh-serene-farmhouses.jpg", caption: "Serene Farm Houses" },
+      { file: "mgh-precinct-01-16x10.jpg", caption: "Precinct 01" },
+      { file: "mgh-serene-farmhouses-16x10.jpg", caption: "Serene Farm Houses" },
       { file: "mgh-mangla-lake-sunset-wide.jpg", caption: "Lake at sunset" },
       { file: "mgh-map.jpg", caption: "MGH map" },
       { file: "mgh-zamindar-file.jpg", caption: "Zamindar File letter" },
@@ -112,9 +116,13 @@ export const PROJECT_DETAILS: Record<string, ProjectDetails> = {
   "proj-4": {
     intro:
       "Urban City Lahore, 80,000+ kanals by Al-Hafeez and Al-Rehman Developers, with a golf course and a Blue Mosque.",
+    // Gallery photos are 16:10 (30 Nov 2026): urban-drone is
+    // centre-cropped to 1080x675, urban-golf to 1100x688 (empty
+    // top sky cut). The originals are kept and still used on the
+    // home page and cards.
     photos: [
-      { file: "urban-drone.jpg", caption: "Urban City aerial view" },
-      { file: "urban-golf.jpg", caption: "Urban City golf course" },
+      { file: "urban-drone-16x10.jpg", caption: "Urban City aerial view" },
+      { file: "urban-golf-16x10.jpg", caption: "Urban City golf course" },
     ],
     facts: [
       { label: "Location", value: "Lahore" },
@@ -128,9 +136,11 @@ export const PROJECT_DETAILS: Record<string, ProjectDetails> = {
   "proj-5": {
     intro:
       "China Town is Pakistan's First China Town, a commercial destination inside Bahria Sky by OZ Developers, created to bring Chinese manufacturers, suppliers and brands together under one roof.",
+    // Gallery photo is 16:10 (30 Nov 2026): centre-cropped to
+    // 566x354. The original is kept and still used on the home page.
     photos: [
       {
-        file: "chinatown-bahria-sky.jpg",
+        file: "chinatown-bahria-sky-16x10.jpg",
         caption:
           "Bahria Sky, Bahria Orchard, Lahore, the building where China Town is located. This is not a photo of China Town itself.",
       },
@@ -158,10 +168,16 @@ export const PROJECT_DETAILS: Record<string, ProjectDetails> = {
   "proj-7": {
     intro:
       "Kashmir Modern City by Al-Baari. Sold out. No own website, updates via Facebook and Instagram.",
+    // Gallery photos are 16:10 (30 Nov 2026). kmc-01 reuses
+    // kmc-01-16x10.jpg, the same photo padded with edge-sampled
+    // sky and sand bands (logos whole, already the project card
+    // cover). kmc-02 and kmc-03 are padded the same way to
+    // 1200x750; a width crop would cut the anngan.com and Modern
+    // City logos in the top corners. The originals are kept.
     photos: [
-      { file: "kmc-01.jpg", caption: "Kashmir Modern City" },
-      { file: "kmc-02.jpg", caption: "Kashmir Modern City" },
-      { file: "kmc-03.jpg", caption: "Kashmir Modern City" },
+      { file: "kmc-01-16x10.jpg", caption: "Kashmir Modern City" },
+      { file: "kmc-02-16x10.jpg", caption: "Kashmir Modern City" },
+      { file: "kmc-03-16x10.jpg", caption: "Kashmir Modern City" },
       { file: "kmc-map.jpg", caption: "Kashmir Modern City master plan" },
     ],
     facts: [
