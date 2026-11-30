@@ -20,14 +20,19 @@ import { ProjectGallery } from "../../../components/ProjectGallery";
 import { GalleryLightbox } from "../../../components/Lightbox";
 import { StatusBadge } from "../../../components/StatusBadge";
 
-export function ProjectDetail({ id }: { id: string }) {
+export function ProjectDetail({ id, initialProject }: { id: string; initialProject?: Project }) {
   // SEO 27 Nov 2026: resolves by id OR by a saved URL slug, so a
   // slug address opens the same project as the id address. A project
   // added in /admin is not in the seed, so the page waits for the
   // live lookup before saying "not found".
   const seedProject = PROJECTS.find((p) => p.id === id || normalizeSlug(p.slug || "") === normalizeSlug(id));
-  const [project, setProject] = useState<Project | undefined>(seedProject);
-  const [checked, setChecked] = useState(!!seedProject);
+  // First-paint fix 30 Nov 2026: start from the server-resolved row
+  // when the page passed one (it carries the live card photo and
+  // live fields), otherwise the seed. The client-side lookup in
+  // useEffect still refreshes the row after, for freshness.
+  const initial = initialProject ?? seedProject;
+  const [project, setProject] = useState<Project | undefined>(initial);
+  const [checked, setChecked] = useState(!!initial);
   const [settings, setSettings] = useState<OfficeSettings>(SETTINGS);
   useEffect(() => {
     getSettings().then((x) => setSettings(x)).catch(() => {});

@@ -21,6 +21,14 @@ export async function generateMetadata({ params }: { params: { id: string } }): 
   return { title, description };
 }
 
-export default function ProjectPage({ params }: { params: { id: string } }) {
-  return <ProjectDetail id={params.id} />;
+export default async function ProjectPage({ params }: { params: { id: string } }) {
+  // First-paint fix 30 Nov 2026: resolve the project here on the
+  // server and hand it to the body as its starting data, so first
+  // paint already has the live card photo and live fields instead of
+  // the seed row (which has no cardImg) flashing "Photo coming soon"
+  // until the client-side lookup lands. When the resolve fails or
+  // finds nothing, the body falls back to the seed plus its own
+  // client-side lookup, exactly as before.
+  const p = await resolveProject(params.id).catch(() => null);
+  return <ProjectDetail id={params.id} initialProject={p ?? undefined} />;
 }
