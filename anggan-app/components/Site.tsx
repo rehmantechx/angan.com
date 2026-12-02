@@ -25,11 +25,13 @@ function waHref(whatsapp: string): string {
 
 // Shared live data for the header and footer: contact settings,
 // site content (social links, footer text) and the live project and
-// service lists. Each starts from the seed, then refreshes from
+// service lists. Each starts from the server-resolved initial content
+// when the layout provides it (first paint already shows the live
+// saved values), otherwise from the seed, then refreshes from
 // Firestore in the background, so the bar never renders empty.
-function useLiveSite() {
-  const [settings, setSettings] = useState<OfficeSettings>(SETTINGS);
-  const [content, setContent] = useState<SiteContent>(DEFAULT_SITE_CONTENT);
+function useLiveSite(initial?: { settings?: OfficeSettings; content?: SiteContent }) {
+  const [settings, setSettings] = useState<OfficeSettings>(initial?.settings ?? SETTINGS);
+  const [content, setContent] = useState<SiteContent>(initial?.content ?? DEFAULT_SITE_CONTENT);
   const [projects, setProjects] = useState<Project[]>(PROJECTS);
   const [services, setServices] = useState<Service[]>(SERVICES);
   useEffect(() => {
@@ -138,9 +140,18 @@ const NAV_LINKS: NavItem[] = [
   // viewport edge. The footer still links Angan Tech.
 ];
 
-export function Header() {
+// Top bar address line. Only add ", Pakistan" when the saved
+// address does not already end with Pakistan: the old seed address
+// ended with Pakistan and the site added it again, so the bar read
+// "Pakistan, Pakistan".
+function addressLine(address: string): string {
+  const a = (address || "").trim();
+  return /pakistan\s*$/i.test(a) ? a : a + ", Pakistan";
+}
+
+export function Header({ initialSettings, initialContent }: { initialSettings?: OfficeSettings; initialContent?: SiteContent }) {
   const { user, signOut } = useAuth();
-  const { settings, content, projects } = useLiveSite();
+  const { settings, content, projects } = useLiveSite({ settings: initialSettings, content: initialContent });
   const SOCIAL_LINKS = content.socialLinks.length > 0 ? content.socialLinks : DEFAULT_SOCIAL_LINKS;
   const navLinks: NavItem[] = NAV_LINKS.map((l) =>
     l.label === "PROJECTS" ? { ...l, dropdown: buildProjectDropdown(projects) } : l
@@ -230,7 +241,7 @@ export function Header() {
               {settings.email}
             </a>
           </span>
-          <span className="hidden md:inline">{settings.address}, Pakistan</span>
+          <span className="hidden md:inline">{addressLine(settings.address)}</span>
           {/* HDR-01: the 5 compact social icons from the footer, in the
               top bar like anngan.com. 18px, md and up only, so the
               mobile top bar stays Call + Email. */}
@@ -564,8 +575,8 @@ function SocialIcon({ label, size = 24 }: { label: string; size?: number }) {
   );
 }
 
-export function Footer() {
-  const { settings, content, projects, services } = useLiveSite();
+export function Footer({ initialSettings, initialContent }: { initialSettings?: OfficeSettings; initialContent?: SiteContent }) {
+  const { settings, content, projects, services } = useLiveSite({ settings: initialSettings, content: initialContent });
   const SOCIAL_LINKS = content.socialLinks.length > 0 ? content.socialLinks : DEFAULT_SOCIAL_LINKS;
   // FIX-03: inside /admin the full public footer is a tall blue block
   // under a plain dashboard, so the office area gets a compact footer:

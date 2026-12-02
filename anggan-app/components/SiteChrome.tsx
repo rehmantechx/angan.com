@@ -8,8 +8,10 @@
 "use client";
 import { usePathname } from "next/navigation";
 import { Header, Footer } from "./Site";
+import type { OfficeSettings } from "../lib/seed";
+import type { SiteContent } from "../lib/siteContent";
 
-export function SiteChrome({ children }: { children: React.ReactNode }) {
+export function SiteChrome({ children, initialSettings, initialContent }: { children: React.ReactNode; initialSettings?: OfficeSettings; initialContent?: SiteContent }) {
   const pathname = usePathname() || "";
   const isOfficeArea =
     pathname === "/admin" ||
@@ -21,9 +23,9 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
   }
   return (
     <>
-      <Header />
+      <Header initialSettings={initialSettings} initialContent={initialContent} />
       <main className="flex w-full flex-1 flex-col">{children}</main>
-      <Footer />
+      <Footer initialSettings={initialSettings} initialContent={initialContent} />
     </>
   );
 }
