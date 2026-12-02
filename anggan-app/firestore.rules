@@ -19,10 +19,47 @@ service cloud.firestore {
     // (rules are not filters). The app now queries by liveStatus, which
     // the rules can prove, but publish this file so an office list query
     // is also explicitly allowed.
+    // SECURITY 2 Dec 2026 (create-listing audit): the old create rule
+    // only checked liveStatus == 'pending', so a signed-in user could
+    // write ANY fields (spoofed submittedBy, giant payloads, extra
+    // fields) and any signed-in user with a users document could read
+    // and list PENDING listings. Now a non-office create must be
+    // exactly the 18 fields the create-listing form writes, with
+    // submittedBy bound to the signer's own email, liveStatus pending,
+    // badge "Pending approval", url empty, visible true, 3-20 photos,
+    // and plain size limits; the office branch stays unrestricted
+    // (the admin writes extra fields such as metaTitle and slug).
+    // Read/list of pending listings is office only. Rules cannot check
+    // each photos[] element (no list iteration in rules), so the per
+    // photo URL length is not enforced here; the 1 MB document limit
+    // bounds it. Publish this file in the Firebase console for the fix
+    // to take effect live.
+    function validListingCreate() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['title', 'price', 'n', 'beds', 'baths', 'size', 'city', 'loc', 'type', 'status', 'img', 'photos', 'badge', 'url', 'liveStatus', 'visible', 'createdAt', 'submittedBy'])
+        && d.title is string && d.title.size() >= 1 && d.title.size() <= 200
+        && d.price is string && d.price.size() >= 1 && d.price.size() <= 50
+        && d.n is int && d.n >= 1 && d.n <= 999999999999
+        && d.beds is int && d.beds >= 1 && d.beds <= 6
+        && d.baths is int && d.baths >= 1 && d.baths <= 7
+        && d.size in ['4 Marla', '5 Marla', '6 Marla', '10 Marla', '1 Kanal']
+        && d.city in ['Lahore', 'Karachi', 'Rawalpindi', 'Multan', 'Islamabad']
+        && d.loc is string && d.loc.size() >= 1 && d.loc.size() <= 200
+        && d.type in ['House', 'Flat', 'Portion', 'Plot', 'Shop']
+        && d.status in ['sale', 'rent']
+        && d.img is string && d.img.size() >= 1 && d.img.size() <= 500
+        && d.photos is list && d.photos.size() >= 3 && d.photos.size() <= 20
+        && d.badge == 'Pending approval'
+        && d.url == ''
+        && d.liveStatus == 'pending'
+        && d.visible == true
+        && d.createdAt is string && d.createdAt.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && d.submittedBy == request.auth.token.email;
+    }
     match /listings/{id} {
-      allow read: if resource.data.liveStatus == 'live' || isOfficeAnyRole();
-      allow list: if isOfficeAnyRole();
-      allow create: if isOffice() || (isSignedIn() && request.resource.data.liveStatus == 'pending');
+      allow read: if resource.data.liveStatus == 'live' || isOffice();
+      allow list: if isOffice();
+      allow create: if isOffice() || (isSignedIn() && validListingCreate());
       allow update, delete: if isOffice();
     }
     match /projects/{id} {
