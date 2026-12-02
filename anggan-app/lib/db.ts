@@ -98,15 +98,23 @@ type LocalStore = {
   settings: OfficeSettings;
 };
 
+// STUB STORE, reliability fix 2 Dec 2026: the seed arrays must be
+// COPIED here, never shared by reference. The save functions unshift
+// into store.listings/projects/blogs/agencies/services; with the
+// shared arrays that mutated the imported seed data, so a failed
+// save left its listing in memory and the next save persisted it as
+// a duplicate (found by the create-listing reliability harness:
+// one resubmit click saved two listings). Copying here fixes every
+// save path at once.
 function seedStore(): LocalStore {
   return {
-    listings: LISTINGS,
-    projects: PROJECTS,
-    blogs: BLOGS,
-    agencies: AGENCIES,
-    services: SERVICES,
+    listings: [...LISTINGS],
+    projects: [...PROJECTS],
+    blogs: [...BLOGS],
+    agencies: [...AGENCIES],
+    services: [...SERVICES],
     enquiries: [],
-    settings: SETTINGS,
+    settings: { ...SETTINGS },
   };
 }
 
