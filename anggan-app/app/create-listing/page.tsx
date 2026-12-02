@@ -12,6 +12,7 @@ import { saveListing } from "../../lib/db";
 import { isValidPakPhone } from "../../components/EnquiryForm";
 import { GoogleButton } from "../../components/GoogleButton";
 import { uploadImage } from "../../lib/upload";
+import { formatPrice } from "../../lib/formatPrice";
 import Link from "next/link";
 
 function ListSteps() {
@@ -59,6 +60,12 @@ export default function CreateListingPage() {
   const [priceErr, setPriceErr] = useState("");
   const [phoneErr, setPhoneErr] = useState("");
   const fileRef = useRef<HTMLInputElement | null>(null);
+
+  // Price in words, as the dealer types: 65000000 shows Rs 6.5 Crore.
+  // Nothing while the field is empty or not a number; no error here,
+  // the price error still only shows on submit.
+  const priceNum = parseInt(price.replace(/[^0-9]/g, ""), 10) || 0;
+  const priceWords = /^[0-9][0-9, ]*$/.test(price.trim()) && priceNum > 0 ? formatPrice(priceNum, status as "sale" | "rent") : "";
 
   async function onPick(files: FileList | null) {
     if (!files || files.length === 0) return;
@@ -180,12 +187,16 @@ export default function CreateListingPage() {
                 <figure key={src + i} className="relative">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={src} alt={"Photo " + (i + 1)} className="w-full aspect-square object-cover rounded-lg bg-gray-100 border border-gray-200" />
-                  <button type="button" onClick={() => setPhotos(photos.filter((_, j) => j !== i))} aria-label={"Remove photo " + (i + 1)} className="absolute top-1 right-1 bg-white text-navy text-xs font-bold px-2 py-1 rounded shadow min-h-[32px]">Remove</button>
+                  <button type="button" onClick={() => setPhotos(photos.filter((_, j) => j !== i))} aria-label={"Remove photo " + (i + 1)} className="absolute top-1 right-1 bg-white text-navy text-xs font-bold px-3 py-2 rounded shadow min-h-[44px]">Remove</button>
                 </figure>
               ))}
             </div>
           ) : null}
-          <div className="flex gap-2 items-center flex-wrap mt-3">
+          <div className="mt-3">
+            {/* EASY 2 Dec 2026: the raw native file input is small and
+                fiddly on a phone, so the picker opens from one big
+                navy button instead, like the dashboard "Choose a
+                photo" button. Same picker, same upload-only flow. */}
             <input
               ref={fileRef}
               type="file"
@@ -193,10 +204,18 @@ export default function CreateListingPage() {
               multiple
               disabled={busy || user.demo || user.email === DEMO_EMAIL}
               aria-label="Choose photos to upload"
-              className="text-sm"
+              className="hidden"
               onChange={(e) => onPick(e.target.files)}
             />
-            <span className="text-sm text-gray-600">{uploading > 0 ? `Uploading ${uploading} photo${uploading > 1 ? "s" : ""}...` : "Choose photos from your phone or computer."}</span>
+            <button
+              type="button"
+              disabled={busy || user.demo || user.email === DEMO_EMAIL}
+              onClick={() => fileRef.current?.click()}
+              className="btn btn-navy w-full sm:w-auto"
+            >
+              Add photos
+            </button>
+            <span className="text-sm text-gray-600 block mt-2">{uploading > 0 ? `Uploading ${uploading} photo${uploading > 1 ? "s" : ""}...` : "Choose photos from your phone or computer."}</span>
           </div>
           <p className="text-sm text-gray-600 mt-2">JPG, PNG or WebP, up to 20 MB each. The first photo is the main photo buyers see first.</p>
           {photoErr ? <p role="alert" className="text-red-700 text-sm font-semibold mt-2">{photoErr}</p> : null}
@@ -209,6 +228,7 @@ export default function CreateListingPage() {
             <span aria-hidden="true" className="text-sm text-gray-600 shrink-0">Rs</span>
             <input required value={price} onChange={(e) => { setPrice(e.target.value); if (priceErr) setPriceErr(""); }} placeholder="Price in Rs, numbers only" inputMode="numeric" aria-label="Price in Rs" aria-invalid={!!priceErr} aria-describedby={priceErr ? "price-error" : undefined} className={inputCls + " font-normal"} />
           </span>
+          {priceWords ? <span className="text-sm text-gray-600 font-normal block mt-1">{priceWords}</span> : null}
           {priceErr ? <span id="price-error" role="alert" className="text-red-700 text-sm font-normal block mt-1">{priceErr}</span> : null}
         </label>
         <div className="grid grid-cols-2 gap-3">
@@ -255,7 +275,7 @@ export default function CreateListingPage() {
           <input type="tel" inputMode="tel" value={phone} onChange={(e) => { setPhone(e.target.value); if (phoneErr) setPhoneErr(""); }} placeholder="Your phone number, for example 0304 1111698" aria-label="Your phone number" aria-invalid={!!phoneErr} aria-describedby={phoneErr ? "phone-error" : undefined} className={inputCls + " mt-1 font-normal"} />
           {phoneErr ? <span id="phone-error" role="alert" className="text-red-700 text-sm font-normal block mt-1">{phoneErr}</span> : null}
         </label>
-        <button disabled={busy || user.demo || user.email === DEMO_EMAIL} className="bg-anngan text-white px-4 py-2.5 rounded min-h-[48px] inline-flex items-center w-fit disabled:opacity-50">
+        <button disabled={busy || user.demo || user.email === DEMO_EMAIL} className="bg-anngan text-white px-4 py-2.5 rounded min-h-[48px] inline-flex items-center justify-center w-full sm:w-auto disabled:opacity-50">
           {busy ? "Sending..." : "Send to office for approval"}
         </button>
         {error ? <p className="bg-red-50 text-red-800 text-sm rounded p-3">{error}</p> : null}
