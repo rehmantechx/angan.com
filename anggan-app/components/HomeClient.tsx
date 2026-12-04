@@ -636,7 +636,7 @@ export function HomeClient({ initialContent, initialProjects, initialAgencies, i
 
       {/* Pictorial only, 2026-11-24 user order: Our projects on home
           is photo cards only, like the old anngan.com, for dealers
-          who cannot read English. All 7 projects the same size, one
+          who cannot read English. All 5 projects the same size, one
           large real photo each, project name on the photo, click the
           photo and you are on that project page. No featured big
           card, no MGH panel, no location, no chips, no description,
@@ -737,17 +737,19 @@ export function HomeClient({ initialContent, initialProjects, initialAgencies, i
         </div>
         {/* PARITY 24 Nov 2026, Section 5: the MGH YouTube walkthrough,
             with a short MGH Zamindar File spotlight beside it, like
-            the old anngan.com. Video ID UxOpwyG6YJA, "Zamindar File,
-            MGH Pakistan, best property in Pakistan", 629 views,
-            4 Feb 2023, verified from the real Anngan YouTube channel
-            (@annganpk). The spotlight text uses only verified facts
+            the old anngan.com. Video ID mYdjdXwYbjg, "MGH Pakistan
+            Zamindar File, society information", 567 views,
+            10 Mar 2023, verified from the real Anngan YouTube channel
+            (@annganpk). It replaced UxOpwyG6YJA on 4 Dec 2026 (user
+            order: remove the old video from the home page). The
+            spotlight text uses only verified facts
             from lib/projectDetails.ts: Pakistan's first and biggest
             natural lake view housing project, 7KM Mangla Gaddari
             Road, Mangla Cantt, Jhelum, Anngan is a Platinum partner,
-            Zamindar File 10% quota in balloting, Affidavit MGH,
-            Serene Farm Houses in Precincts 05 and 06. No ID guessed,
-            no claim invented. The secondary phone is NOT added here:
-            +92 320 5966 664 is still unconfirmed with the client. */}
+            Zamindar File 10% quota in balloting, Affidavit MGH.
+            No ID guessed, no claim invented. The secondary phone is
+            NOT added here: +92 320 5966 664 is still unconfirmed
+            with the client. */}
         <div className="mt-6 grid gap-4 lg:grid-cols-2 items-center max-w-5xl mx-auto">
           {/* POLISH 28 Nov 2026: a real photo sits behind the video
               (Mangla Lake, first photo of the MGH gallery), so this area
@@ -758,8 +760,8 @@ export function HomeClient({ initialContent, initialProjects, initialAgencies, i
             <Image src="/img/mgh-lake-aerial.jpg" alt="" aria-hidden="true" fill className="object-cover" sizes="(max-width: 1024px) 100vw, 50vw" />
             {videoPlaying ? (
               <iframe
-                src="https://www.youtube-nocookie.com/embed/UxOpwyG6YJA?autoplay=1"
-                title="MGH Pakistan, Zamindar File walkthrough"
+                src="https://www.youtube-nocookie.com/embed/mYdjdXwYbjg?autoplay=1"
+                title="MGH Pakistan Zamindar File, society information"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                 allowFullScreen
                 className="absolute inset-0 w-full h-full"
@@ -768,7 +770,7 @@ export function HomeClient({ initialContent, initialProjects, initialAgencies, i
               <button
                 type="button"
                 onClick={() => setVideoPlaying(true)}
-                aria-label="Play video: MGH Pakistan, Zamindar File walkthrough"
+                aria-label="Play video: MGH Pakistan Zamindar File, society information"
                 className="absolute inset-0 w-full h-full flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-anngan"
               >
                 <span className="flex items-center justify-center w-16 h-16 rounded-full bg-anngan shadow-lg" aria-hidden="true">
@@ -783,7 +785,7 @@ export function HomeClient({ initialContent, initialProjects, initialAgencies, i
               <p key={i} className="text-sm text-gray-600 mt-2 leading-relaxed">{para.trim()}</p>
             ))}
             <p className="text-sm mt-3">
-              <a href="https://www.youtube.com/watch?v=UxOpwyG6YJA" target="_blank" rel="noopener" className="text-anngan-dark font-semibold underline">Watch on YouTube: MGH Pakistan, Zamindar File</a>
+              <a href="https://www.youtube.com/watch?v=mYdjdXwYbjg" target="_blank" rel="noopener" className="text-anngan-dark font-semibold underline">Watch on YouTube: MGH Pakistan Zamindar File, society information</a>
             </p>
           </div>
         </div>
