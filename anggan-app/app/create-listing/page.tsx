@@ -65,7 +65,7 @@ export default function CreateListingPage() {
   // Nothing while the field is empty or not a number; no error here,
   // the price error still only shows on submit.
   const priceNum = parseInt(price.replace(/[^0-9]/g, ""), 10) || 0;
-  const priceWords = /^[0-9][0-9, ]*$/.test(price.trim()) && priceNum > 0 ? formatPrice(priceNum, status as "sale" | "rent") : "";
+  const priceWords = /^[0-9][0-9, ]*$/.test(price.trim()) && priceNum > 0 ? formatPrice(priceNum, status as "sale" | "rent" | "Sold out") : "";
 
   async function onPick(files: FileList | null) {
     if (!files || files.length === 0) return;
@@ -147,7 +147,7 @@ export default function CreateListingPage() {
         city,
         loc: loc.trim() || city,
         type,
-        status: status as "sale" | "rent",
+        status: status as "sale" | "rent" | "Sold out",
         img: photos[0],
         photos,
         badge: "Pending approval",
@@ -265,6 +265,7 @@ export default function CreateListingPage() {
             <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Status" className={inputCls + " mt-1 font-normal"}>
               <option value="sale">For sale</option>
               <option value="rent">For rent</option>
+              <option value="Sold out">Sold out</option>
             </select>
           </label>
         </div>

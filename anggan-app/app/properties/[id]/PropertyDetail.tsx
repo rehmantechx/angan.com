@@ -64,7 +64,7 @@ export function PropertyDetail({ id }: { id: string }) {
       <h1 className="text-3xl font-bold text-navy mt-2">{l.title}</h1>
       <p className="text-gray-600 mt-1">{l.loc}</p>
       <p className="text-anngan-dark font-extrabold text-3xl mt-3">{formatPrice(l.n, l.status)}</p>
-      <p className="mt-2"><span className={l.status === "rent" ? "bg-[#005F90] text-white text-xs font-extrabold px-3 py-1.5 rounded-full" : "bg-anngan text-white text-xs font-extrabold px-3 py-1.5 rounded-full"}>{l.status === "rent" ? "FOR RENT" : "FOR SALE"}</span></p>
+      <p className="mt-2"><span className={l.status === "rent" ? "bg-[#005F90] text-white text-xs font-extrabold px-3 py-1.5 rounded-full" : "bg-anngan text-white text-xs font-extrabold px-3 py-1.5 rounded-full"}>{l.status === "rent" ? "FOR RENT" : l.status === "Sold out" ? "SOLD OUT" : "FOR SALE"}</span></p>
 
       {(() => {
         // PHOTOS 26 Nov 2026: a listing can now carry several photos
@@ -125,7 +125,7 @@ export function PropertyDetail({ id }: { id: string }) {
               ["Type", l.type],
               ["Bedrooms", String(l.beds)],
               ["Bathrooms", String(l.baths)],
-              ["For", l.status === "sale" ? "Sale" : "Rent"],
+              ["For", l.status === "sale" ? "Sale" : l.status === "rent" ? "Rent" : "Sold out"],
             ].map(([label, value]) => (
               <div key={label} className="grid grid-cols-3 gap-2 px-4 py-2 text-sm">
                 <dt className="font-semibold text-navy">{label}</dt>

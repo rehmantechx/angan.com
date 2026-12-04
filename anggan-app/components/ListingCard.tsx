@@ -16,7 +16,8 @@ export function ListingCard({ l }: { l: Listing }) {
   useEffect(() => { getSettings().then((s) => setSettings(s)).catch(() => {}); }, []);
   const price = formatPrice(l.n, l.status);
   const telHref = "tel:+" + settings.phone.replace(/[^0-9]/g, "").replace(/^0+/, "");
-  const pill = l.status === "rent" ? "FOR RENT" : "FOR SALE";
+  // Sold out shows a clear red SOLD OUT pill, never FOR SALE.
+  const pill = l.status === "rent" ? "FOR RENT" : l.status === "Sold out" ? "SOLD OUT" : "FOR SALE";
   const pillCls = l.status === "rent" ? "bg-[#005F90]" : "bg-anngan";
   return (
     <article className="card border border-slate-200 rounded-lg overflow-hidden bg-white shadow-[0_2px_14px_rgba(0,66,116,0.10)] flex flex-col h-full">

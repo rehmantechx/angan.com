@@ -1,11 +1,14 @@
 // Shared search rules for home and /properties. One source of truth, so
 // the result note and the rendered list can never disagree again.
-// Rules, all from the real seed data (12 listings, 7 projects):
+// Rules, all from the real seed data (12 listings, 5 projects):
 // - Listings: House 10, Flat 1, Portion 1. There is NO Plot, Commercial or
 //   File listing, so a Plot search must return 0 listings, never 1.
 // - Projects have no beds, no type and no price, so a listing filter
 //   (type House/Flat/Plot/Portion/Commercial, beds, or budget) must NOT
 //   return projects, unless the search is a project search.
+// - A listing with status "Sold out" shows under All Status only, never
+//   under For sale or For rent, and the budget filter treats it like a
+//   sale listing, by its price.
 // - Search text matches ALL words, each word somewhere in the haystack:
 //   "Karachi DHA" needs both words, "10 Marla" needs both, "DHA" alone
 //   matches the 3 DHA listings, "Karachi" alone matches 1.
@@ -44,6 +47,8 @@ export function matchesKey(hay: string, key: string): boolean {
 
 export function budgetOK(l: Listing, bud: string): boolean {
   if (!bud) return true;
+  // Rent always passes: its n is a monthly rent, not a sale price.
+  // Sold out is filtered by price like a sale listing.
   if (l.status === "rent") return true;
   // Home search values: under-1cr / 1cr-5cr / above-5cr.
   if (bud === "under-1cr") return l.n < 10000000;
@@ -61,6 +66,10 @@ export function listingMatches(l: Listing, f: SearchFilters): boolean {
   if (f.status === "project") return false;
   if (f.status === "sale" && l.status !== "sale") return false;
   if (f.status === "rent" && l.status !== "rent") return false;
+  // Sold out shows under All Status only, never under For sale or
+  // For rent. (A sold out listing has status "Sold out", so the two
+  // checks above already exclude it; this states the rule plainly so
+  // a later edit cannot let it slip into a sale or rent list.)
   if (f.city && l.city !== f.city) return false;
   if (f.type === "File") return false;
   if (f.type && l.type !== f.type) return false;

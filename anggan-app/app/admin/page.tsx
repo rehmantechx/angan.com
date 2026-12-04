@@ -889,7 +889,7 @@ export default function AdminPage() {
               <div key={l.id} className="border rounded p-3 flex gap-2 items-center flex-wrap w-full max-w-full min-w-0">
                 <span className="flex-1 min-w-0 break-words">
                   <button type="button" onClick={() => setDetail(l)} className="font-semibold text-left text-navy hover:underline">{l.title}</button>
-                  <span className="text-sm text-gray-600 block">{l.price} | {l.city} | {l.size} | {l.status === "sale" ? "Sale" : "Rent"} | {l.liveStatus === "live" && l.visible !== false ? "Live" : l.liveStatus === "pending" ? "Pending" : "Hidden"}</span>
+                  <span className="text-sm text-gray-600 block">{l.price} | {l.city} | {l.size} | {l.status === "sale" ? "Sale" : l.status === "rent" ? "Rent" : "Sold out"} | {l.liveStatus === "live" && l.visible !== false ? "Live" : l.liveStatus === "pending" ? "Pending" : "Hidden"}</span>
                 </span>
                 <button className={btnLine} onClick={() => setDetail(l)}>Details</button>
                 {canEdit ? (
@@ -1464,7 +1464,7 @@ export default function AdminPage() {
               <div className="flex gap-2 flex-wrap"><dt className="font-semibold">City:</dt><dd>{detail.city}</dd></div>
               <div className="flex gap-2 flex-wrap"><dt className="font-semibold">Area:</dt><dd>{detail.loc}</dd></div>
               <div className="flex gap-2 flex-wrap"><dt className="font-semibold">Type:</dt><dd>{detail.type}</dd></div>
-              <div className="flex gap-2 flex-wrap"><dt className="font-semibold">Status:</dt><dd>{detail.status === "sale" ? "For sale" : "For rent"}</dd></div>
+              <div className="flex gap-2 flex-wrap"><dt className="font-semibold">Status:</dt><dd>{detail.status === "sale" ? "For sale" : detail.status === "rent" ? "For rent" : "Sold out"}</dd></div>
               <div className="flex gap-2 flex-wrap"><dt className="font-semibold">Size:</dt><dd>{detail.size}</dd></div>
               <div className="flex gap-2 flex-wrap"><dt className="font-semibold">Beds:</dt><dd>{detail.beds}</dd><dt className="font-semibold">Baths:</dt><dd>{detail.baths}</dd></div>
               <div className="flex gap-2 flex-wrap"><dt className="font-semibold">Visibility:</dt><dd>{detail.liveStatus === "live" && detail.visible !== false ? "Live" : detail.liveStatus === "pending" ? "Pending" : "Hidden"}</dd></div>
@@ -2583,9 +2583,9 @@ function ListingForm({ initial, onCancel, onSave }: { initial?: Listing; onCance
       city,
       loc: loc.trim() || city,
       type,
-      status: status as "sale" | "rent",
+      status: status as "sale" | "rent" | "Sold out",
       img: photo.trim(),
-      badge: status === "rent" ? "For Rent" : "For Sale",
+      badge: status === "rent" ? "For Rent" : status === "Sold out" ? "Sold Out" : "For Sale",
       url: initial?.url || "",
       metaTitle: metaTitle.trim(),
       metaDescription: metaDescription.trim(),
@@ -2642,9 +2642,10 @@ function ListingForm({ initial, onCancel, onSave }: { initial?: Listing; onCance
           </select>
         </label>
         <label className="text-sm font-semibold">Status
-          <select value={status} onChange={(e) => setStatus(e.target.value as "sale" | "rent")} aria-label="Status" className={inputCls + " mt-1 font-normal"}>
+          <select value={status} onChange={(e) => setStatus(e.target.value as "sale" | "rent" | "Sold out")} aria-label="Status" className={inputCls + " mt-1 font-normal"}>
             <option value="sale">For sale</option>
             <option value="rent">For rent</option>
+            <option value="Sold out">Sold out</option>
           </select>
         </label>
       </div>

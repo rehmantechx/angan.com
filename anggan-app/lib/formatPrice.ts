@@ -1,7 +1,7 @@
 // Dealer-friendly prices, from the listing's real numeric price (n).
 // Sale: Rs 6.5 Crore, Rs 1.65 Crore, Rs 36 Lac, Rs 1 Crore.
 // Rent: Rs 39,000 / mo. Never invents a price, it only reformats n.
-export function formatPrice(n: number, status: "sale" | "rent"): string {
+export function formatPrice(n: number, status: "sale" | "rent" | "Sold out"): string {
   if (status === "rent") return "Rs " + n.toLocaleString("en-PK") + " / mo";
   if (n >= 10000000) {
     const c = n / 10000000;

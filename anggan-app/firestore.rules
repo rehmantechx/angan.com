@@ -46,7 +46,7 @@ service cloud.firestore {
         && d.city in ['Lahore', 'Karachi', 'Rawalpindi', 'Multan', 'Islamabad']
         && d.loc is string && d.loc.size() >= 1 && d.loc.size() <= 200
         && d.type in ['House', 'Flat', 'Portion', 'Plot', 'Shop']
-        && d.status in ['sale', 'rent']
+        && d.status in ['sale', 'rent', 'Sold out']
         && d.img is string && d.img.size() >= 1 && d.img.size() <= 500
         && d.photos is list && d.photos.size() >= 3 && d.photos.size() <= 20
         && d.badge == 'Pending approval'
