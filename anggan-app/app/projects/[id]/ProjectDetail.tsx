@@ -227,6 +227,44 @@ export function ProjectDetail({ id, initialProject }: { id: string; initialProje
             </div>
           ) : null}
 
+          {p.id === "proj-1" ? (
+            <div id="land-cost" className="mt-6 scroll-mt-24">
+              <h2 className="text-xl font-bold text-navy">Land Cost</h2>
+              <table className="w-full text-sm mt-3 border border-gray-200 rounded-lg bg-white">
+                <thead>
+                  <tr className="bg-navy text-white text-left">
+                    <th className="px-3 py-2">Size</th>
+                    <th className="px-3 py-2">File</th>
+                    <th className="px-3 py-2">Land cost</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr className="border-t border-gray-200">
+                    <td className="px-3 py-2">5 Marla</td>
+                    <td className="px-3 py-2">Zamidar File</td>
+                    <td className="px-3 py-2">Rs 850,000</td>
+                  </tr>
+                  <tr className="border-t border-gray-200">
+                    <td className="px-3 py-2">5 Marla</td>
+                    <td className="px-3 py-2">Affidavit File</td>
+                    <td className="px-3 py-2">Rs 950,000</td>
+                  </tr>
+                  <tr className="border-t border-gray-200">
+                    <td className="px-3 py-2">10 Marla</td>
+                    <td className="px-3 py-2">Affidavit File</td>
+                    <td className="px-3 py-2">Rs 1,750,000</td>
+                  </tr>
+                  <tr className="border-t border-gray-200">
+                    <td className="px-3 py-2">1 Kanal</td>
+                    <td className="px-3 py-2">Affidavit File</td>
+                    <td className="px-3 py-2">Rs 2,760,000</td>
+                  </tr>
+                </tbody>
+              </table>
+              <p className="text-sm text-gray-600 mt-2">Open land available. Land for societies.</p>
+            </div>
+          ) : null}
+
           {d.amenities ? (
             <div className="mt-6">
               <h2 className="text-xl font-bold text-navy">On site</h2>

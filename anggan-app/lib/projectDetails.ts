@@ -33,16 +33,16 @@ export const PROJECT_DETAILS: Record<string, ProjectDetails> = {
     // horizon, lake and golden shore all survive). The original
     // square file is kept in the repo. The gallery photos are all
     // 16:10 now (30 Nov 2026): mgh-lake-aerial and mgh-precinct-01
-    // are centre-cropped to 1080x675, mgh-serene-farmhouses to
-    // 1200x750 (top water cut, bottom houses kept); the originals
-    // are kept and still used on the home page and cards. The map
-    // and the allotment letter stay in this list but render in
-    // their own rows, not in the photo grid.
+    // are centre-cropped to 1080x675; the originals are kept and
+    // still used on the home page and cards. Serene Farm Houses was
+    // removed from this gallery 4 Dec 2026 (user order); its photo
+    // file stays in the repo, unused. The map and the allotment
+    // letter stay in this list but render in their own rows, not in
+    // the photo grid.
     photos: [
       { file: "mgh-lake-aerial-16x10.jpg", caption: "Mangla Lake" },
       { file: "mgh-mangla-dam-aerial.jpg", caption: "Mangla Dam" },
       { file: "mgh-precinct-01-16x10.jpg", caption: "Precinct 01" },
-      { file: "mgh-serene-farmhouses-16x10.jpg", caption: "Serene Farm Houses" },
       { file: "mgh-mangla-lake-sunset-wide.jpg", caption: "Lake at sunset" },
       { file: "mgh-map.jpg", caption: "MGH map" },
       { file: "mgh-zamindar-file.jpg", caption: "Zamindar File letter" },
@@ -51,7 +51,7 @@ export const PROJECT_DETAILS: Record<string, ProjectDetails> = {
       { label: "Location", value: "7KM Mangla Gaddari Road, Mangla Cantt, Jhelum" },
       { label: "Developer office", value: "98D Commercial Broadway, DHA Phase 8, Lahore" },
       { label: "Project phone", value: "0304 1110644" },
-      { label: "Precincts", value: "Precincts 01 to 06, with Precincts 05 and 06 as Serene Farm Houses" },
+      { label: "Precincts", value: "Precincts 01 to 06" },
       { label: "Anngan role", value: "Platinum partner" },
     ],
     products: [
@@ -62,10 +62,6 @@ export const PROJECT_DETAILS: Record<string, ProjectDetails> = {
       {
         title: "Affidavit MGH",
         text: "A file product of MGH Pakistan at Mangla, marketed by Anngan. Call +92 304 1111 698 for today's rate.",
-      },
-      {
-        title: "Serene Farm Houses",
-        text: "Farm houses in Precincts 05 and 06 of MGH Pakistan. Call +92 304 1111 698 for today's rate.",
       },
     ],
     amenities: [

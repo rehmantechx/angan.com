@@ -70,7 +70,7 @@ function buildProjectDropdown(projects: Project[]): NavGroup[] {
       children: [
         { href: "/projects/" + mgh.id + "#zamindar-file", label: "Zamindar File" },
         { href: "/projects/" + mgh.id + "#affidavit-mgh", label: "Affidavit MGH" },
-        { href: "/projects/" + mgh.id + "#serene-farm-houses", label: "Serene Farm Houses" },
+        { href: "/projects/" + mgh.id + "#land-cost", label: "Land Cost" },
       ],
     });
   }

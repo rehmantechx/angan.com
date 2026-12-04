@@ -139,7 +139,7 @@ export const DEFAULT_HOME_SOCIETIES: HomeSocietyChip[] = [
   { name: "MGH Pakistan", img: "mgh-precinct-01.jpg", href: "/projects/proj-1" },
   { name: "Kashmir Modern City", img: "kmc-02-4x3.jpg", href: "/projects/proj-7" },
 ];
-export const DEFAULT_HOME_MGH_TEXT = "MGH Pakistan at Mangla is Pakistan's first and biggest natural lake view housing project, on 7KM Mangla Gaddari Road, Mangla Cantt, Jhelum. Anngan is a Platinum partner of the project.\n\nThe Zamindar File carries a 10% quota in balloting. Affidavit MGH and Serene Farm Houses in Precincts 05 and 06 are also available. File rates change with the market, call +92 304 1111 698 for today's rate.";
+export const DEFAULT_HOME_MGH_TEXT = "MGH Pakistan at Mangla is Pakistan's first and biggest natural lake view housing project, on 7KM Mangla Gaddari Road, Mangla Cantt, Jhelum. Anngan is a Platinum partner of the project.\n\nThe Zamindar File carries a 10% quota in balloting. Affidavit MGH is also available. File rates change with the market, call +92 304 1111 698 for today's rate.";
 export const DEFAULT_CITY_CARDS: CityCard[] = [
   { name: "Lahore", landmark: "Badshahi Mosque", img: "city-lahore-badshahi-day.jpg", alt: "Badshahi Mosque, Lahore, in daylight", href: "/properties?city=Lahore", kind: "listings", pos: "object-top" },
   { name: "Islamabad", landmark: "Faisal Mosque", img: "city-islamabad-faisal-day.jpg", alt: "Faisal Mosque, Islamabad, in daylight with Margalla Hills", href: "/properties?city=Islamabad", kind: "listings", pos: "object-top" },
@@ -429,7 +429,7 @@ export const PROJECTS: Project[] = [
     // photo, so the card now uses the real Precinct 01 aerial.
     "cardImg": "mgh-precinct-01.jpg",
     "status": "Available",
-    "note": "Zamindar File, Affidavit MGH and Serene Farm Houses, inside one project."
+    "note": "Zamindar File and Affidavit MGH, inside one project."
   },
   {
     "id": "proj-2",
