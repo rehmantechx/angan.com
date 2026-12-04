@@ -1,5 +1,5 @@
 // Real data copied from the live static site (assets/js/main.js and admin/js/data.js).
-// 12 listings (9 for sale, 3 for rent), 7 projects, 23 blogs,
+// 12 listings (9 for sale, 3 for rent), 5 projects, 23 blogs,
 // 9 Angan Tech services. Nothing invented. The 13 agencies from anngan.com
 // are kept in this file for the office dashboard only and are not shown
 // anywhere on the public site.
@@ -480,7 +480,7 @@ export const PROJECTS: Project[] = [
   },
   {
     "id": "proj-3",
-    "name": "Al Ghani Phase 7",
+    "name": "Al Ghani Garden Phase 7 Lahore",
     "loc": "Lahore",
     "city": "Lahore",
     "page": "project-alghani.html",
@@ -489,34 +489,8 @@ export const PROJECTS: Project[] = [
     // marketing banner, not the tight sign crop. alghani-site.jpeg
     // is a fake mosque/dome render, never use it.
     "cardImg": "alghani-aerial.jpg",
-    "status": "Available",
+    "status": "Sold Out",
     "note": "Bhaini Road, Lahore."
-  },
-  {
-    "id": "proj-4",
-    "name": "Urban City",
-    "loc": "Lahore",
-    "city": "Lahore",
-    "page": "project-urban.html",
-    "img": "urban-drone.jpg",
-    // NO-AI-AUDIT 25 Nov 2026: urban-mosque.jpg was the Blue Mosque
-    // in Istanbul, Turkey, a real photo of the WRONG place, not Urban
-    // City, so it is removed from every card. The card now uses the
-    // real Urban City golf course photo. urban-mosque.jpg stays in
-    // public/img unused; delete it only on the user's say-so.
-    "cardImg": "urban-golf.jpg",
-    "status": "Available",
-    "note": "80,000+ kanals, Lahore."
-  },
-  {
-    "id": "proj-5",
-    "name": "China Town",
-    "loc": "Lahore",
-    "city": "Lahore",
-    "page": "project-chinatown.html",
-    "img": "chinatown-bahria-sky.jpg",
-    "status": "Available",
-    "note": "Inside Bahria Sky, Bahria Orchard, Lahore."
   },
   {
     "id": "proj-6",
@@ -525,7 +499,7 @@ export const PROJECTS: Project[] = [
     "city": "Multan",
     "page": "project-grain.html",
     "img": "",
-    "status": "Coming Soon",
+    "status": "Sold Out",
     "note": "54 acres, Shujabad Road, Multan. 996 shops."
   },
   {

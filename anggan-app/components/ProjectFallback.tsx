@@ -1,8 +1,9 @@
 // Branded fallback for a project with no real site photo. No photo is
 // invented, no stock render, no AI image: a navy block with a gold roof
 // mark, the project name, and "Photo coming soon". Used for Pak China
-// Grain Market (no photo exists at all). Al Ghani Phase 7 uses its first
-// detail-page image, alghani-hero.jpeg, as its card cover.
+// Grain Market (no photo exists at all). Al Ghani Garden Phase 7
+// Lahore uses its first detail-page image, alghani-hero.jpeg, as
+// its card cover.
 // Compact mode is for the small 112x96 thumbnail on the home "Our
 // projects" row: smaller icon and text, short "Photo coming soon" line,
 // overflow hidden, so nothing spills above the box or clips below it.

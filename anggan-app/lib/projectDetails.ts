@@ -1,8 +1,8 @@
 // Real project facts copied from the static site project pages
 // (project-mgh.html, project-global.html, project-alghani.html,
-// project-urban.html, project-chinatown.html, project-grain.html,
-// project-kashmir.html) and SOURCES.md. Nothing invented. Where a fact
-// is not published, the page says so instead of guessing.
+// project-grain.html, project-kashmir.html) and SOURCES.md. Nothing
+// invented. Where a fact is not published, the page says so instead
+// of guessing.
 import { GRAIN_MARKET } from "./seed";
 
 export type ProjectPhoto = { file: string; caption: string };
@@ -95,7 +95,7 @@ export const PROJECT_DETAILS: Record<string, ProjectDetails> = {
   },
   "proj-3": {
     intro:
-      "Al Ghani Phase 7 by Al Ghani Developers, Bhaini Road, Lahore. TMA approval LGU50/64.",
+      "Al Ghani Garden Phase 7 Lahore by Al Ghani Developers, Bhaini Road, Lahore. TMA approval LGU50/64.",
     photos: [
       { file: "alghani-hero.jpeg", caption: "Al Ghani Garden Phase 7, Lahore. Project marketing image." },
       { file: "alghani-anngan.jpg", caption: "Al Ghani Garden Phase 7 location map, from Anngan." },
@@ -109,45 +109,6 @@ export const PROJECT_DETAILS: Record<string, ProjectDetails> = {
     website: { label: "alghani.com.pk", url: "https://alghani.com.pk" },
     note: "No prices or payment plan are published for this project on the Anngan site. Call the office for the latest files and prices.",
   },
-  "proj-4": {
-    intro:
-      "Urban City Lahore, 80,000+ kanals by Al-Hafeez and Al-Rehman Developers, with a golf course and a Blue Mosque.",
-    // Gallery photos are 16:10 (30 Nov 2026): urban-drone is
-    // centre-cropped to 1080x675, urban-golf to 1100x688 (empty
-    // top sky cut). The originals are kept and still used on the
-    // home page and cards.
-    photos: [
-      { file: "urban-drone-16x10.jpg", caption: "Urban City aerial view" },
-      { file: "urban-golf-16x10.jpg", caption: "Urban City golf course" },
-    ],
-    facts: [
-      { label: "Location", value: "Lahore" },
-      { label: "Scale", value: "80,000+ kanals" },
-      { label: "Developers", value: "Al-Hafeez and Al-Rehman Developers" },
-      { label: "UAN", value: "042 111 666 888" },
-    ],
-    website: { label: "urbancitylahore.com", url: "https://urbancitylahore.com" },
-    note: "No prices or payment plan are published for this project on the Anngan site. Call the office for the latest files and prices.",
-  },
-  "proj-5": {
-    intro:
-      "China Town is Pakistan's First China Town, a commercial destination inside Bahria Sky by OZ Developers, created to bring Chinese manufacturers, suppliers and brands together under one roof.",
-    // Gallery photo is 16:10 (30 Nov 2026): centre-cropped to
-    // 566x354. The original is kept and still used on the home page.
-    photos: [
-      {
-        file: "chinatown-bahria-sky-16x10.jpg",
-        caption:
-          "Bahria Sky, Bahria Orchard, Lahore, the building where China Town is located. This is not a photo of China Town itself.",
-      },
-    ],
-    facts: [
-      { label: "Location", value: "Inside Bahria Sky, Bahria Orchard, Lahore" },
-      { label: "Developer", value: "OZ Developers" },
-      { label: "Website", value: "No standalone website" },
-    ],
-    note: "On anngan.com, China Town sits inside the Al-Kabir Town societies guide, and it has no standalone website of its own. No prices are published for this project on the Anngan site. Call the office for details.",
-  },
   "proj-6": {
     intro:
       "Pak China Grain Market, Multan, is a commercial grain market project of Vital Developers, marketed by Future Zameen Marketing (Pvt) Ltd. It has no own working website, updates come through its Facebook page.",
@@ -156,7 +117,7 @@ export const PROJECT_DETAILS: Record<string, ProjectDetails> = {
       { label: "Location", value: "Shujabad Road, Multan" },
       { label: "Size", value: `${GRAIN_MARKET.acres} acres, ${GRAIN_MARKET.shops} shops` },
       { label: "Developer", value: "Vital Developers" },
-      { label: "Status", value: "Coming Soon" },
+      { label: "Status", value: "Sold Out" },
       { label: "Down payment", value: "25% down payment, 3-year easy installment plan" },
     ],
     note: "Shop sizes, prices and rent are from the project's 2026 marketing posts.",
