@@ -5,7 +5,7 @@ import Link from "next/link";
 import { getSiteContent, cityCardSrc, DEFAULT_SITE_CONTENT, SiteContent } from "../../lib/siteContent";
 import { getSettings } from "../../lib/db";
 import { SETTINGS, OfficeSettings } from "../../lib/seed";
-import { DEFAULT_SOCIETIES, SocietyGuide } from "../../lib/seed";
+import { DEFAULT_SOCIETIES, SocietyGuide, societySlug } from "../../lib/seed";
 import { StatusBadge } from "../../components/StatusBadge";
 
 // Societies guide, now from the site content (editable in /admin,
@@ -65,7 +65,13 @@ export default function SocietiesPage() {
               <h2 className="font-bold text-navy text-lg leading-snug">{g.name} <StatusBadge status={g.status} showAvailable /></h2>
               <p className="text-sm text-gray-600 mt-1">{g.note}</p>
               <div className="mt-auto pt-3">
-                <Link href={g.href} className="bg-anngan text-white text-sm px-3 py-2.5 rounded font-semibold min-h-[48px] inline-flex items-center inline-block">{g.label}</Link>
+                {/* GUIDE FIX 4 Dec 2026 (user order): every society
+                    card opens its own guide page, never a listings
+                    list or a project page. The address comes from
+                    the society name, not from the stored link, so
+                    the guide opens even when the office saved an
+                    old link before this fix. */}
+                <Link href={"/societies/" + societySlug(g.name)} className="bg-anngan text-white text-sm px-3 py-2.5 rounded font-semibold min-h-[48px] inline-flex items-center inline-block">{g.label}</Link>
               </div>
             </div>
           </article>

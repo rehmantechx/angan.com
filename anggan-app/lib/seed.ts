@@ -117,6 +117,18 @@ export const DEFAULT_TEAM: TeamMember[] = [
 export type SocialLink = { label: string; href: string };
 export type CityCard = { name: string; landmark: string; img: string; alt: string; href: string; kind: "listings" | "project" | "all"; sub?: string; pos?: string };
 export type SocietyGuide = { name: string; note: string; href: string; label: string; img: string; caption: string; contain: boolean; status?: ProjectStatus };
+
+// Society guide page address, from the society name: "DHA Lahore"
+// becomes "dha-lahore", "MGH Pakistan, Mangla" becomes
+// "mgh-pakistan-mangla". The /societies cards and the guide page
+// both use this one function, so the link and the page can never
+// disagree.
+export function societySlug(name: string): string {
+  return name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
 export type AboutVideo = { id: string; title: string; views: string; date: string };
 export type AboutFaq = { q: string; a: string };
 export type CompanyCard = { id: string; name: string; desc: string; href: string; linkLabel: string };
@@ -153,12 +165,12 @@ export const DEFAULT_CITY_CARDS: CityCard[] = [
 export const DEFAULT_SOCIETIES_TITLE = "Societies guide";
 export const DEFAULT_SOCIETIES_INTRO = "Guides for the societies Anngan covers.";
 export const DEFAULT_SOCIETIES: SocietyGuide[] = [
-  { name: "MGH Pakistan, Mangla", note: "Precincts 01 to 06 on Mangla Gaddari Road, Mangla Cantt, Jhelum.", href: "/projects/proj-1", label: "Open project", img: "mgh-lake-aerial.jpg", caption: "Mangla Lake, MGH Pakistan", contain: false, status: "Available" },
-  { name: "Al-Kabir Town, Lahore", note: "China Town sits inside the Al-Kabir Town guide on anngan.com.", href: "/projects/proj-5", label: "Open China Town", img: "chinatown-bahria-sky.jpg", caption: "Bahria Sky, where China Town is located", contain: false, status: "Available" },
-  { name: "Paragon City, Lahore", note: "Anngan head office: 57-S, 2nd Floor, Imperial Homes, Paragon City.", href: "/contact", label: "Visit us", img: "", caption: "Anngan head office, Paragon City", contain: false, status: "Available" },
-  { name: "DHA Lahore", note: "10 Marla houses and 1 Kanal houses in the real listings on this site.", href: "/properties?q=DHA", label: "See DHA listings", img: "lst-dha-stunning.jpg", caption: "House in DHA Lahore", contain: false, status: "Available" },
-  { name: "Bahria Town, Lahore and Rawalpindi", note: "Houses for sale and rent in Bahria Town on this site.", href: "/properties?q=Bahria", label: "See Bahria listings", img: "bahria-eiffel.jpg", caption: "Eiffel Tower, Bahria Town, Lahore", contain: false, status: "Available" },
-  { name: "Kashmir Modern City, Mirpur", note: "Sold Out. Developer Al-Baari. Soft launch at Mirpur, 21 Dec 2022.", href: "/projects/proj-7", label: "View project", img: "kmc-01-16x10.jpg", caption: "Kashmir Modern City, Mirpur", contain: false, status: "Sold Out" },
+  { name: "MGH Pakistan, Mangla", note: "Precincts 01 to 06 on Mangla Gaddari Road, Mangla Cantt, Jhelum.", href: "/societies/mgh-pakistan-mangla", label: "Open guide", img: "mgh-lake-aerial.jpg", caption: "Mangla Lake, MGH Pakistan", contain: false, status: "Available" },
+  { name: "Al-Kabir Town, Lahore", note: "China Town sits inside the Al-Kabir Town guide on anngan.com.", href: "/societies/al-kabir-town-lahore", label: "Open guide", img: "chinatown-bahria-sky.jpg", caption: "Bahria Sky, where China Town is located", contain: false, status: "Available" },
+  { name: "Paragon City, Lahore", note: "Anngan head office: 57-S, 2nd Floor, Imperial Homes, Paragon City.", href: "/societies/paragon-city-lahore", label: "Open guide", img: "", caption: "Anngan head office, Paragon City", contain: false, status: "Available" },
+  { name: "DHA Lahore", note: "10 Marla houses and 1 Kanal houses in the real listings on this site.", href: "/societies/dha-lahore", label: "Open guide", img: "lst-dha-stunning.jpg", caption: "House in DHA Lahore", contain: false, status: "Available" },
+  { name: "Bahria Town, Lahore and Rawalpindi", note: "Houses for sale and rent in Bahria Town on this site.", href: "/societies/bahria-town-lahore-and-rawalpindi", label: "Open guide", img: "bahria-eiffel.jpg", caption: "Eiffel Tower, Bahria Town, Lahore", contain: false, status: "Available" },
+  { name: "Kashmir Modern City, Mirpur", note: "Sold Out. Developer Al-Baari. Soft launch at Mirpur, 21 Dec 2022.", href: "/societies/kashmir-modern-city-mirpur", label: "Open guide", img: "kmc-01-16x10.jpg", caption: "Kashmir Modern City, Mirpur", contain: false, status: "Sold Out" },
 ];
 export const DEFAULT_ABOUT_INTRO = "Pakistan's most trusted real estate service provider.";
 export const DEFAULT_ABOUT_VIDEOS: AboutVideo[] = [
@@ -475,7 +487,7 @@ export const PROJECTS: Project[] = [
     // pixels start at row 4), no repo file holds it, none invented.
     // Same stale-cache rule: NEW filename v4.
     "cardImg": "global-zamzam-house-wide-v4.jpg",
-    "status": "Available",
+    "status": "Sold Out",
     "note": "Zam Zam City, Lahore. LDA approved."
   },
   {
@@ -489,7 +501,7 @@ export const PROJECTS: Project[] = [
     // marketing banner, not the tight sign crop. alghani-site.jpeg
     // is a fake mosque/dome render, never use it.
     "cardImg": "alghani-aerial.jpg",
-    "status": "Sold Out",
+    "status": "Available",
     "note": "Bhaini Road, Lahore."
   },
   {
