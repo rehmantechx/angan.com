@@ -58,17 +58,15 @@ export type OfficeSettings = { phone: string; whatsapp: string; email: string; a
 // street scene, Maraghzar with a red name baked in, Lahore street
 // rickshaws, Old Lahore dark bazaar, Behria panorama driveway,
 // Rizvi Plaza with other businesses' signs), so the slide was
-// dropped, not replaced with a worse photo. Hero is 7 slides now.
-// urban-drone.jpg stays in the repo: it is still the Urban City
-// project gallery image (lib/projectDetails.ts), only the hero
-// rotation dropped it.
+// dropped, not replaced with a worse photo.
+// 4 Dec 2026: the Serene Farm Houses slide and the Urban City
+// golf course slide were removed with those projects. Hero is
+// 5 slides now. urban-drone.jpg stays in the repo, unreferenced.
 export const DEFAULT_HERO_SLIDES: HeroSlide[] = [
   { src: "/img/mgh-lake-aerial.jpg", alt: "Mangla Lake aerial view, MGH Pakistan" },
   { src: "/img/mgh-precinct-01.jpg", alt: "MGH Pakistan, Precinct 01, Mangla" },
   { src: "/img/hero-bahria-talwar.jpg", alt: "Talwar Chowk, Bahria Town, Lahore" },
   { src: "/img/hero-sharda-valley.jpg", alt: "Sharda, Neelum Valley, Kashmir" },
-  { src: "/img/mgh-serene-farmhouses.jpg", alt: "Serene Farm Houses, MGH Pakistan, Mangla" },
-  { src: "/img/urban-golf.jpg", alt: "Urban City golf course, Lahore" },
   { src: "/img/hero-bahria-jasmine.jpg", alt: "Jasmine Block, Bahria Town, Lahore" },
 ];
 export const DEFAULT_HERO_TITLE = "WELCOME TO ANNGAN.COM";

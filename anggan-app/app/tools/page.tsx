@@ -78,9 +78,9 @@ export default function ToolsPage() {
   const fileHits = useMemo(() => {
     const key = ffQ.trim().toLowerCase();
     const files = [
-      { name: "MGH Zamindar File", where: "MGH Pakistan, Mangla", note: "Zamindar File, Affidavit MGH and Serene Farm Houses, inside one project." },
+      { name: "MGH Zamindar File", where: "MGH Pakistan, Mangla", note: "Zamindar File and Affidavit MGH, inside one project." },
       { name: "Pak China Grain Market shops", where: "Shujabad Road, Multan", note: "996 shops, 54 acres. 2 Marla Rs 56 Lac, 3 Marla Rs 84 Lac, 4 Marla Rs 112 Lac." },
-      { name: "Al Ghani Phase 7 file", where: "Bhaini Road, Lahore", note: "Al Ghani Phase 7, Lahore." },
+      { name: "Al Ghani Garden Phase 7 Lahore file", where: "Bhaini Road, Lahore", note: "Al Ghani Garden Phase 7 Lahore." },
       { name: "Kashmir Modern City file", where: "Mirpur, Kashmir", note: "Sold Out. Mirpur, Kashmir." },
     ];
     if (!key) return files;
