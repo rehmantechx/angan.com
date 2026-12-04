@@ -133,6 +133,7 @@ const NAV_LINKS: NavItem[] = [
       { href: "/companies#marketing", label: "Corporate Angle Marketing" },
     ],
   },
+  { href: "/gallery", label: "GALLERY" },
   // PARITY 24 Nov 2026, Section 3: ANGAN TECH is NOT a separate
   // top-level item any more. It is already inside the ANNGAN
   // COMPANIES dropdown as Angan Tech, just like on
