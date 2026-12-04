@@ -1,9 +1,11 @@
 // Gallery page, rebuilt 4 Dec 2026 (user order: the gallery layout
 // was bad). A dedicated photo gallery, not the project detail layout.
-// Photos only, in one uniform 16/10 grid. Wide images (the Al Ghani
-// marketing banner and the maps) get full-width rows at their
-// natural ratio, so nothing is letterboxed and no grid cell is left
-// empty. The Zamindar File letter is a document, not a photo, so it
+// Photos only. Plain photos go in one uniform 16/10 grid. The Al
+// Ghani marketing banner is a wide image, so it gets a full-width
+// row at its natural ratio, so nothing is letterboxed and no grid
+// cell is left empty. Maps are not photos, so they are not shown
+// here; the MGH map and the Al Ghani map still show on their project
+// pages. The Zamindar File letter is a document, not a photo, so it
 // is not shown here; it still lives on the MGH project page and the
 // About page. Real photos only, every photo from lib/projectDetails.ts.
 import { PROJECTS } from "../../lib/seed";
@@ -14,8 +16,9 @@ export const metadata = { title: "Gallery | Anngan" };
 
 // A photo is a document if it is the allotment letter, a map if it
 // is a location map, and a wide banner if it is a marketing image.
-// Only plain photos go in the 16/10 grid; maps and wide banners get
-// full-width rows at their natural ratio.
+// Only plain photos go in the 16/10 grid; a wide banner gets a
+// full-width row at its natural ratio. Maps and documents are not
+// shown here at all; they stay on the project pages.
 function isDocument(file: string, caption: string) {
   return file.includes("zamindar") || caption.toLowerCase().includes("allotment letter");
 }
@@ -31,7 +34,7 @@ function splitPhotos(photos: ProjectPhoto[]) {
       (ph) => !isDocument(ph.file, ph.caption) && !isMap(ph.file, ph.caption) && !isWideBanner(ph.file, ph.caption)
     ),
     widePhotos: photos.filter(
-      (ph) => !isDocument(ph.file, ph.caption) && (isMap(ph.file, ph.caption) || isWideBanner(ph.file, ph.caption))
+      (ph) => !isDocument(ph.file, ph.caption) && !isMap(ph.file, ph.caption) && isWideBanner(ph.file, ph.caption)
     ),
   };
 }
