@@ -17,7 +17,8 @@ export type SocietyGuideContent = {
 
 // MGH Land Cost rates, exact, from the user (4 Dec 2026). Used by
 // the Land Cost block under the MGH project card on the guide page.
-// The same rates also appear as the Land Cost guide section below.
+// The rates appear ONLY in that block, not as a guide section,
+// so they are not repeated on the page.
 export const MGH_LAND_COST_RATES: string[] = [
   "5 Marla Zamidar File: Rs 850,000",
   "5 Marla Affidavit File: Rs 950,000",
@@ -40,7 +41,6 @@ export const SOCIETY_GUIDES: Record<string, SocietyGuideContent> = {
       { heading: "Status", text: "Under development. Phase 1 is largely developed. Phase 2 is under development." },
       { heading: "NOC", text: "NOC status is not confirmed. Sources disagree. Ask the office for the latest position." },
       { heading: "Official website", text: "mghpakistan.com" },
-      { heading: "Land Cost", text: "5 Marla Zamidar File Rs 850,000. 5 Marla Affidavit File Rs 950,000. 10 Marla Affidavit File Rs 1,750,000. 1 Kanal Affidavit File Rs 2,760,000. Open land available. Land for societies." },
     ],
   },
   [societySlug("Al-Kabir Town, Lahore")]: {
