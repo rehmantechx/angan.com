@@ -6,14 +6,25 @@
 // seed, so an office edit shows here. The address comes from the
 // society name (societySlug), the same function the /societies cards
 // use, so the card link and this page can never disagree.
+// 5 Dec 2026: proper guide sections (lib/societyGuides.ts), the real
+// listings in this society, and the linked project card. Listings
+// resolve from the live listings the same server-side way the home
+// page does, then filter to the exact listing IDs in the guide
+// content. No guide entry means no extra sections, the page still
+// renders.
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { FadeImage } from "../../../components/FadeImage";
 import { StatusBadge } from "../../../components/StatusBadge";
-import { DEFAULT_SOCIETIES, societySlug } from "../../../lib/seed";
+import { DEFAULT_SOCIETIES, societySlug, LISTINGS, PROJECTS } from "../../../lib/seed";
+import type { Listing } from "../../../lib/seed";
 import { getSiteContent, cityCardSrc } from "../../../lib/siteContent";
-import { getSettings } from "../../../lib/db";
+import { getSettings, getListings, getProjects } from "../../../lib/db";
 import { SETTINGS } from "../../../lib/seed";
+import { getSocietyGuide, MGH_LAND_COST_RATES, MGH_LAND_COST_LINE } from "../../../lib/societyGuides";
+import { formatPrice } from "../../../lib/formatPrice";
+import { BedIcon, BathIcon, SizeIcon, HomeIcon } from "../../../lib/icons";
 
 export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
   const content = await getSiteContent().catch(() => null);
@@ -23,9 +34,53 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   return { title: g.name + " | Anngan" };
 }
 
+// Small listing card for a guide page: photo, price, title, beds /
+// baths / size / type, and a Details link. Same price format and
+// status pill as ListingCard, but no Call / WhatsApp buttons, the
+// guide page already has a contact box.
+function SocietyListingCard({ l }: { l: Listing }) {
+  const price = formatPrice(l.n, l.status);
+  const pill = l.status === "rent" ? "FOR RENT" : l.status === "Sold out" ? "SOLD OUT" : "FOR SALE";
+  const pillCls = l.status === "rent" ? "bg-[#005F90]" : "bg-anngan";
+  return (
+    <article className="card border border-slate-200 rounded-lg overflow-hidden bg-white shadow-[0_2px_14px_rgba(0,66,116,0.10)] flex flex-col h-full">
+      <Link href={`/properties/${l.id}`} aria-label={l.title} className="relative block">
+        <Image
+          src={l.img.startsWith("http") ? l.img : `/img/${l.img}`}
+          alt={l.title}
+          width={592}
+          height={444}
+          className="w-full h-48 object-cover bg-navy"
+          loading="lazy"
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+        />
+        <span className={`absolute top-3 left-3 ${pillCls} text-white text-xs font-extrabold px-3 py-1.5 rounded-full shadow`}>{pill}</span>
+      </Link>
+      <div className="p-4 flex flex-col flex-1">
+        <p className="text-anngan-dark font-extrabold text-xl">{price}</p>
+        <h3 className="font-semibold mt-1 line-clamp-2"><Link href={`/properties/${l.id}`} className="text-navy hover:text-anngan-dark">{l.title}</Link></h3>
+        <p className="text-gray-600 text-sm mt-1">{l.loc}</p>
+        <div className="flex gap-3 mt-3 flex-wrap text-sm text-navy font-semibold" aria-label={`${l.beds} beds, ${l.baths} baths, ${l.size}, ${l.type}`}>
+          <span className="inline-flex items-center gap-1"><BedIcon size={18} /> {l.beds} Beds</span>
+          <span className="inline-flex items-center gap-1"><BathIcon size={18} /> {l.baths} Baths</span>
+          <span className="inline-flex items-center gap-1"><SizeIcon size={18} /> {l.size}</span>
+          <span className="inline-flex items-center gap-1"><HomeIcon size={18} /> {l.type}</span>
+        </div>
+        <div className="flex gap-2 mt-auto pt-3">
+          <Link href={`/properties/${l.id}`} className="btn btn-outline-navy">Details</Link>
+        </div>
+      </div>
+    </article>
+  );
+}
+
 export default async function SocietyGuidePage({ params }: { params: { slug: string } }) {
-  const content = await getSiteContent().catch(() => null);
-  const settings = await getSettings().catch(() => SETTINGS);
+  const [content, settings, allListings, allProjects] = await Promise.all([
+    getSiteContent().catch(() => null),
+    getSettings().catch(() => SETTINGS),
+    getListings().catch(() => LISTINGS),
+    getProjects().catch(() => PROJECTS),
+  ]);
   const guides = content && content.societies.length > 0 ? content.societies : DEFAULT_SOCIETIES;
   const g = guides.find((x) => societySlug(x.name) === params.slug);
   if (!g) {
@@ -41,6 +96,18 @@ export default async function SocietyGuidePage({ params }: { params: { slug: str
       </div>
     );
   }
+  const guide = getSocietyGuide(params.slug);
+  // Real listings in this society, in the guide order. A listed ID
+  // that is not found is skipped silently, and if none resolve the
+  // whole section stays hidden.
+  const societyListings: Listing[] = [];
+  if (guide && guide.listingIds) {
+    for (const id of guide.listingIds) {
+      const l = allListings.find((x) => x.id === id);
+      if (l) societyListings.push(l);
+    }
+  }
+  const project = guide && guide.projectId ? allProjects.find((p) => p.id === guide.projectId) : undefined;
   const telHref = "tel:+" + settings.phone.replace(/[^0-9]/g, "").replace(/^0+/, "");
   const waHref = "https://wa.me/" + settings.whatsapp.replace(/[^0-9]/g, "");
   return (
@@ -73,6 +140,50 @@ export default async function SocietyGuidePage({ params }: { params: { slug: str
       )}
       {g.caption ? <p className="text-xs text-gray-600 mt-2">{g.caption}</p> : null}
       <p className="text-gray-700 mt-4 leading-relaxed">{g.note}</p>
+      {guide
+        ? guide.sections.map((s) => (
+            <section key={s.heading}>
+              <h2 className="text-xl font-bold text-navy mt-6">{s.heading}</h2>
+              <p className="text-gray-700 mt-2 leading-relaxed">{s.text}</p>
+            </section>
+          ))
+        : null}
+      {societyListings.length > 0 ? (
+        <section>
+          <h2 className="text-xl font-bold text-navy mt-6">Properties in this society</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
+            {societyListings.map((l) => (
+              <SocietyListingCard key={l.id} l={l} />
+            ))}
+          </div>
+        </section>
+      ) : null}
+      {project ? (
+        <section>
+          <h2 className="text-xl font-bold text-navy mt-6">Project</h2>
+          <div className="border border-gray-200 rounded-lg p-4 bg-white shadow-sm mt-4">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h3 className="font-bold text-navy text-lg">{project.name}</h3>
+              <StatusBadge status={project.status} showAvailable />
+            </div>
+            <p className="text-gray-600 text-sm mt-1">{project.loc}</p>
+            <Link href={`/projects/${project.id}`} className="btn btn-red mt-3 inline-flex">
+              View project
+            </Link>
+          </div>
+          {project.id === "proj-1" ? (
+            <div className="border border-gray-200 rounded-lg p-4 bg-white shadow-sm mt-4">
+              <h3 className="font-bold text-navy text-lg">Land Cost</h3>
+              <ul className="mt-2 space-y-1 text-gray-700">
+                {MGH_LAND_COST_RATES.map((r) => (
+                  <li key={r}>{r}</li>
+                ))}
+              </ul>
+              <p className="text-gray-700 mt-2">{MGH_LAND_COST_LINE}</p>
+            </div>
+          ) : null}
+        </section>
+      ) : null}
       <div className="border border-gray-200 rounded-lg p-4 bg-white shadow-sm mt-6">
         <h2 className="font-bold text-navy text-lg">Talk to the office about {g.name}</h2>
         <div className="flex gap-2 mt-3 flex-wrap">
