@@ -66,6 +66,15 @@ export function PropertyDetail({ id }: { id: string }) {
       <p className="text-anngan-dark font-extrabold text-3xl mt-3">{formatPrice(l.n, l.status)}</p>
       <p className="mt-2"><span className={l.status === "rent" ? "bg-[#005F90] text-white text-xs font-extrabold px-3 py-1.5 rounded-full" : "bg-anngan text-white text-xs font-extrabold px-3 py-1.5 rounded-full"}>{l.status === "rent" ? "FOR RENT" : l.status === "Sold out" ? "SOLD OUT" : "FOR SALE"}</span></p>
 
+      {/* CONTACT 5 Dec 2026: Call and WhatsApp sit right under the
+          price and status, before the photos, so a buyer sees them
+          at once instead of scrolling past the long facts table. */}
+      <div className="flex gap-2 mt-4 flex-wrap">
+        {/* PHN-01: Call is blue everywhere, WhatsApp green. */}
+        <a href={"tel:+" + settings.phone.replace(/[^0-9]/g, "").replace(/^0+/, "")} className="btn btn-navy">Call {settings.phone}</a>
+        <a href={whatsappFor(l.title, l.city, formatPrice(l.n, l.status), settings.whatsapp)} target="_blank" rel="noopener" className="btn btn-green">WhatsApp</a>
+      </div>
+
       {(() => {
         // PHOTOS 26 Nov 2026: a listing can now carry several photos
         // (create-listing needs at least 3). Show them all as one
@@ -133,29 +142,27 @@ export function PropertyDetail({ id }: { id: string }) {
               </div>
             ))}
           </dl>
-          <div className="flex gap-2 mt-4 flex-wrap">
-            {/* PHN-01: Call is blue everywhere, WhatsApp green. */}
-            <a href={"tel:+" + settings.phone.replace(/[^0-9]/g, "").replace(/^0+/, "")} className="btn btn-navy">Call {settings.phone}</a>
-            <a href={whatsappFor(l.title, l.city, formatPrice(l.n, l.status), settings.whatsapp)} target="_blank" rel="noopener" className="btn btn-green">WhatsApp</a>
-          </div>
         </div>
         <div>
           <EnquiryForm asked={l.title} compact />
-          <p className="mt-4 text-sm">
-            <Link href="/properties" className="text-anngan-dark font-semibold underline">Back to all properties</Link>
-          </p>
         </div>
-        {others.length > 0 ? (
-          <div className="lg:col-span-2">
-            <h2 className="text-xl font-bold text-navy">More in {l.city}</h2>
-            <div className="grid gap-4 mt-3 sm:grid-cols-2 lg:grid-cols-3">
-              {others.map((o) => (
-                <ListingCard key={o.id} l={o} />
-              ))}
-            </div>
-          </div>
-        ) : null}
       </div>
+      {/* BACK 5 Dec 2026: the link sits in its own full-width row
+          below the grid, above "More in {city}", not orphaned under
+          the enquiry form in the right column. */}
+      <p className="mt-6 text-sm">
+        <Link href="/properties" className="text-anngan-dark font-semibold underline">Back to all properties</Link>
+      </p>
+      {others.length > 0 ? (
+        <div className="mt-8">
+          <h2 className="text-xl font-bold text-navy">More in {l.city}</h2>
+          <div className="grid gap-4 mt-3 sm:grid-cols-2 lg:grid-cols-3">
+            {others.map((o) => (
+              <ListingCard key={o.id} l={o} />
+            ))}
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

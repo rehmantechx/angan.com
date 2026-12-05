@@ -76,6 +76,14 @@ function SocietyListingCard({ l }: { l: Listing }) {
   );
 }
 
+// Split a Land Cost rate string ("5 Marla Zamidar File: Rs 850,000")
+// into its file name and its price, for the Land Cost table.
+function landCostRow(r: string): [string, string] {
+  const i = r.indexOf(": Rs ");
+  if (i < 0) return [r, ""];
+  return [r.slice(0, i), r.slice(i + 2)];
+}
+
 export default async function SocietyGuidePage({ params }: { params: { slug: string } }) {
   const [content, settings, allListings, allProjects] = await Promise.all([
     getSiteContent().catch(() => null),
@@ -151,16 +159,17 @@ export default async function SocietyGuidePage({ params }: { params: { slug: str
             const isWebsiteLink =
               s.heading === "Official website" && !s.text.includes(" ") && s.text.includes(".");
             return (
-              <section key={s.heading}>
-                <h2 className="text-xl font-bold text-navy mt-6">{s.heading}</h2>
+              <section key={s.heading} className="mt-8">
+                <h2 className="text-2xl font-extrabold text-navy">{s.heading}</h2>
+                <div className="h-1 w-12 bg-anngan rounded mt-2" aria-hidden="true" />
                 {isWebsiteLink ? (
-                  <p className="text-gray-700 mt-2 leading-relaxed">
+                  <p className="text-gray-700 mt-3 leading-relaxed">
                     <a href={"https://" + s.text} target="_blank" rel="noopener" className="text-anngan-dark font-semibold underline">
                       {s.text}
                     </a>
                   </p>
                 ) : (
-                  <p className="text-gray-700 mt-2 leading-relaxed">{s.text}</p>
+                  <p className="text-gray-700 mt-3 leading-relaxed">{s.text}</p>
                 )}
               </section>
             );
@@ -193,12 +202,26 @@ export default async function SocietyGuidePage({ params }: { params: { slug: str
           {project.id === "proj-1" ? (
             <div className="border border-gray-200 rounded-lg p-4 bg-white shadow-sm mt-4">
               <h3 className="font-bold text-navy text-lg">Land Cost</h3>
-              <ul className="mt-2 space-y-1 text-gray-700">
-                {MGH_LAND_COST_RATES.map((r) => (
-                  <li key={r}>{r}</li>
-                ))}
-              </ul>
-              <p className="text-gray-700 mt-2">{MGH_LAND_COST_LINE}</p>
+              <table className="w-full text-sm mt-3 border border-gray-200 rounded-lg bg-white">
+                <thead>
+                  <tr className="bg-navy text-white text-left">
+                    <th className="px-3 py-2">File</th>
+                    <th className="px-3 py-2 text-right">Land cost</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {MGH_LAND_COST_RATES.map((r) => {
+                    const [name, price] = landCostRow(r);
+                    return (
+                      <tr key={r} className="border-t border-gray-200">
+                        <td className="px-3 py-2 font-semibold text-navy">{name}</td>
+                        <td className="px-3 py-2 text-right font-semibold text-anngan-dark">{price}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+              <p className="text-sm text-gray-600 mt-2">{MGH_LAND_COST_LINE}</p>
             </div>
           ) : null}
         </section>
