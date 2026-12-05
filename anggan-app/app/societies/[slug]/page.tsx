@@ -22,6 +22,7 @@ import type { Listing } from "../../../lib/seed";
 import { getSiteContent, cityCardSrc } from "../../../lib/siteContent";
 import { getSettings, getListings, getProjects } from "../../../lib/db";
 import { SETTINGS } from "../../../lib/seed";
+import { Reveal } from "../../../components/Reveal";
 import { getSocietyGuide, MGH_LAND_COST_RATES, MGH_LAND_COST_LINE } from "../../../lib/societyGuides";
 import { formatPrice } from "../../../lib/formatPrice";
 import { BedIcon, BathIcon, SizeIcon, HomeIcon } from "../../../lib/icons";
@@ -159,19 +160,21 @@ export default async function SocietyGuidePage({ params }: { params: { slug: str
             const isWebsiteLink =
               s.heading === "Official website" && !s.text.includes(" ") && s.text.includes(".");
             return (
-              <section key={s.heading} className="mt-8">
-                <h2 className="text-2xl font-extrabold text-navy">{s.heading}</h2>
-                <div className="h-1 w-12 bg-anngan rounded mt-2" aria-hidden="true" />
-                {isWebsiteLink ? (
-                  <p className="text-gray-700 mt-3 leading-relaxed">
-                    <a href={"https://" + s.text} target="_blank" rel="noopener" className="text-anngan-dark font-semibold underline">
-                      {s.text}
-                    </a>
-                  </p>
-                ) : (
-                  <p className="text-gray-700 mt-3 leading-relaxed">{s.text}</p>
-                )}
-              </section>
+              <Reveal key={s.heading}>
+                <section className="mt-8">
+                  <h2 className="text-2xl font-extrabold text-navy">{s.heading}</h2>
+                  <div className="h-1 w-12 bg-anngan rounded mt-2" aria-hidden="true" />
+                  {isWebsiteLink ? (
+                    <p className="text-gray-700 mt-3 leading-relaxed">
+                      <a href={"https://" + s.text} target="_blank" rel="noopener" className="text-anngan-dark font-semibold underline">
+                        {s.text}
+                      </a>
+                    </p>
+                  ) : (
+                    <p className="text-gray-700 mt-3 leading-relaxed">{s.text}</p>
+                  )}
+                </section>
+              </Reveal>
             );
           })
         : null}

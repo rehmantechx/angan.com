@@ -19,6 +19,7 @@ import { ProjectFallback } from "../../../components/ProjectFallback";
 import { ProjectGallery } from "../../../components/ProjectGallery";
 import { GalleryLightbox } from "../../../components/Lightbox";
 import { StatusBadge } from "../../../components/StatusBadge";
+import { Reveal } from "../../../components/Reveal";
 
 export function ProjectDetail({ id, initialProject }: { id: string; initialProject?: Project }) {
   // SEO 27 Nov 2026: resolves by id OR by a saved URL slug, so a
@@ -97,27 +98,29 @@ export function ProjectDetail({ id, initialProject }: { id: string; initialProje
 
   return (
     <div>
-      <p className="text-sm">
-        <Link href="/projects" className="text-anngan-dark font-semibold">
-          All projects
-        </Link>
-        <span className="text-gray-600"> / {p.name}</span>
-      </p>
-      <h1 className="text-3xl font-bold text-navy mt-2">{p.name} <StatusBadge status={p.status} big /></h1>
-      <p className="text-gray-600 mt-1">
-        {p.loc && p.loc !== p.city ? `${p.loc}, ${p.city}` : p.city}
-      </p>
-      {p.status === "Sold Out" ? (
-        <p className="mt-3 bg-red-50 border border-red-200 text-red-900 rounded-lg px-4 py-3 text-sm font-semibold">
-          This project is sold out. Call the office if you want to be told about resale files or the next launch.
+      <Reveal>
+        <p className="text-sm">
+          <Link href="/projects" className="text-anngan-dark font-semibold">
+            All projects
+          </Link>
+          <span className="text-gray-600"> / {p.name}</span>
         </p>
-      ) : null}
-      {p.status === "Coming Soon" ? (
-        <p className="mt-3 bg-amber-50 border border-amber-200 text-amber-900 rounded-lg px-4 py-3 text-sm font-semibold">
-          This project is coming soon. Call the office to be told when bookings open.
+        <h1 className="text-3xl font-bold text-navy mt-2">{p.name} <StatusBadge status={p.status} big /></h1>
+        <p className="text-gray-600 mt-1">
+          {p.loc && p.loc !== p.city ? `${p.loc}, ${p.city}` : p.city}
         </p>
-      ) : null}
-      <p className="mt-3">{d.intro}</p>
+        {p.status === "Sold Out" ? (
+          <p className="mt-3 bg-red-50 border border-red-200 text-red-900 rounded-lg px-4 py-3 text-sm font-semibold">
+            This project is sold out. Call the office if you want to be told about resale files or the next launch.
+          </p>
+        ) : null}
+        {p.status === "Coming Soon" ? (
+          <p className="mt-3 bg-amber-50 border border-amber-200 text-amber-900 rounded-lg px-4 py-3 text-sm font-semibold">
+            This project is coming soon. Call the office to be told when bookings open.
+          </p>
+        ) : null}
+        <p className="mt-3">{d.intro}</p>
+      </Reveal>
 
       {p.details && (
         <section className="rounded-xl border border-gray-200 bg-white shadow-sm p-5 mt-6">
@@ -151,9 +154,10 @@ export function ProjectDetail({ id, initialProject }: { id: string; initialProje
         </div>
       ) : null}
 
-      <div className="grid gap-6 mt-8 lg:grid-cols-2">
-        <div>
-          <h2 className="text-xl font-bold text-navy">Project facts</h2>
+      <Reveal>
+        <div className="grid gap-6 mt-8 lg:grid-cols-2">
+          <div>
+            <h2 className="text-xl font-bold text-navy">Project facts</h2>
           <dl className="mt-3 border border-gray-200 rounded-lg divide-y divide-gray-200 bg-white">
             {d.facts.map((f) => (
               <div key={f.label} className="grid grid-cols-3 gap-2 px-4 py-2 text-sm">
@@ -311,7 +315,8 @@ export function ProjectDetail({ id, initialProject }: { id: string; initialProje
             </Link>
           </p>
         </div>
-      </div>
+        </div>
+      </Reveal>
     </div>
   );
 }

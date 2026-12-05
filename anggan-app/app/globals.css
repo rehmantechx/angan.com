@@ -135,6 +135,34 @@ main > div {
 .nav-underline[data-active="true"]::after {
   transform: scaleX(1);
 }
+
+/* Scroll reveal, 5 Dec 2026 (user order: some animation, but light
+   so the site stays fast). A main section fades in and rises very
+   slightly (16px) when it comes into view, over 0.6s, once only.
+   Only opacity and transform, GPU friendly. The hidden state is
+   only ever applied by JavaScript after mount (components/Reveal),
+   so content is never stuck invisible if JS or the observer fails.
+   Reduced motion shows everything at once with no animation. */
+.reveal {
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+.reveal-hidden {
+  opacity: 0;
+  transform: translateY(16px);
+}
+.reveal-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    transition: none;
+  }
+  .reveal-hidden {
+    opacity: 1;
+    transform: none;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .hero-kenburns-a, .hero-kenburns-b, .agency-marquee-track {
     animation: none;
@@ -156,7 +184,7 @@ main > div {
   font-size: 0.875rem;
   line-height: 1.25rem;
   box-shadow: 0 1px 3px rgba(0, 38, 62, 0.25);
-  transition: background-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
 }
 .btn:hover { box-shadow: 0 4px 12px rgba(0, 38, 62, 0.25); }
 .btn:active { transform: translateY(1px); }
@@ -185,12 +213,27 @@ select:focus-visible {
   outline-offset: 2px;
 }
 
+/* Card hover, 5 Dec 2026 (user order: light animation). A card
+   lifts very slightly (4px) with a slightly deeper shadow on hover,
+   over 0.25s. Pure CSS, opacity and transform only, so touch
+   devices (no hover) see no change. The .card class is shared by
+   listing cards, project cards, society cards and agency cards. */
 .card {
-  transition: box-shadow 0.15s ease;
+  transition: box-shadow 0.25s ease, transform 0.25s ease;
 }
 
 .card:hover {
-  box-shadow: 0 6px 18px rgba(0, 66, 116, 0.12);
+  transform: translateY(-4px);
+  box-shadow: 0 10px 24px rgba(0, 66, 116, 0.16);
+}
+
+/* Main nav links: smooth colour and background change on hover,
+   0.2s. Covers the red-bar nav links, the CREATE A LISTING button
+   and the mobile drawer links. No colour change, only the smooth
+   transition. */
+header nav a,
+.drawer-panel a {
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 /* Urdu tagline, بنائے خواب حقیقت: Noto Nastaliq Urdu, gold like the

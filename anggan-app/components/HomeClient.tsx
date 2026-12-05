@@ -10,6 +10,7 @@ import { ListingCard } from "../components/ListingCard";
 import { StatusBadge } from "../components/StatusBadge";
 import { ProjectFallback } from "../components/ProjectFallback";
 import { BuildingIcon, HomeIcon, UsersIcon } from "../lib/icons";
+import { Reveal } from "../components/Reveal";
 
 // Hero background slider, like the original anngan.com: the photo
 // moves continuously (slow Ken Burns zoom and pan) and crossfades to
@@ -455,13 +456,14 @@ export function HomeClient({ initialContent, initialProjects, initialAgencies, i
           photo, click it and you are on that city's listings. Put
           right after the search panel, before Our projects, so it is
           the first thing a visitor sees after the hero and search. */}
+      <Reveal>
       <section className="mt-6" aria-label="Browse by city">
         <h2 className="text-2xl font-bold text-navy">{content.homeHeadings.browseCities}</h2>
         <div className="grid gap-4 mt-3 grid-cols-2 lg:grid-cols-4">
           {content.cityCards.map((c) => {
             const n = c.kind === "listings" ? cityCount(c.name) : c.kind === "all" ? LISTINGS.filter((l) => l.liveStatus === "live").length : 0;
             return (
-              <Link key={c.name} href={c.href} className="relative block rounded-lg overflow-hidden shadow-[0_2px_14px_rgba(0,66,116,0.10)] hover:shadow-md focus:outline-none focus:ring-2 focus:ring-anngan aspect-[4/3] bg-navy" aria-label={c.kind === "project" ? `${c.name}, ${c.landmark}, ${c.sub}, ${c.sub === "Kashmir Modern City" ? "view project" : "open project"}` : c.landmark ? `${c.name}, ${c.landmark}, ${n} ${n === 1 ? "home" : "homes"}, see listings` : `${c.name}, ${n} ${n === 1 ? "home" : "homes"}, see listings`}>
+              <Link key={c.name} href={c.href} className="card relative block rounded-lg overflow-hidden shadow-[0_2px_14px_rgba(0,66,116,0.10)] focus:outline-none focus:ring-2 focus:ring-anngan aspect-[4/3] bg-navy" aria-label={c.kind === "project" ? `${c.name}, ${c.landmark}, ${c.sub}, ${c.sub === "Kashmir Modern City" ? "view project" : "open project"}` : c.landmark ? `${c.name}, ${c.landmark}, ${n} ${n === 1 ? "home" : "homes"}, see listings` : `${c.name}, ${n} ${n === 1 ? "home" : "homes"}, see listings`}>
                 {/* FAMOUS PLACES 25 Nov 2026 (user order 00:34 PKT):
                     the landmark must FILL the card, large, clear and
                     well-lit, not a tiny dark silhouette. Lahore and
@@ -532,6 +534,7 @@ export function HomeClient({ initialContent, initialProjects, initialAgencies, i
           })}
         </div>
       </section>
+      </Reveal>
 
       {/* 2026-11-24 user order (audit PAR-01): Featured Properties
           are back on home, pictorial, 6 real listings. Property Tools
@@ -545,6 +548,7 @@ export function HomeClient({ initialContent, initialProjects, initialAgencies, i
           Properties back on home, pictorial, 6 real listings, same
           6 as PIC-01. Listings stay live at /properties too; nothing
           was deleted, only the home section was restored. */}
+      <Reveal>
       <section className="mt-10" aria-label="Featured properties">
         <div className="flex items-baseline justify-between flex-wrap gap-2">
           <h2 className="text-2xl font-bold text-navy">{content.homeHeadings.featured}</h2>
@@ -557,15 +561,17 @@ export function HomeClient({ initialContent, initialProjects, initialAgencies, i
           })}
         </div>
       </section>
+      </Reveal>
 
       {/* PIC-01: compact Societies and partner agencies strip. Societies
           are real photo chips; agencies are their real logos from the
           repo, linking to /contact (no public agencies page exists). */}
+      <Reveal>
       <section id="partner-agencies" className="mt-10 scroll-mt-24" aria-label="Societies and partner agencies">
         <h2 className="text-2xl font-bold text-navy">{content.homeHeadings.societies}</h2>
         <div className="grid gap-4 mt-4 grid-cols-2 lg:grid-cols-4">
           {content.homeSocieties.map((c) => (
-            <Link key={c.name} href={c.href} className="relative block rounded-lg overflow-hidden shadow-[0_2px_14px_rgba(0,66,116,0.10)] aspect-[4/3] bg-navy">
+            <Link key={c.name} href={c.href} className="card relative block rounded-lg overflow-hidden shadow-[0_2px_14px_rgba(0,66,116,0.10)] aspect-[4/3] bg-navy">
               <Image src={cityCardSrc(c.img)} alt={c.name} fill quality={90} sizes="(max-width: 768px) 50vw, 25vw" loading="lazy" className="object-cover object-top" />
               <span className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" aria-hidden="true" />
               <span className="absolute bottom-0 left-0 right-0 p-3 text-white font-extrabold text-lg leading-tight">{c.name} &rarr;</span>
@@ -595,7 +601,7 @@ export function HomeClient({ initialContent, initialProjects, initialAgencies, i
                 {agencies.map((a) => {
                   const src = a.logoUrl || (a.logo ? `/img/${a.logo}` : "");
                   return (
-                    <Link key={a.id + "-" + copy} href={a.link || "/contact"} aria-label={a.name + ", partner agency, contact the office"} className="bg-white border border-slate-200 rounded-lg p-2 shadow-[0_2px_14px_rgba(0,66,116,0.10)] flex flex-col items-center gap-1 w-[150px] sm:w-[168px] shrink-0">
+                    <Link key={a.id + "-" + copy} href={a.link || "/contact"} aria-label={a.name + ", partner agency, contact the office"} className="card bg-white border border-slate-200 rounded-lg p-2 shadow-[0_2px_14px_rgba(0,66,116,0.10)] flex flex-col items-center gap-1 w-[150px] sm:w-[168px] shrink-0">
                       <span className="relative block w-full aspect-[5/4]">
                         {src ? (
                           src.startsWith("/img/") ? (
@@ -633,6 +639,7 @@ export function HomeClient({ initialContent, initialProjects, initialAgencies, i
           </div>
         </div>
       </section>
+      </Reveal>
 
       {/* Pictorial only, 2026-11-24 user order: Our projects on home
           is photo cards only, like the old anngan.com, for dealers
@@ -646,6 +653,7 @@ export function HomeClient({ initialContent, initialProjects, initialAgencies, i
           keeps the honest "Photo coming soon" fallback, no invented
           photo. Photos are the seed cardImg where one exists
           (Al Ghani aerial, Global Homes house), else the seed img. */}
+      <Reveal>
       <section className="mt-10 bg-slate-50 -mx-4 md:-mx-6 px-4 md:px-6 py-8" aria-label="Our projects">
         <div className="flex items-baseline justify-between flex-wrap gap-2">
           <h2 className="text-2xl font-bold text-navy">{content.homeHeadings.ourProjects}</h2>
@@ -657,7 +665,7 @@ export function HomeClient({ initialContent, initialProjects, initialAgencies, i
             the left. */}
         <div className="flex flex-wrap justify-center gap-4 mt-4">
           {projects.map((p) => (
-            <Link key={p.id} href={`/projects/${p.id}`} className="relative block rounded-lg overflow-hidden shadow-[0_2px_14px_rgba(0,66,116,0.10)] hover:shadow-md focus:outline-none focus:ring-2 focus:ring-anngan aspect-[16/10] bg-navy w-[calc(50%-8px)] lg:w-[calc(33.333%-11px)]" aria-label={`${p.name}, ${p.status === "Sold Out" ? "view project" : "open project"}`}>
+            <Link key={p.id} href={`/projects/${p.id}`} className="card relative block rounded-lg overflow-hidden shadow-[0_2px_14px_rgba(0,66,116,0.10)] focus:outline-none focus:ring-2 focus:ring-anngan aspect-[16/10] bg-navy w-[calc(50%-8px)] lg:w-[calc(33.333%-11px)]" aria-label={`${p.name}, ${p.status === "Sold Out" ? "view project" : "open project"}`}>
               {p.img || p.cardImg ? (
                 <>
                   {/* LIVE-FAIL FIX 24 Nov 2026: the Global Homes
@@ -790,7 +798,9 @@ export function HomeClient({ initialContent, initialProjects, initialAgencies, i
           </div>
         </div>
       </section>
+      </Reveal>
 
+      <Reveal>
       <section className="mt-10">
         <div className="grid gap-6 md:grid-cols-2 items-center">
           <div className="flex justify-center md:justify-start">
@@ -823,6 +833,7 @@ export function HomeClient({ initialContent, initialProjects, initialAgencies, i
           </div>
         </div>
       </section>
+      </Reveal>
       </div>
     </>
   );
