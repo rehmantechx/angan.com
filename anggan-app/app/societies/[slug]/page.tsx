@@ -37,9 +37,11 @@ export async function generateMetadata({ params }: { params: { slug: string } })
 // Small listing card for a guide page: photo, price, title, beds /
 // baths / size / type, and a Details link. Same price format and
 // status pill as ListingCard, but no Call / WhatsApp buttons, the
-// guide page already has a contact box.
+// guide page already has a contact box. A former rental keeps its
+// monthly label: if the stored price says "per month", the formatted
+// price gets " / mo" so it never reads as a sale price.
 function SocietyListingCard({ l }: { l: Listing }) {
-  const price = formatPrice(l.n, l.status);
+  const price = formatPrice(l.n, l.status) + (l.price.includes("per month") ? " / mo" : "");
   const pill = l.status === "rent" ? "FOR RENT" : l.status === "Sold out" ? "SOLD OUT" : "FOR SALE";
   const pillCls = l.status === "rent" ? "bg-[#005F90]" : "bg-anngan";
   return (
@@ -141,16 +143,33 @@ export default async function SocietyGuidePage({ params }: { params: { slug: str
       {g.caption ? <p className="text-xs text-gray-600 mt-2">{g.caption}</p> : null}
       <p className="text-gray-700 mt-4 leading-relaxed">{g.note}</p>
       {guide
-        ? guide.sections.map((s) => (
-            <section key={s.heading}>
-              <h2 className="text-xl font-bold text-navy mt-6">{s.heading}</h2>
-              <p className="text-gray-700 mt-2 leading-relaxed">{s.text}</p>
-            </section>
-          ))
+        ? guide.sections.map((s) => {
+            // The Official website line is a bare domain for the 5
+            // societies that have one, so it is a real link that
+            // opens in a new tab. KMC has no standalone site, its
+            // text is a sentence, so it stays plain text.
+            const isWebsiteLink =
+              s.heading === "Official website" && !s.text.includes(" ") && s.text.includes(".");
+            return (
+              <section key={s.heading}>
+                <h2 className="text-xl font-bold text-navy mt-6">{s.heading}</h2>
+                {isWebsiteLink ? (
+                  <p className="text-gray-700 mt-2 leading-relaxed">
+                    <a href={"https://" + s.text} target="_blank" rel="noopener" className="text-anngan-dark font-semibold underline">
+                      {s.text}
+                    </a>
+                  </p>
+                ) : (
+                  <p className="text-gray-700 mt-2 leading-relaxed">{s.text}</p>
+                )}
+              </section>
+            );
+          })
         : null}
       {societyListings.length > 0 ? (
         <section>
           <h2 className="text-xl font-bold text-navy mt-6">Properties in this society</h2>
+          <p className="text-gray-700 mt-2 leading-relaxed">These houses are sold out. Call the office for similar houses in this society.</p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
             {societyListings.map((l) => (
               <SocietyListingCard key={l.id} l={l} />
