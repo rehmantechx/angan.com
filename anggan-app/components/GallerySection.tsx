@@ -20,6 +20,10 @@ const WIDE_DIMS: Record<string, { w: number; h: number }> = {
   "alghani-hero.jpeg": { w: 1200, h: 458 },
 };
 
+// Photo src helper: a full https URL (Cloudinary) is used as-is,
+// a local file name is served from /img/.
+const photoSrc = (f: string) => (f.startsWith("http") ? f : `/img/${f}`);
+
 export function GallerySection({
   name,
   location,
@@ -34,7 +38,7 @@ export function GallerySection({
   widePhotos: GalleryPhoto[];
 }) {
   const images = [...gridPhotos, ...widePhotos].map((ph) => ({
-    src: `/img/${ph.file}`,
+    src: photoSrc(ph.file),
     alt: ph.caption,
   }));
   const gridCount = gridPhotos.length;
@@ -50,7 +54,7 @@ export function GallerySection({
                 {gridPhotos.map((ph, i) => (
                   <figure key={ph.file}>
                     <button type="button" onClick={() => open(i)} className="block w-full text-left focus:outline-none focus:ring-2 focus:ring-anngan rounded-lg" aria-label={"Zoom photo: " + ph.caption}>
-                      <Image src={`/img/${ph.file}`} alt={ph.caption} width={1200} height={750} className="w-full aspect-[16/10] rounded-lg object-contain bg-white border border-gray-200" loading={i === 0 ? "eager" : "lazy"} sizes="(max-width: 768px) 100vw, 50vw" />
+                      <Image src={photoSrc(ph.file)} alt={ph.caption} width={1200} height={750} className="w-full aspect-[16/10] rounded-lg object-contain bg-white border border-gray-200" loading={i === 0 ? "eager" : "lazy"} sizes="(max-width: 768px) 100vw, 50vw" />
                     </button>
                     <figcaption className="font-bold text-navy mt-2 text-left">{ph.caption}</figcaption>
                   </figure>
@@ -62,7 +66,7 @@ export function GallerySection({
               return (
                 <figure key={ph.file} className="mt-4">
                   <button type="button" onClick={() => open(gridCount + wi)} className="block w-full text-left focus:outline-none focus:ring-2 focus:ring-anngan rounded-lg" aria-label={"Zoom photo: " + ph.caption}>
-                    <Image src={`/img/${ph.file}`} alt={ph.caption} width={dims.w} height={dims.h} className="w-full h-auto rounded-lg object-contain bg-white border border-gray-200" loading="lazy" sizes="100vw" />
+                    <Image src={photoSrc(ph.file)} alt={ph.caption} width={dims.w} height={dims.h} className="w-full h-auto rounded-lg object-contain bg-white border border-gray-200" loading="lazy" sizes="100vw" />
                   </button>
                   <figcaption className="font-bold text-navy mt-2 text-left">{ph.caption}</figcaption>
                 </figure>

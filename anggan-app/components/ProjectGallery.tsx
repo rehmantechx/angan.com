@@ -15,6 +15,10 @@
 import Image from "next/image";
 import { GalleryLightbox } from "./Lightbox";
 
+// Photo src helper: a full https URL (Cloudinary) is used as-is,
+// a local file name is served from /img/.
+const photoSrc = (f: string) => (f.startsWith("http") ? f : `/img/${f}`);
+
 export function ProjectGallery({
   galleryPhotos,
   mapPhotos,
@@ -25,7 +29,7 @@ export function ProjectGallery({
   documentPhotos: { file: string; caption: string }[];
 }) {
   const allImages = [...galleryPhotos, ...mapPhotos, ...documentPhotos].map((ph) => ({
-    src: `/img/${ph.file}`,
+    src: photoSrc(ph.file),
     alt: ph.caption,
   }));
   const galleryCount = galleryPhotos.length;
@@ -42,7 +46,7 @@ export function ProjectGallery({
                 {galleryPhotos.map((ph, i) => (
                   <figure key={ph.file}>
                     <button type="button" onClick={() => open(i)} className="block w-full text-left focus:outline-none focus:ring-2 focus:ring-anngan rounded-lg" aria-label={"Zoom photo: " + ph.caption}>
-                      <Image src={`/img/${ph.file}`} alt={ph.caption} width={1200} height={750} className="w-full aspect-[16/10] rounded-lg object-contain bg-white border border-gray-200" loading={i === 0 ? "eager" : "lazy"} sizes="(max-width: 768px) 100vw, 50vw" />
+                      <Image src={photoSrc(ph.file)} alt={ph.caption} width={1200} height={750} className="w-full aspect-[16/10] rounded-lg object-contain bg-white border border-gray-200" loading={i === 0 ? "eager" : "lazy"} sizes="(max-width: 768px) 100vw, 50vw" />
                     </button>
                     <figcaption className="font-bold text-navy mt-2">{ph.caption}</figcaption>
                   </figure>
@@ -61,7 +65,7 @@ export function ProjectGallery({
                 {mapPhotos.map((ph, mi) => (
                   <figure key={ph.file} className="mt-3">
                     <button type="button" onClick={() => open(galleryCount + mi)} className="block w-full focus:outline-none focus:ring-2 focus:ring-anngan rounded-lg" aria-label={"Zoom map: " + ph.caption}>
-                      <Image src={`/img/${ph.file}`} alt={ph.caption} width={1200} height={675} className="w-full h-auto rounded-lg object-contain bg-white border border-gray-200 p-2" loading="lazy" sizes="100vw" />
+                      <Image src={photoSrc(ph.file)} alt={ph.caption} width={1200} height={675} className="w-full h-auto rounded-lg object-contain bg-white border border-gray-200 p-2" loading="lazy" sizes="100vw" />
                     </button>
                     <figcaption className="font-bold text-navy mt-2">{ph.caption}</figcaption>
                   </figure>
@@ -80,7 +84,7 @@ export function ProjectGallery({
                 {documentPhotos.map((ph, di) => (
                   <figure key={ph.file} className="max-w-[480px] mx-auto mt-3">
                     <button type="button" onClick={() => open(galleryCount + mapCount + di)} className="block w-full focus:outline-none focus:ring-2 focus:ring-anngan rounded-lg" aria-label={"Zoom document: " + ph.caption}>
-                      <Image src={`/img/${ph.file}`} alt={ph.caption} width={1114} height={1747} className="w-full h-auto rounded-lg bg-white border border-gray-200" loading="lazy" sizes="480px" />
+                      <Image src={photoSrc(ph.file)} alt={ph.caption} width={1114} height={1747} className="w-full h-auto rounded-lg bg-white border border-gray-200" loading="lazy" sizes="480px" />
                     </button>
                     <figcaption className="font-bold text-navy mt-2 text-center">{ph.caption}</figcaption>
                   </figure>
