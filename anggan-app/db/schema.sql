@@ -18,6 +18,14 @@
 --   settings   mirrors Firestore collection settings, single doc id 'office' (OfficeSettings)
 --   enquiries  mirrors Firestore collection enquiries (lib/seed.ts Enquiry)
 --   users      mirrors Firestore collection users (lib/db.ts OfficeUser)
+-- The users table also carries password_hash (TEXT, NULL until set in
+-- Phase 4), which is not a Firestore field; it holds the bcrypt hash
+-- for the MySQL session auth that replaces Firebase Auth.
+-- Schema and import agree: every column in anggan-app/db/import.sql
+-- exists in the matching CREATE TABLE below (verified by parsing both
+-- files). If the import fails with #1054 Unknown column, the tables in
+-- MySQL were created from a different schema; drop the empty tables and
+-- re-apply this file, then run import.sql.
 -- Safe to run more than once: every table uses CREATE TABLE IF NOT EXISTS.
 
 CREATE TABLE IF NOT EXISTS listings (
@@ -163,6 +171,7 @@ CREATE TABLE IF NOT EXISTS enquiries (
 CREATE TABLE IF NOT EXISTS users (
   id VARCHAR(255) NOT NULL,
   email VARCHAR(255) NOT NULL,
+  password_hash TEXT NULL,
   name VARCHAR(255) NOT NULL,
   role ENUM('Full access', 'Staff', 'View only') NOT NULL DEFAULT 'View only',
   PRIMARY KEY (id),
