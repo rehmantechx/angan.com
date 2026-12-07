@@ -4,6 +4,9 @@
 // lives in lib/auth.tsx and is only loaded on /admin and /create-listing.
 "use client";
 import { createContext, useContext } from "react";
+import { OFFICE_EMAILS } from "./office-emails";
+
+export { OFFICE_EMAILS };
 
 export type Role = "Full access" | "Staff" | "View only";
 
@@ -24,8 +27,10 @@ export const DEMO_EMAIL = "demo@anngan.com";
 // password_hash (set with scripts/set-office-passwords.js); the old
 // Firebase Auth accounts are no longer used for office login. If an
 // account does not exist yet, the office login shows a plain error,
-// never a fake credential. Do NOT add a password here.
-export const OFFICE_EMAILS = ["ceo@anngan.com", "seo@anngan.com"];
+// never a fake credential. Do NOT add a password here. The list
+// itself lives in lib/office-emails.ts (server-safe) and is
+// re-exported at the top of this file so existing imports keep
+// working.
 
 export type SessionUser = {
   uid: string;

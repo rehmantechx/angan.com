@@ -14,7 +14,7 @@ import { randomBytes } from "crypto";
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { getPool } from "../../../../lib/db.mysql";
-import { OFFICE_EMAILS } from "../../../../lib/auth-context";
+import { OFFICE_EMAILS } from "../../../../lib/office-emails";
 import { dbOr503, errorResponse, readJson } from "../../helpers";
 
 export const runtime = "nodejs";
