@@ -62,7 +62,12 @@ export default function SocietiesPage() {
               <figcaption className="text-xs text-gray-600 px-4 pt-2">{g.caption}</figcaption>
             </figure>
             <div className="p-4 pt-2 flex flex-col flex-1">
-              <h2 className="font-bold text-navy text-lg leading-snug">{g.name} <StatusBadge status={g.status} showAvailable /></h2>
+              {/* BADGE 7 Dec 2026: no AVAILABLE badge on a society card,
+                  same reason as the guide heading: every listing is
+                  Sold out, so the green badge reads as "listings
+                  available". Sold Out and Coming Soon badges still
+                  show. */}
+              <h2 className="font-bold text-navy text-lg leading-snug">{g.name} <StatusBadge status={g.status} /></h2>
               <p className="text-sm text-gray-600 mt-1">{g.note}</p>
               <div className="mt-auto pt-3">
                 {/* GUIDE FIX 4 Dec 2026 (user order): every society

@@ -7,7 +7,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { LISTINGS } from "../../../lib/seed";
-import { resolveListing, getSettings } from "../../../lib/db";
+import { resolveListing, getSettings, normalizeSlug } from "../../../lib/db";
 import { SETTINGS, OfficeSettings } from "../../../lib/seed";
 import { EnquiryForm } from "../../../components/EnquiryForm";
 import { Lightbox, GalleryLightbox } from "../../../components/Lightbox";
@@ -17,9 +17,19 @@ import { ListingCard } from "../../../components/ListingCard";
 import { Reveal } from "../../../components/Reveal";
 import type { Listing } from "../../../lib/seed";
 
-export function PropertyDetail({ id }: { id: string }) {
-  const [l, setL] = useState<Listing | null>(null);
-  const [loading, setLoading] = useState(true);
+export function PropertyDetail({ id, initialListing }: { id: string; initialListing?: Listing }) {
+  // First-paint fix 7 Dec 2026: start from the server-resolved row
+  // when the page passed one, otherwise the seed. The client-side
+  // lookup in useEffect still refreshes the row after, for
+  // freshness. A listing with no server row and no seed row still
+  // waits for the live lookup before saying "not found", exactly
+  // as before, so a new live listing never 404s here.
+  const seedListing = LISTINGS.find(
+    (x) => x.id === id || normalizeSlug(x.slug || "") === normalizeSlug(id)
+  );
+  const initial = initialListing ?? seedListing;
+  const [l, setL] = useState<Listing | null>(initial ?? null);
+  const [loading, setLoading] = useState(!initial);
   const [settings, setSettings] = useState<OfficeSettings>(SETTINGS);
   useEffect(() => { getSettings().then((s) => setSettings(s)).catch(() => {}); }, []);
 

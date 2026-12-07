@@ -97,7 +97,7 @@ export const PROJECT_DETAILS: Record<string, ProjectDetails> = {
     intro:
       "Al Ghani Garden Phase 7 Lahore by Al Ghani Developers, Bhaini Road, Lahore. TMA approval LGU50/64.",
     photos: [
-      { file: "alghani-hero.jpeg", caption: "Al Ghani Garden Phase 7, Lahore. Project marketing image." },
+      { file: "alghani-hero.jpeg", caption: "Al Ghani Garden Phase 7, Lahore." },
       { file: "alghani-anngan.jpg", caption: "Al Ghani Garden Phase 7 location map, from Anngan." },
     ],
     facts: [

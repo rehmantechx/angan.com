@@ -4,22 +4,28 @@
 // everywhere: header, footer, contact, companies. The three group
 // companies show here too, so a visitor can see and open them from
 // the contact page, not only from /companies.
-"use client";
-import { useEffect, useState } from "react";
+// First paint 7 Dec 2026: this page is a server component that
+// resolves the live settings and site content on the server, so the
+// first paint already shows the live office address, phone and
+// email. Before this it started from the seed SETTINGS (57-S, the
+// old phone) and flipped to the live values when the client fetch
+// landed, so the address, the phone and the map all visibly
+// changed after load. The enquiry form is still a client
+// component; the rest of the page has no interactivity. If a read
+// fails, the getters fall back to the seed, so the page always
+// renders. No page caching, no revalidate (see app/layout.tsx).
 import Link from "next/link";
 import { EnquiryForm } from "../../components/EnquiryForm";
 import { WhatsAppIcon, PhoneIcon, MapIcon } from "../../lib/icons";
-import { getSiteContent, DEFAULT_SITE_CONTENT, SiteContent } from "../../lib/siteContent";
+import { getSiteContent, DEFAULT_SITE_CONTENT } from "../../lib/siteContent";
 import { getSettings } from "../../lib/db";
-import { SETTINGS, OfficeSettings } from "../../lib/seed";
+import { SETTINGS } from "../../lib/seed";
 
-export default function ContactPage() {
-  const [content, setContent] = useState<SiteContent>(DEFAULT_SITE_CONTENT);
-  const [settings, setSettings] = useState<OfficeSettings>(SETTINGS);
-  useEffect(() => {
-    getSiteContent().then((c) => setContent(c)).catch(() => {});
-    getSettings().then((s) => setSettings(s)).catch(() => {});
-  }, []);
+export default async function ContactPage() {
+  const [content, settings] = await Promise.all([
+    getSiteContent().catch(() => DEFAULT_SITE_CONTENT),
+    getSettings().catch(() => SETTINGS),
+  ]);
   const telHref = "tel:+" + settings.phone.replace(/[^0-9]/g, "").replace(/^0+/, "");
   const waHref = "https://wa.me/" + settings.whatsapp.replace(/[^0-9]/g, "");
   return (

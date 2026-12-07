@@ -130,7 +130,13 @@ export default async function SocietyGuidePage({ params }: { params: { slug: str
         <span className="text-gray-600"> / {g.name}</span>
       </p>
       <h1 className="text-3xl font-bold text-navy mt-2">
-        {g.name} <StatusBadge status={g.status} showAvailable />
+        {/* BADGE 7 Dec 2026: no AVAILABLE badge on a society heading.
+            Every listing on this site is Sold out, so a green
+            AVAILABLE badge next to the name reads as "listings
+            available" and contradicts the sold-out listings below.
+            Sold Out and Coming Soon badges still show, they are
+            honest. */}
+        {g.name} <StatusBadge status={g.status} />
       </h1>
       {g.img ? (
         <FadeImage

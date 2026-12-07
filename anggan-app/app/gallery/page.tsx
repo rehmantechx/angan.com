@@ -15,26 +15,29 @@ import { GallerySection } from "../../components/GallerySection";
 export const metadata = { title: "Gallery | Anngan" };
 
 // A photo is a document if it is the allotment letter, a map if it
-// is a location map, and a wide banner if it is a marketing image.
+// is a location map, and a wide banner if it is the Al Ghani hero.
 // Only plain photos go in the 16/10 grid; a wide banner gets a
 // full-width row at its natural ratio. Maps and documents are not
 // shown here at all; they stay on the project pages.
+// BANNER 7 Dec 2026: the wide banner is classified by file, not by
+// caption, so the caption can say what the image is instead of
+// carrying the "marketing image" label the classifier used to need.
 function isDocument(file: string, caption: string) {
   return file.includes("zamindar") || caption.toLowerCase().includes("allotment letter");
 }
 function isMap(file: string, caption: string) {
   return file.includes("-map") || caption.toLowerCase().includes("map");
 }
-function isWideBanner(file: string, caption: string) {
-  return caption.toLowerCase().includes("marketing image");
+function isWideBanner(file: string) {
+  return file.includes("alghani-hero");
 }
 function splitPhotos(photos: ProjectPhoto[]) {
   return {
     gridPhotos: photos.filter(
-      (ph) => !isDocument(ph.file, ph.caption) && !isMap(ph.file, ph.caption) && !isWideBanner(ph.file, ph.caption)
+      (ph) => !isDocument(ph.file, ph.caption) && !isMap(ph.file, ph.caption) && !isWideBanner(ph.file)
     ),
     widePhotos: photos.filter(
-      (ph) => !isDocument(ph.file, ph.caption) && !isMap(ph.file, ph.caption) && isWideBanner(ph.file, ph.caption)
+      (ph) => !isDocument(ph.file, ph.caption) && !isMap(ph.file, ph.caption) && isWideBanner(ph.file)
     ),
   };
 }
@@ -47,7 +50,7 @@ export default function GalleryPage() {
     <div>
       <p className="text-sm text-gray-600">Home &rsaquo; Gallery</p>
       <h1 className="text-3xl font-bold text-navy mt-1">Gallery</h1>
-      <p className="text-gray-600 mt-1">Real photos of MGH Pakistan and Al Ghani Garden Phase 7 Lahore.</p>
+      <p className="text-gray-600 mt-1">Real photos of MGH Pakistan, plus the Al Ghani Garden Phase 7 Lahore project banner.</p>
       {sections.map(({ id, p, d }) => {
         const { gridPhotos, widePhotos } = splitPhotos(d!.photos);
         return (

@@ -2,9 +2,13 @@
 // detail page. Driven by the project status the office sets in
 // /admin, seed default Sold Out for Kashmir Modern City and Coming
 // Soon for Pak China Grain Market. Available shows no badge on
-// project cards, so the pictorial cards stay clean. The Societies
-// guide passes showAvailable, because the office asked the status to
-// be visible as a badge there for every society, Available included.
+// project cards, so the pictorial cards stay clean. The project
+// card inside a society guide passes showAvailable, because there
+// the project status is about the project itself. The society
+// heading and the society cards do NOT pass showAvailable (7 Dec
+// 2026): every listing on the site is Sold out, so a green
+// AVAILABLE badge next to a society name reads as "listings
+// available" and contradicts the sold-out listings.
 export function StatusBadge({ status, big = false, showAvailable = false }: { status: string | undefined; big?: boolean; showAvailable?: boolean }) {
   if (status === "Sold Out") {
     return (

@@ -5,12 +5,23 @@
 // listing title and normal text. A saved URL slug resolves here too,
 // and the old id address keeps working.
 import type { Metadata } from "next";
+import { cache } from "react";
 import { resolveListing } from "../../../lib/db";
 import { formatPrice } from "../../../lib/formatPrice";
 import { PropertyDetail } from "./PropertyDetail";
 
+// SPEED 7 Dec 2026: this page resolved the same listing twice per
+// request, once for the head (generateMetadata) and once for the
+// body, and each resolve is a Firestore document read. React cache()
+// answers the second call from the first call's promise, inside one
+// request only, so a property page now costs one Firestore read
+// instead of two. Nothing is kept between requests, so an office
+// edit still shows on the very next load, exactly as before.
+// (Same pattern as the project page, 30 Nov 2026.)
+const getListing = cache((id: string) => resolveListing(id));
+
 export async function generateMetadata({ params }: { params: { id: string } }): Promise<Metadata> {
-  const l = await resolveListing(params.id).catch(() => null);
+  const l = await getListing(params.id).catch(() => null);
   if (!l || l.liveStatus !== "live" || l.visible === false) {
     return { title: "Property not found | Anngan" };
   }
@@ -21,6 +32,14 @@ export async function generateMetadata({ params }: { params: { id: string } }): 
   return { title, description };
 }
 
-export default function PropertyPage({ params }: { params: { id: string } }) {
-  return <PropertyDetail id={params.id} />;
+export default async function PropertyPage({ params }: { params: { id: string } }) {
+  // First-paint fix 7 Dec 2026: resolve the listing here on the
+  // server and hand it to the body as its starting data, so first
+  // paint already shows the title, price, photos and facts instead
+  // of a blank "Loading property..." until the client-side lookup
+  // lands. When the resolve fails or finds nothing, the body falls
+  // back to the seed plus its own client-side lookup, exactly as
+  // before. (Same pattern as the project page, 30 Nov 2026.)
+  const l = await getListing(params.id).catch(() => null);
+  return <PropertyDetail id={params.id} initialListing={l ?? undefined} />;
 }

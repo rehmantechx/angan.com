@@ -30,7 +30,7 @@ export function EnquiryForm({ asked, compact, heading }: { asked: string; compac
     const p = phone.trim();
     let ok = true;
     if (n.length < 2) { setNameErr("Please write your name."); ok = false; } else setNameErr("");
-    if (!isValidPakPhone(p)) { setPhoneErr("Please write a valid Pakistani mobile number, for example 0304 1111698."); ok = false; } else setPhoneErr("");
+    if (!isValidPakPhone(p)) { setPhoneErr("Please write a valid Pakistani mobile number, for example 0300 8523399."); ok = false; } else setPhoneErr("");
     if (!ok) { setError("Please fix the highlighted fields, then send again."); return; }
     setError("");
     setBusy(true);
@@ -40,7 +40,7 @@ export function EnquiryForm({ asked, compact, heading }: { asked: string; compac
     } catch (err) {
       const e2 = err as { message?: string };
       console.error("Send enquiry failed:", e2.message);
-      setError("Could not send the enquiry. Please try again or call the office on +92 304 1111 698.");
+      setError("Could not send the enquiry. Please try again or call the office on +92 300 8523399.");
     } finally {
       setBusy(false);
     }
@@ -65,7 +65,7 @@ export function EnquiryForm({ asked, compact, heading }: { asked: string; compac
           {nameErr ? <p id="name-error" role="alert" className="text-red-700 text-sm mt-1">{nameErr}</p> : null}
         </div>
         <div>
-          <input type="tel" inputMode="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Phone (e.g. 0304 1111698)" aria-label="Your phone number" aria-invalid={!!phoneErr} aria-describedby={phoneErr ? "phone-error" : undefined} className="border border-gray-300 rounded px-3 py-2 w-full min-h-[48px]" />
+          <input type="tel" inputMode="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Phone (e.g. 0300 8523399)" aria-label="Your phone number" aria-invalid={!!phoneErr} aria-describedby={phoneErr ? "phone-error" : undefined} className="border border-gray-300 rounded px-3 py-2 w-full min-h-[48px]" />
           {phoneErr ? <p id="phone-error" role="alert" className="text-red-700 text-sm mt-1">{phoneErr}</p> : null}
         </div>
         <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Anything else (optional)" aria-label="Anything else, optional" className="border border-gray-300 rounded px-3 py-2 w-full sm:col-span-2 min-h-[48px]" />
