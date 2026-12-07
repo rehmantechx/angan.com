@@ -100,9 +100,10 @@ export const DEFAULT_ABOUT_STORY =
 // Hammad Kiyani, Head Of Construction, who is NOT included: the user
 // named only these 3 for the main team.
 export const DEFAULT_TEAM: TeamMember[] = [
-  { id: "team-cheema", name: "M. Mahmood Cheema", role: "Chairman and Chief Executive Officer", photoUrl: "/img/ceo-team.jpg" },
+  { id: "team-cheema", name: "M. Mahmood Cheema", role: "Chairman and Chief Executive Officer", photoUrl: "https://res.cloudinary.com/jnlwr71e/image/upload/v1796667868/ceo-20261207.jpg" },
   { id: "team-talha", name: "M. Talha Mahmood", role: "Director Call Center", photoUrl: "/img/team-talha.jpg" },
   { id: "team-taha", name: "M. Taha Mahmood", role: "Head Of Administration", photoUrl: "/img/team-taha.jpg" },
+  { id: "team-it-marketing", name: "", role: "Director IT & Marketing", photoUrl: "https://res.cloudinary.com/jnlwr71e/image/upload/v1796667871/director-it-marketing-20261207.jpg", linkedinUrl: "" },
 ];
 // FULLY EDITABLE DASHBOARD 25 Nov 2026 (user order: the whole website
 // editable from /admin, no developer needed afterwards). Every text,
@@ -793,5 +794,5 @@ export const SERVICES: Service[] = [
     "page": "angan-tech-corporate-management.html"
   }
 ];
-export const SETTINGS: OfficeSettings = { phone: "+92 3008523399", whatsapp: "923008523399", email: "cheema73@gmail.com", address: "98D, Commercial Broadway, DHA Phase 8, Lahore", ceo: "Muhammad Mahmood Cheema", socialLinks: DEFAULT_SOCIAL_LINKS, footerAbout: DEFAULT_FOOTER_ABOUT, footerCopyright: DEFAULT_FOOTER_COPYRIGHT, cityCards: DEFAULT_CITY_CARDS, homeHeadings: DEFAULT_HOME_HEADINGS, homeMghTitle: DEFAULT_HOME_MGH_TITLE, homeMghText: DEFAULT_HOME_MGH_TEXT, homeSocieties: DEFAULT_HOME_SOCIETIES, societies: DEFAULT_SOCIETIES, societiesTitle: DEFAULT_SOCIETIES_TITLE, societiesIntro: DEFAULT_SOCIETIES_INTRO, aboutIntro: DEFAULT_ABOUT_INTRO, aboutVideos: DEFAULT_ABOUT_VIDEOS, aboutFaq: DEFAULT_ABOUT_FAQ, aboutFilesImg: DEFAULT_ABOUT_FILES_IMG, aboutFilesNote: DEFAULT_ABOUT_FILES_NOTE, companies: DEFAULT_COMPANIES, contactIntro: DEFAULT_CONTACT_INTRO, legalPrivacy: DEFAULT_LEGAL_PRIVACY, legalTerms: DEFAULT_LEGAL_TERMS, legalDisclaimer: DEFAULT_LEGAL_DISCLAIMER };
+export const SETTINGS: OfficeSettings = { phone: "+92 3008523399", whatsapp: "923008523399", email: "cheema73@gmail.com", address: "98D, Commercial Broadway, DHA Phase 8, Lahore", ceo: "Muhammad Mahmood Cheema", ceoPhoto: "https://res.cloudinary.com/jnlwr71e/image/upload/v1796667868/ceo-20261207.jpg", socialLinks: DEFAULT_SOCIAL_LINKS, footerAbout: DEFAULT_FOOTER_ABOUT, footerCopyright: DEFAULT_FOOTER_COPYRIGHT, cityCards: DEFAULT_CITY_CARDS, homeHeadings: DEFAULT_HOME_HEADINGS, homeMghTitle: DEFAULT_HOME_MGH_TITLE, homeMghText: DEFAULT_HOME_MGH_TEXT, homeSocieties: DEFAULT_HOME_SOCIETIES, societies: DEFAULT_SOCIETIES, societiesTitle: DEFAULT_SOCIETIES_TITLE, societiesIntro: DEFAULT_SOCIETIES_INTRO, aboutIntro: DEFAULT_ABOUT_INTRO, aboutVideos: DEFAULT_ABOUT_VIDEOS, aboutFaq: DEFAULT_ABOUT_FAQ, aboutFilesImg: DEFAULT_ABOUT_FILES_IMG, aboutFilesNote: DEFAULT_ABOUT_FILES_NOTE, companies: DEFAULT_COMPANIES, contactIntro: DEFAULT_CONTACT_INTRO, legalPrivacy: DEFAULT_LEGAL_PRIVACY, legalTerms: DEFAULT_LEGAL_TERMS, legalDisclaimer: DEFAULT_LEGAL_DISCLAIMER };
 export const GRAIN_MARKET = { shops: 996, acres: 54, road: "Shujabad Road, Multan", prices: [{ size: "2 Marla", price: "Rs 56 Lac" }, { size: "3 Marla", price: "Rs 84 Lac" }, { size: "4 Marla", price: "Rs 112 Lac" }] };
