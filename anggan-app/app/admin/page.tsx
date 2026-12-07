@@ -33,7 +33,7 @@ import {
   saveSettings,
   seedFirestore,
   isFirestoreSeeded,
-  firebaseOn,
+  backendOn,
   setDemoMode,
   normalizeSlug,
   OfficeUser,
@@ -639,17 +639,17 @@ export default function AdminPage() {
           </button>
         </div>
       ) : null}
-      {user.role === "View only" && !isDemo && firebaseOn() ? (
+      {user.role === "View only" && !isDemo && backendOn() ? (
         <p className="bg-amber-100 text-amber-900 text-sm rounded p-3 mt-3">
           You can look but not change anything. Ask the CEO to change your role.
         </p>
       ) : null}
-      {!isDemo && !firebaseOn() ? (
+      {!isDemo && !backendOn() ? (
         <p className="bg-amber-100 text-amber-900 text-sm rounded p-3 mt-3">
           Not connected. Changes save on this device only.
         </p>
       ) : null}
-      {!isDemo && firebaseOn() ? (
+      {!isDemo && backendOn() ? (
         <p className="bg-green-50 text-green-900 text-sm rounded p-3 mt-3">
           Connected. Changes save and show on the site.
         </p>
@@ -740,7 +740,7 @@ export default function AdminPage() {
             {/* CRUD-03: the Seed button only appears once loading has
                 finished AND the database is confirmed empty. It never
                 shows while counts are still loading. */}
-            {firebaseOn() && !isDemo && !seeded && !loadingData ? (
+            {backendOn() && !isDemo && !seeded && !loadingData ? (
               <button className={btnNavy + " mt-3"} onClick={async () => { setMsg(await seedFirestore()); await reload(); }}>
                 Add the starting data
               </button>
@@ -1417,7 +1417,7 @@ export default function AdminPage() {
           onSave={async (s) => {
             await saveSettings(s);
             setSettings(s);
-            setMsg("Office details saved" + (firebaseOn() ? "." : " in this browser only."));
+            setMsg("Office details saved" + (backendOn() ? "." : " in this browser only."));
           }}
         />
       )}

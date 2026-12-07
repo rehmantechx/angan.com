@@ -31,6 +31,22 @@ const nextConfig = {
     // unaffected.
     remotePatterns: [{ protocol: "https", hostname: "**" }],
   },
+  webpack(config, { isServer }) {
+    // BUILD 7 Dec 2026 (migration Phase 3): lib/db.ts dynamically
+    // imports lib/db.mysql.ts on the server only, but webpack still
+    // bundles that import into the client build, where mysql2 needs
+    // Node-only modules (net, tls) that do not exist in a browser,
+    // so the build fails. Ignore the module in the client build:
+    // the browser branch that would load it never runs (typeof
+    // window is defined there), and the server build keeps the real
+    // module untouched.
+    if (!isServer) {
+      config.plugins.push(
+        new (require("webpack").IgnorePlugin)({ resourceRegExp: /db\.mysql/ })
+      );
+    }
+    return config;
+  },
   async headers() {
     // SECURITY 27 Nov 2026: headers the site had none of. The old
     // WordPress site was hacked; this site had no security headers at
