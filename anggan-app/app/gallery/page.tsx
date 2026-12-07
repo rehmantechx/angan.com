@@ -12,6 +12,14 @@ import { PROJECTS } from "../../lib/seed";
 import { PROJECT_DETAILS, ProjectPhoto } from "../../lib/projectDetails";
 import { GallerySection } from "../../components/GallerySection";
 
+// CACHING 7 Dec 2026 (user order: site must be live and fast, full
+// autonomy): this public page is cached for 60 seconds (ISR). It reads
+// only seed data (no Firestore), so caching it costs nothing and it
+// answers instantly. The root layout is force-dynamic, so this page
+// opts back into static with force-static.
+export const dynamic = "force-static";
+export const revalidate = 60;
+
 export const metadata = { title: "Gallery | Anngan" };
 
 // A photo is a document if it is the allotment letter, a map if it

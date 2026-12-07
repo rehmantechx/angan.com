@@ -15,10 +15,20 @@ const urduFont = Noto_Nastaliq_Urdu({ subsets: ["arabic"], weight: ["400", "700"
 // FIRST PAINT 2 Dec 2026: every request resolves the live settings
 // doc (see RootLayout below). An async layout alone still
 // prerenders at build time, which would bake the build-time values
-// into the HTML and flash again after every admin change, so the
-// routes are explicitly dynamic: no static HTML, no caching, no
-// revalidate. The user has not approved any page caching.
-export const dynamic = "force-dynamic";
+// into the HTML and flash again after every admin change.
+// CACHING 7 Dec 2026 (user order: site must be live and fast, full
+// autonomy): the layout is no longer force-dynamic. The public server
+// pages opt into static with force-static and revalidate 60, so they
+// are cached for 60 seconds and Firestore is not read on every visit.
+// An office change can take up to 60 seconds to show on a public
+// page. The admin and office pages and the client-component public
+// pages read their data live from the browser (useEffect / Firebase
+// client SDK), so their data is always live even though the HTML shell
+// is prerendered. Only the public server pages are cached at 60s.
+// NOTE: route segment config (dynamic, revalidate) is ignored on
+// "use client" pages. Adding force-dynamic to /admin was tested and
+// the page stayed Static, so do not try it again. A client page's
+// shell is prerendered, its data is not.
 
 export const metadata: Metadata = {
   title: "Anngan | Homes, Plots and Projects in Pakistan",
@@ -39,9 +49,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   // initial content, so the first paint already shows the live saved
   // values. The client refresh in useLiveSite still runs after for
   // freshness. If the read fails or times out, getSettings falls back
-  // to the seed, so the page always renders. No page caching, no
-  // revalidate: every request reads the live doc. This makes the
-  // routes dynamic (first paint is resolved per request).
+  // to the seed, so the page always renders. On dynamic routes every
+  // request reads the live doc. On the public server pages cached for
+  // 60 seconds (ISR), this read happens at most once a minute per page.
   const settings = await getSettings().catch(() => SETTINGS);
   const content = siteContentFromSettings(settings);
   return (

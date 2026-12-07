@@ -27,6 +27,14 @@ import { getSocietyGuide, MGH_LAND_COST_RATES, MGH_LAND_COST_LINE } from "../../
 import { formatPrice } from "../../../lib/formatPrice";
 import { BedIcon, BathIcon, SizeIcon, HomeIcon } from "../../../lib/icons";
 
+// CACHING 7 Dec 2026 (user order: site must be live and fast, full
+// autonomy): this public page is cached for 60 seconds (ISR), so the
+// free Firebase plan is not read on every visit. An office change can
+// take up to 60 seconds to show here. The root layout is force-dynamic,
+// so this page opts back into static with force-static.
+export const dynamic = "force-static";
+export const revalidate = 60;
+
 export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
   const content = await getSiteContent().catch(() => null);
   const guides = content && content.societies.length > 0 ? content.societies : DEFAULT_SOCIETIES;

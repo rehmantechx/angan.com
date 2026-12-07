@@ -21,6 +21,15 @@ import { PhotoNameCard } from "../../../../components/PhotoNameCard";
 import { StatusBadge } from "../../../../components/StatusBadge";
 import { formatPrice } from "../../../../lib/formatPrice";
 
+// CACHING 7 Dec 2026 (user order: site must be live and fast, full
+// autonomy): this public page is cached for 60 seconds (ISR), so the
+// free Firebase plan is not read on every visit. An office change can
+// take up to 60 seconds to show here. This page already prerenders
+// statically (generateStaticParams); revalidate makes it re-check
+// Firestore at most once a minute.
+export const dynamic = "force-static";
+export const revalidate = 60;
+
 export function generateStaticParams() {
   return GATEWAY_CITIES.map((c) => ({ city: c.slug }));
 }

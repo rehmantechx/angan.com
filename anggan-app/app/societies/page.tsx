@@ -11,6 +11,14 @@
 import { GATEWAY_CITIES } from "../../lib/cityGateway";
 import { PhotoNameCard } from "../../components/PhotoNameCard";
 
+// CACHING 7 Dec 2026 (user order: site must be live and fast, full
+// autonomy): this public page is cached for 60 seconds (ISR), so the
+// free Firebase plan is not read on every visit. An office change can
+// take up to 60 seconds to show here. The root layout is force-dynamic,
+// so this page opts back into static with force-static.
+export const dynamic = "force-static";
+export const revalidate = 60;
+
 export default function SocietiesPage() {
   return (
     <div>

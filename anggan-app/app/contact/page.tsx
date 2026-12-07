@@ -13,13 +13,18 @@
 // changed after load. The enquiry form is still a client
 // component; the rest of the page has no interactivity. If a read
 // fails, the getters fall back to the seed, so the page always
-// renders. No page caching, no revalidate (see app/layout.tsx).
+// renders. CACHING 7 Dec 2026 (user order, site must be live and
+// fast): this page is cached for 60 seconds (ISR), so an office
+// change can take up to 60 seconds to show here.
 import Link from "next/link";
 import { EnquiryForm } from "../../components/EnquiryForm";
 import { WhatsAppIcon, PhoneIcon, MapIcon } from "../../lib/icons";
 import { getSiteContent, DEFAULT_SITE_CONTENT } from "../../lib/siteContent";
 import { getSettings } from "../../lib/db";
 import { SETTINGS } from "../../lib/seed";
+
+export const dynamic = "force-static";
+export const revalidate = 60;
 
 export default async function ContactPage() {
   const [content, settings] = await Promise.all([

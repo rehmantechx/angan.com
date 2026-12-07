@@ -11,6 +11,14 @@ import { formatPrice } from "../../../lib/formatPrice";
 import { PropertyDetail } from "./PropertyDetail";
 import { SETTINGS } from "../../../lib/seed";
 
+// CACHING 7 Dec 2026 (user order: site must be live and fast, full
+// autonomy): this public page is cached for 60 seconds (ISR), so the
+// free Firebase plan is not read on every visit. An office change can
+// take up to 60 seconds to show here. The root layout is force-dynamic,
+// so this page opts back into static with force-static.
+export const dynamic = "force-static";
+export const revalidate = 60;
+
 // SPEED 7 Dec 2026: this page resolved the same listing twice per
 // request, once for the head (generateMetadata) and once for the
 // body, and each resolve is a Firestore document read. React cache()
