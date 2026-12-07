@@ -22,7 +22,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Anngan | Homes, Plots and Projects in Pakistan",
-  description: "Real homes, projects and files in Lahore, Karachi, Rawalpindi, Multan and Islamabad. Office: Paragon City, Lahore. Call +92 304 1111 698.",
+  description: "Real homes, projects and files in Lahore, Karachi, Rawalpindi, Multan and Islamabad. Office: Paragon City, Lahore. Call +92 3008523399.",
   icons: {
     icon: "/icon.png",
     shortcut: "/favicon.ico",

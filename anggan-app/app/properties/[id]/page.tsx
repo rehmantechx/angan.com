@@ -6,9 +6,10 @@
 // and the old id address keeps working.
 import type { Metadata } from "next";
 import { cache } from "react";
-import { resolveListing } from "../../../lib/db";
+import { resolveListing, getSettings } from "../../../lib/db";
 import { formatPrice } from "../../../lib/formatPrice";
 import { PropertyDetail } from "./PropertyDetail";
+import { SETTINGS } from "../../../lib/seed";
 
 // SPEED 7 Dec 2026: this page resolved the same listing twice per
 // request, once for the head (generateMetadata) and once for the
@@ -40,6 +41,16 @@ export default async function PropertyPage({ params }: { params: { id: string } 
   // lands. When the resolve fails or finds nothing, the body falls
   // back to the seed plus its own client-side lookup, exactly as
   // before. (Same pattern as the project page, 30 Nov 2026.)
-  const l = await getListing(params.id).catch(() => null);
-  return <PropertyDetail id={params.id} initialListing={l ?? undefined} />;
+  // Follow-up 7 Dec 2026: resolve the office settings here too and
+  // hand them to the body as its starting settings, so the Call and
+  // WhatsApp buttons show the live office phone on first paint
+  // instead of the seed phone until the client-side settings fetch
+  // lands. (Same root cause and same fix as the contact page,
+  // 860b030.) If the read fails, the body falls back to the seed
+  // settings, exactly as before.
+  const [l, settings] = await Promise.all([
+    getListing(params.id).catch(() => null),
+    getSettings().catch(() => SETTINGS),
+  ]);
+  return <PropertyDetail id={params.id} initialListing={l ?? undefined} initialSettings={settings} />;
 }
