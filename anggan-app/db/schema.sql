@@ -177,3 +177,18 @@ CREATE TABLE IF NOT EXISTS users (
   PRIMARY KEY (id),
   UNIQUE KEY uq_users_email (email)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Office login sessions (Phase 3, used from Phase 4). One row per
+-- login; the session id is the value of the anngan_session cookie.
+-- Sessions are looked up by id and must not be past expiry. No
+-- session rows exist yet; Phase 4 creates them on office login.
+CREATE TABLE IF NOT EXISTS sessions (
+  id VARCHAR(128) NOT NULL,
+  user_id VARCHAR(255) NOT NULL,
+  email VARCHAR(255) NOT NULL,
+  role ENUM('Full access', 'Staff', 'View only') NOT NULL,
+  created_at DATETIME NOT NULL,
+  expires_at DATETIME NOT NULL,
+  PRIMARY KEY (id),
+  KEY idx_sessions_expires (expires_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
