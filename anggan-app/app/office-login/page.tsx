@@ -113,8 +113,8 @@ export default function OfficeLoginPage() {
         </div>
         <div className="text-sm text-white/70 space-y-1 border-t border-white/15 pt-5">
           <p className="font-semibold text-white">Anngan Technologies Pvt Ltd</p>
-          <p>57-S, 2nd Floor, Imperial Homes, Paragon City, Lahore</p>
-          <p>Call +92 304 1111 698 · info@anngan.com</p>
+          <p>98D, Commercial Broadway, DHA Phase 8, Lahore</p>
+          <p>Call +92 3008523399 · cheema73@gmail.com</p>
           <p className="pt-2 text-white/50">Office team only. CEO and SEO sign in here.</p>
         </div>
       </aside>

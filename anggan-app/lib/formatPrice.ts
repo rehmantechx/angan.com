@@ -16,7 +16,7 @@ export function formatPrice(n: number, status: "sale" | "rent" | "Sold out"): st
   return "Rs " + n.toLocaleString("en-PK");
 }
 
-export function whatsappFor(title: string, city: string, price: string, wa = "923041111698"): string {
+export function whatsappFor(title: string, city: string, price: string, wa = "923008523399"): string {
   return (
     "https://wa.me/" + wa.replace(/[^0-9]/g, "") + "?text=" +
     encodeURIComponent("Hi Anngan, I am asking about " + title + ", " + city + ", " + price + ".")

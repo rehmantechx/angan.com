@@ -44,8 +44,8 @@ export default function NotFound() {
         </div>
         <p className="mt-8 text-sm text-gray-600">
           Need help? Call the office:{" "}
-          <a href="tel:+923041111698" className="font-bold text-navy hover:underline">
-            +92 304 1111 698
+          <a href="tel:+923008523399" className="font-bold text-navy hover:underline">
+            +92 3008523399
           </a>
         </p>
       </div>

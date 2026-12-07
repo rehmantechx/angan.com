@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: { params: { id: string } }): 
   const description =
     (p.metaDescription || "").trim() ||
     p.note ||
-    p.name + ", " + p.loc + ", " + p.city + ". Call Anngan on +92 304 1111 698.";
+    p.name + ", " + p.loc + ", " + p.city + ". Call Anngan on +92 3008523399.";
   return { title, description };
 }
 

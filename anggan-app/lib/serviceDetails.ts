@@ -19,7 +19,7 @@ export type ServiceDetails = {
 };
 
 const PRICE_NOTE =
-  "No fixed price. Agreed on discussion with the office. Call +92 304 1111 698 or WhatsApp us.";
+  "No fixed price. Agreed on discussion with the office. Call +92 3008523399 or WhatsApp us.";
 
 export const SERVICE_DETAILS: Record<string, ServiceDetails> = {
   "service-1": {
@@ -41,7 +41,7 @@ export const SERVICE_DETAILS: Record<string, ServiceDetails> = {
       "A handover note: how to add a listing, how to change a price, and who to call.",
     ],
     steps: [
-      { title: "Call", text: "Call +92 304 1111 698 or WhatsApp us. We write down your pages, projects, listings and photos." },
+      { title: "Call", text: "Call +92 3008523399 or WhatsApp us. We write down your pages, projects, listings and photos." },
       { title: "Design first", text: "We show you the design on a phone and on a desktop. You approve it before any code." },
       { title: "Build", text: "We build the pages in clean code, with your real photos and your real prices." },
       { title: "Check", text: "We tap every button, link and search on a real phone, and fix what is cut or broken." },
@@ -78,7 +78,7 @@ export const SERVICE_DETAILS: Record<string, ServiceDetails> = {
     whoFor:
       "Housing projects and property dealers with a real project and a real price, who want enquiries on WhatsApp, not just views.",
     priceNote:
-      "You set the daily budget. We never spend more than the budget you approved, and we tell you the total before we start. No fixed campaign price. Call +92 304 1111 698 to agree the budget.",
+      "You set the daily budget. We never spend more than the budget you approved, and we tell you the total before we start. No fixed campaign price. Call +92 3008523399 to agree the budget.",
   },
   "service-3": {
     scope:

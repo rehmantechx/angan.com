@@ -61,7 +61,7 @@ export const PROJECT_DETAILS: Record<string, ProjectDetails> = {
       },
       {
         title: "Affidavit MGH",
-        text: "A file product of MGH Pakistan at Mangla, marketed by Anngan. Call +92 304 1111 698 for today's rate.",
+        text: "A file product of MGH Pakistan at Mangla, marketed by Anngan. Call +92 3008523399 for today's rate.",
       },
     ],
     amenities: [

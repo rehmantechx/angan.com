@@ -34,7 +34,7 @@ export function BlogArticle({ id }: { id: string }) {
           <Link href="/blogs" className="text-anngan-dark font-semibold">All blogs</Link>
         </p>
         <h1 className="text-3xl font-bold text-navy mt-2">Article not found</h1>
-        <p className="text-gray-600 mt-1">This article is not on the site. Call the office on +92 304 1111 698 if you need it.</p>
+        <p className="text-gray-600 mt-1">This article is not on the site. Call the office on +92 3008523399 if you need it.</p>
       </div>
     );
   }
@@ -61,7 +61,7 @@ export function BlogArticle({ id }: { id: string }) {
         ) : (
           <p className="text-gray-600">
             This article was first published on the old Anngan website on {article.date}. The full
-            article text is not published on this site. Call the office on +92 304 1111 698 if
+            article text is not published on this site. Call the office on +92 3008523399 if
             you need the details behind this story.
           </p>
         )}

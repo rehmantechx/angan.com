@@ -152,8 +152,8 @@ export function buildSearchNote(
     return (
       "No listing in " +
       f.city +
-      " matched that search. Nearest real listings in Lahore are shown below. Call +92 304 1111 698 to ask."
+      " matched that search. Nearest real listings in Lahore are shown below. Call +92 3008523399 to ask."
     );
   }
-  return "No exact match on anngan.com for that search. Nearest real listings in Lahore are shown below. Call +92 304 1111 698 to ask about other cities.";
+  return "No exact match on anngan.com for that search. Nearest real listings in Lahore are shown below. Call +92 3008523399 to ask about other cities.";
 }

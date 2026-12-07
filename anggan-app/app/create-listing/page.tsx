@@ -126,7 +126,7 @@ export default function CreateListingPage() {
     let ok = true;
     const n = parseInt(price.replace(/[^0-9]/g, ""), 10) || 0;
     if (!/^[0-9][0-9, ]*$/.test(price.trim()) || n <= 0) { setPriceErr("Please write a price in Rs, numbers only, above zero."); ok = false; } else setPriceErr("");
-    if (phone.trim() && !isValidPakPhone(phone.trim())) { setPhoneErr("Please write a valid Pakistani mobile number, for example 0304 1111698."); ok = false; } else setPhoneErr("");
+    if (phone.trim() && !isValidPakPhone(phone.trim())) { setPhoneErr("Please write a valid Pakistani mobile number, for example 0300 8523399."); ok = false; } else setPhoneErr("");
     // PHOTOS 26 Nov 2026 (user order): at least 3 photos, upload
     // only. Fewer than 3 blocks the send with a plain message.
     if (photos.length < 3) { setPhotoErr(`Add at least 3 photos. You have ${photos.length} now.`); ok = false; } else setPhotoErr("");
@@ -273,7 +273,7 @@ export default function CreateListingPage() {
           <input required value={loc} onChange={(e) => setLoc(e.target.value)} placeholder="Area or society, for example DHA Phase 7" aria-label="Area or society" className={inputCls + " mt-1 font-normal"} />
         </label>
         <label className="text-sm font-semibold">Your phone number, optional
-          <input type="tel" inputMode="tel" value={phone} onChange={(e) => { setPhone(e.target.value); if (phoneErr) setPhoneErr(""); }} placeholder="Your phone number, for example 0304 1111698" aria-label="Your phone number" aria-invalid={!!phoneErr} aria-describedby={phoneErr ? "phone-error" : undefined} className={inputCls + " mt-1 font-normal"} />
+          <input type="tel" inputMode="tel" value={phone} onChange={(e) => { setPhone(e.target.value); if (phoneErr) setPhoneErr(""); }} placeholder="Your phone number, for example 0300 8523399" aria-label="Your phone number" aria-invalid={!!phoneErr} aria-describedby={phoneErr ? "phone-error" : undefined} className={inputCls + " mt-1 font-normal"} />
           {phoneErr ? <span id="phone-error" role="alert" className="text-red-700 text-sm font-normal block mt-1">{phoneErr}</span> : null}
         </label>
         <button disabled={busy || user.demo || user.email === DEMO_EMAIL} className="bg-anngan text-white px-4 py-2.5 rounded min-h-[48px] inline-flex items-center justify-center w-full sm:w-auto disabled:opacity-50">

@@ -219,7 +219,7 @@ export default function ToolsPage() {
           <button className={btnCls} onClick={() => setFfGo(true)}>Find</button>
           {ffGo ? (
             <div>
-              {fileHits.length === 0 ? <p className="text-sm">No file matched that word. Call +92 304 1111 698 to ask.</p> : null}
+              {fileHits.length === 0 ? <p className="text-sm">No file matched that word. Call +92 3008523399 to ask.</p> : null}
               {fileHits.map((f) => (
                 <div key={f.name} className="border-t border-gray-100 pt-2 mt-2">
                   <p className="font-semibold text-sm">{f.name}</p>

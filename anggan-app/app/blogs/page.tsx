@@ -37,10 +37,10 @@ export default function BlogsPage() {
   return (
     <div>
       <h1 className="text-3xl font-bold text-navy">Blogs</h1>
-      <p className="text-gray-600 mt-1">News from Anngan, newest first. {blogs.length} articles. The 23 historic articles run 21 Dec 2022 to 27 Feb 2023, titles and dates only: the full article text is not published on this site. Call +92 304 1111 698 for details.</p>
+      <p className="text-gray-600 mt-1">News from Anngan, newest first. {blogs.length} articles. The 23 historic articles run 21 Dec 2022 to 27 Feb 2023, titles and dates only: the full article text is not published on this site. Call +92 3008523399 for details.</p>
       {blogs.length === 0 ? (
         <p className="mt-4 border border-gray-200 rounded-lg p-4 bg-white text-sm">
-          No articles are showing right now. Call the office on +92 304 1111 698 and ask for the latest news.
+          No articles are showing right now. Call the office on +92 3008523399 and ask for the latest news.
         </p>
       ) : (
         <ul className="mt-4 space-y-3">

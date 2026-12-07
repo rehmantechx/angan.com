@@ -106,7 +106,7 @@ const COMPANY_CHOICES: { value: string; label: string }[] = [
   { value: "/contact", label: "Contact page" },
   { value: "/services", label: "Services page" },
   { value: "/companies", label: "Companies page" },
-  { value: "tel:+923041111698", label: "Call the office" },
+  { value: "tel:+923008523399", label: "Call the office" },
 ];
 
 function DestinationSelect({ value, onChange, choices, label, disabled }: { value: string; onChange: (v: string) => void; choices: { value: string; label: string }[]; label: string; disabled?: boolean }) {
@@ -2711,7 +2711,7 @@ function WalkInLeadForm({ onCancel, onDone }: { onCancel: () => void; onDone: ()
     // from /contact, so "abc" is blocked with the same inline error.
     const p = phone.trim();
     if (!p) { setPhoneErr("Enter a phone number."); ok = false; }
-    else if (!isValidPakPhone(p)) { setPhoneErr("Please write a valid Pakistani mobile number, for example 0304 1111698."); ok = false; }
+    else if (!isValidPakPhone(p)) { setPhoneErr("Please write a valid Pakistani mobile number, for example 0300 8523399."); ok = false; }
     else setPhoneErr("");
     if (!ok || saving) return;
     setSaving(true);
