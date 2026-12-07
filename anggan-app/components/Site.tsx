@@ -267,7 +267,7 @@ export function Header({ initialSettings, initialContent }: { initialSettings?: 
               className="h-9 sm:h-[54px] w-auto max-w-[110px] min-[400px]:max-w-[140px] sm:max-w-[280px] object-contain"
             />
           </Link>
-          <div className="flex gap-1.5 sm:gap-2 ml-auto shrink-0">
+          <div className="flex gap-1 sm:gap-2 ml-auto shrink-0">
             <a
               href={telHref(settings.phone)}
               className="btn btn-navy text-xs sm:text-sm px-2 sm:px-3 whitespace-nowrap"
@@ -284,6 +284,22 @@ export function Header({ initialSettings, initialContent }: { initialSettings?: 
             >
               WhatsApp
             </a>
+            {/* 7 Dec 2026 (user order): CREATE A LISTING sits in the
+                white logo bar on the right, as on the old website,
+                next to Call and WhatsApp. NOT the .btn class: .btn
+                forces 1.25rem padding, which makes the button too
+                wide for the 390px row (logo 110 + Call 66 + WhatsApp
+                109 leaves only about 59px). So this button uses plain
+                Tailwind sizing and the compact label "Create" on
+                phones, and it still fits cleanly with no overflow. */}
+            <Link
+              href="/create-listing"
+              aria-current={isActive("/create-listing") ? "page" : undefined}
+              className={"inline-flex items-center justify-center rounded-lg font-bold text-xs sm:text-sm text-white bg-[#2F96CD] hover:bg-[#005F90] px-2 sm:px-3 py-1.5 min-h-[48px] whitespace-nowrap " + (isActive("/create-listing") ? "ring-2 ring-[#005F90]" : "")}
+            >
+              <span className="sm:hidden">Create</span>
+              <span className="hidden sm:inline">CREATE A LISTING</span>
+            </Link>
           </div>
         </div>
       </div>
@@ -298,9 +314,11 @@ export function Header({ initialSettings, initialContent }: { initialSettings?: 
             MENU &#9776;
           </button>
           {/* PARITY 24 Nov 2026, Section 3: nav tightened (text-xs
-              tracking-tight px-2 links, slim py-1.5 CREATE A LISTING)
-              so all 11 items plus OFFICE LOGIN fit inside the red bar
-              with breathing room, no horizontal scrollbar. */}
+              tracking-tight px-2 links) so all 11 items plus OFFICE
+              LOGIN fit inside the red bar with breathing room, no
+              horizontal scrollbar. CREATE A LISTING moved to the
+              white logo bar 7 Dec 2026 (user order, as on the old
+              website). */}
           <div className="hidden xl:flex items-center gap-1 text-xs tracking-tight font-bold whitespace-nowrap max-w-[82.5rem] mx-auto px-4 md:px-6 py-1">
             {navLinks.map((l) =>
               l.dropdown ? (
@@ -381,19 +399,12 @@ export function Header({ initialSettings, initialContent }: { initialSettings?: 
                 </Link>
               ),
             )}
-            {/* PARITY 24 Nov 2026, Section 3: slim py-1.5, min-h 36px.
-                NOT the .btn class: .btn forces padding 0.75rem and
-                min-height 48px, which overrode py-1.5, so the button
-                stayed 12px tall in padding and stuck out of the bar. */}
-            <Link href="/create-listing" aria-current={isActive("/create-listing") ? "page" : undefined} className={"inline-flex items-center justify-center gap-2 rounded-lg font-bold text-sm text-white bg-[#2F96CD] hover:bg-[#005F90] px-3 py-1.5 min-h-[36px] shrink-0 shadow " + (isActive("/create-listing") ? "ring-2 ring-white" : "")}>
-              CREATE A LISTING
-            </Link>
             {user ? (
               <>
                 {/* FIX-02: DASHBOARD is a clean white text link, not a second
-                    block. CREATE A LISTING above stays the single blue CTA
-                    button, so the two never compete. On the
-                    dashboard it reads as active with bold + underline. */}
+                    block. CREATE A LISTING now lives in the white logo
+                    bar, so the two never compete. On the dashboard it
+                    reads as active with bold + underline. */}
                 <Link
                   href="/admin"
                   aria-current={isActive("/office-login") ? "page" : undefined}
