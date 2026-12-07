@@ -1,11 +1,16 @@
-// Auth: Firebase Google sign-in when connected. This file is only loaded
-// on /admin and /create-listing (see Providers). It must NOT be imported
-// by the header or any public page: the Firebase SDK imports below are
-// dynamic, and the context lives in lib/auth-context.tsx, so public pages
-// never download the Firebase SDK.
+// Auth: Firebase Google sign-in when connected, plus MySQL
+// session auth for the office login (migration Phase 4). This file
+// is only loaded on /admin and /create-listing (see Providers). It
+// must NOT be imported by the header or any public page: the
+// Firebase SDK imports below are dynamic, and the context lives in
+// lib/auth-context.tsx, so public pages never download the Firebase
+// SDK. Public Google sign-in and the demo account are untouched:
+// they still go through Firebase. Only the office email/password
+// login changed, from Firebase Auth to the MySQL session routes
+// (/api/auth/login, /api/auth/me, /api/auth/logout).
 "use client";
 import { useEffect, useState, ReactNode } from "react";
-import { AuthContext, OFFICE_EMAILS, Role, SessionUser, useAuth } from "./auth-context";
+import { AuthContext, Role, SessionUser, useAuth } from "./auth-context";
 import { getFirebaseAuth, getDb, isFirebaseConfigured } from "./firebase";
 
 export type { Role, SessionUser };
@@ -36,17 +41,43 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setLoading(false);
       return;
     }
-    // PUBLIC_TEST_MODE is false (reverted 2026-11-24): Google sign-in
-    // only, as before the short public test. The flag is kept so the
-    // revert is visible in one place; the branches that skipped
-    // Firebase Auth while it was true are removed.
-    if (!firebaseOn) {
-      setLoading(false);
-      return;
-    }
     let cancelled = false;
     let unsub: (() => void) | undefined;
     (async () => {
+      // Office session first (MySQL, Phase 4): the anngan_session
+      // cookie survives a page reload, so the office stays signed
+      // in without Firebase. When it answers, the office session
+      // takes precedence over any Firebase user. When MySQL is not
+      // configured the route answers 503 and the code falls through
+      // to the Firebase flow below, exactly as before Phase 4.
+      try {
+        const res = await fetch("/api/auth/me", { credentials: "include" });
+        if (res.ok) {
+          const data = (await res.json()) as { id?: string; email?: string; name?: string; role?: Role };
+          if (!cancelled && data && typeof data.email === "string" && data.email) {
+            setUser({
+              uid: String(data.id || data.email),
+              email: data.email,
+              name: data.name || data.email,
+              role: data.role || "View only",
+              demo: false,
+            });
+            setLoading(false);
+            return;
+          }
+        }
+      } catch {
+        // No session or no route: fall through to Firebase below.
+      }
+      if (cancelled) return;
+      // PUBLIC_TEST_MODE is false (reverted 2026-11-24): Google sign-in
+      // only, as before the short public test. The flag is kept so the
+      // revert is visible in one place; the branches that skipped
+      // Firebase Auth while it was true are removed.
+      if (!firebaseOn) {
+        setLoading(false);
+        return;
+      }
       const auth = await getFirebaseAuth();
       const db = await getDb();
       if (cancelled) return;
@@ -122,34 +153,59 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   // Office login only (user order 2026-11-25): email and password,
-  // no Google. Only the two fixed office accounts in OFFICE_EMAILS
-  // can sign in here; any other account is signed straight out again.
-  // No password is stored anywhere in the code. The accounts must
-  // exist in Firebase Auth with the Email/Password provider enabled;
-  // until the owner creates them in the console, sign-in fails with
-  // a plain wrong-email-or-password error, never a fake credential.
+  // no Google. Since Phase 4 the check is MySQL, not Firebase Auth:
+  // POST /api/auth/login looks the email up in the users table and
+  // compares the password against password_hash with bcrypt. Only
+  // the two fixed office accounts in OFFICE_EMAILS can sign in; the
+  // route answers the same plain error for any other email, so no
+  // password is stored anywhere in the code. When MySQL is not
+  // configured the route answers 503 and this returns the plain
+  // not-connected message. On success the session user (uid is the
+  // users.id value, role from MySQL) is set in context.
   async function signInEmail(email: string, password: string): Promise<string | null> {
-    const auth = await getFirebaseAuth();
-    if (!auth) return "Not connected. Please tell the office.";
+    let res: Response;
     try {
-      const { signInWithEmailAndPassword, signOut: fbSignOut } = await import("firebase/auth");
-      const cred = await signInWithEmailAndPassword(auth, email.trim(), password);
-      const signedIn = (cred.user.email || "").toLowerCase();
-      if (!OFFICE_EMAILS.includes(signedIn)) {
-        await fbSignOut(auth);
-        return "Only the two office accounts can sign in here.";
-      }
-      return null;
-    } catch (e) {
-      const err = e as { code?: string; message?: string };
-      if (err.code === "auth/operation-not-allowed") return "Email and password sign-in is not turned on yet. Please tell the office.";
-      if (err.code === "auth/too-many-requests") return "Too many tries. Wait a bit and try again.";
-      if (err.code === "auth/invalid-credential" || err.code === "auth/user-not-found" || err.code === "auth/wrong-password" || err.code === "auth/invalid-email") return "Wrong email or password.";
-      return err.message || "Sign-in failed.";
+      res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ email: email.trim(), password }),
+      });
+    } catch {
+      return "Not connected. Please tell the office.";
     }
+    let data: { id?: string; email?: string; name?: string; role?: Role; error?: string } = {};
+    try {
+      data = (await res.json()) as typeof data;
+    } catch {
+      data = {};
+    }
+    if (!res.ok) {
+      if (res.status === 503) return "Not connected. Please tell the office.";
+      if (res.status === 429) return "Too many tries. Wait a bit and try again.";
+      if (res.status === 401) return "Wrong email or password.";
+      return typeof data.error === "string" && data.error ? data.error : "Sign-in failed.";
+    }
+    setUser({
+      uid: String(data.id || email.trim()),
+      email: data.email || email.trim(),
+      name: data.name || email.trim(),
+      role: data.role || "View only",
+      demo: false,
+    });
+    return null;
   }
 
+  // Sign out of both: the MySQL office session (clears the
+  // anngan_session cookie) and Firebase when a Firebase user is
+  // present (public Google sign-in, demo account). Either side
+  // failing must not stop the other.
   async function signOut() {
+    try {
+      await fetch("/api/auth/logout", { method: "POST", credentials: "include" });
+    } catch {
+      // ignore: the Firebase sign-out below still runs
+    }
     const auth = await getFirebaseAuth();
     if (auth) {
       try {
