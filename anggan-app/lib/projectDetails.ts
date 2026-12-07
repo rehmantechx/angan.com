@@ -111,6 +111,9 @@ export const PROJECT_DETAILS: Record<string, ProjectDetails> = {
       "Al Ghani Garden Phase 7 Lahore by Al Ghani Developers, Bhaini Road, Lahore. TMA approval LGU50/64.",
     photos: [
       { file: "alghani-hero.jpeg", caption: "Al Ghani Garden Phase 7, Lahore." },
+      { file: "https://res.cloudinary.com/jnlwr71e/image/upload/v1796667988/alghani-olive-plan-20261207.jpg", caption: "Olive payment plan" },
+      { file: "https://res.cloudinary.com/jnlwr71e/image/upload/v1796668068/alghani-masterplan-20261207.jpg", caption: "Master plan by Meinhardt" },
+      { file: "https://res.cloudinary.com/jnlwr71e/image/upload/v1796668001/alghani-eastblock-plan-20261207.jpg", caption: "East Block payment plan" },
       { file: "alghani-anngan.jpg", caption: "Al Ghani Garden Phase 7 location map, from Anngan." },
     ],
     facts: [
@@ -118,9 +121,22 @@ export const PROJECT_DETAILS: Record<string, ProjectDetails> = {
       { label: "Developer", value: "Al Ghani Developers" },
       { label: "Approval", value: "TMA LGU50/64" },
       { label: "UAN", value: "042 111 116 117" },
+      { label: "Master plan", value: "Meinhardt" },
+      { label: "Nearby", value: "Orange Train 8 min, Ring Road 8 min, Airport 15 min, DHA Phase 8 15 min, Cantt 15 min, Mall Road 18 min" },
     ],
+    products: [
+      {
+        title: "Olive - Residential Plots",
+        text: "42 monthly installments. Cost of land only, development charges extra. 3 Marla: total 1,125,000, booking 225,000, 9,000 per month, balloting 225,000, possession 297,000. 5 Marla: total 1,750,000, booking 350,000, 15,000 per month, balloting 350,000, possession 420,000. 10 Marla: total 3,200,000, booking 640,000, 30,000 per month, balloting 640,000, possession 660,000. 1 Kanal: total 6,000,000, booking 1,200,000, 60,000 per month, balloting 1,200,000, possession 1,080,000.",
+      },
+      {
+        title: "East Block - On Ground Plots",
+        text: "3-year payment plan. Cost of land only, development charges extra. Registry and Intiqaal available. TMA approved housing society. From PKR 18,000 monthly installments. 3 Marla: total PKR 1,725,000, booking PKR 485,000, 18,000 per month, possession PKR 592,000. 5 Marla: total PKR 2,750,000, booking PKR 735,000, 30,500 per month, possession PKR 917,000. 8 Marla: total PKR 4,200,000, booking PKR 1,050,000, 55,500 per month, possession PKR 1,152,000. 10 Marla: total PKR 5,250,000, booking PKR 1,235,000, 62,000 per month, possession PKR 1,783,000.",
+      },
+    ],
+    amenities: ["Central Park", "Medical Complex", "Eco Community", "School", "Gated Community"],
     website: { label: "alghani.com.pk", url: "https://alghani.com.pk" },
-    note: "No prices or payment plan are published for this project on the Anngan site. Call the office for the latest files and prices.",
+    note: "Payment plans above are cost of land only, development charges extra. Call the office for the latest files and prices.",
   },
   "proj-6": {
     intro:
