@@ -65,8 +65,7 @@ export default function Chatbot() {
     <>
       {open && (
         <div
-          className="fixed bottom-[92px] right-5 z-50 flex w-[340px] max-w-[92vw] flex-col overflow-hidden rounded-2xl bg-white shadow-2xl"
-          style={{ height: "480px", maxHeight: "70vh" }}
+          className="fixed bottom-[76px] left-3 right-3 z-50 flex h-[62vh] max-h-[480px] flex-col overflow-hidden rounded-2xl bg-white shadow-2xl sm:bottom-[92px] sm:left-auto sm:right-5 sm:h-[480px] sm:max-h-[70vh] sm:w-[340px] sm:max-w-[92vw]"
           role="dialog"
           aria-label="Chat with Anngan"
         >
@@ -149,7 +148,7 @@ export default function Chatbot() {
           type="button"
           onClick={() => setOpen(true)}
           aria-label="Open chat with Anngan"
-          className="fixed bottom-5 right-5 z-50 h-14 w-14 overflow-hidden rounded-full shadow-lg"
+          className="fixed bottom-4 right-4 z-50 h-12 w-12 overflow-hidden rounded-full shadow-lg sm:bottom-5 sm:right-5 sm:h-14 sm:w-14"
         >
           <img
             src="/img/chatbot-button-circle.png"
