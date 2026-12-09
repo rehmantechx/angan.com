@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Noto_Nastaliq_Urdu } from "next/font/google";
 import "./globals.css";
 import { SiteChrome } from "../components/SiteChrome";
+import Chatbot from "../components/Chatbot";
 import { Providers } from "../components/Providers";
 import { getSettings } from "../lib/db";
 import { siteContentFromSettings } from "../lib/siteContent";
@@ -59,6 +60,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body className="flex min-h-screen flex-col">
         <Providers>
           <SiteChrome initialSettings={settings} initialContent={content}>{children}</SiteChrome>
+          <Chatbot />
         </Providers>
       </body>
     </html>
