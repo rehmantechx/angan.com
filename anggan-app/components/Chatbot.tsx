@@ -73,9 +73,9 @@ export default function Chatbot() {
           <div className="flex items-center gap-3 bg-[#DD3333] px-4 py-3 text-white">
             <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white">
               <img
-                src="/img/chatbot-robot.png"
+                src="/img/chatbot-button-circle.png"
                 alt="Anngan robot assistant"
-                className="h-full w-full object-cover object-top"
+                className="h-full w-full object-cover"
               />
             </span>
             <span className="flex-1 text-base font-semibold">Chat with Anngan</span>
