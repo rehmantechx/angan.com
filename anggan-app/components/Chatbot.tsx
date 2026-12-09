@@ -152,10 +152,10 @@ export default function Chatbot() {
           className="fixed bottom-5 right-5 z-50 h-14 w-14 overflow-hidden rounded-full shadow-lg"
         >
           <img
-            src="/img/chatbot-button.png"
+            src="/img/chatbot-button-circle.png"
             alt=""
             aria-hidden="true"
-            className="h-full w-full scale-150 object-cover"
+            className="h-full w-full object-cover"
           />
         </button>
       )}
