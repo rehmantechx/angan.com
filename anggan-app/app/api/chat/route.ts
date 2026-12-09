@@ -5,8 +5,18 @@
 // answers with a polite message pointing to the office phone.
 // Upstream failures always answer HTTP 200 with a polite retry
 // message, never the upstream error body or status.
+//
+// TRAINING 9 Dec 2026: the model is fed the full website knowledge
+// from lib/chatTraining.ts (all listings, all projects with full
+// payment plans, all services, societies guide, city gateway,
+// office contact) built from the same real data files the site
+// itself uses, so it answers from the site data only and never
+// invents a fact. The widget shows plain text only, so replies are
+// forced to plain text twice: once by the system prompt rule, and
+// once by sanitizePlainText() on every model reply before it is
+// returned.
 import { NextResponse } from "next/server";
-import { getPublicListings, getProjects, getSettings } from "../../../lib/db";
+import { buildDataSummary, sanitizePlainText, SYSTEM_PROMPT } from "../../../lib/chatTraining";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -16,9 +26,6 @@ const NOT_SET_UP_REPLY =
 const RETRY_REPLY =
   "Sorry, I could not reach the chat just now. Please try again in a moment, or call our office on +92 3008523399.";
 const BAD_INPUT_REPLY = "Please send a message to chat with us.";
-
-const SYSTEM_PROMPT =
-  "You are Anngan's helpful real estate assistant on anngan.com. Use simple, short English. Answer only about Anngan, its properties, projects, and contact info. Use ONLY the real site data given below. Never invent a listing, price, project, or contact detail. If you do not know something, say so plainly and give the office phone +92 3008523399. Office: 98D, Commercial Broadway, DHA Phase 8, Lahore. Phone +92 3008523399. WhatsApp +92 3008523399. Email cheema73@gmail.com. Projects: MGH Pakistan at Mangla (Platinum partner, lake view housing, Zamindar and Affidavit files, call office for today's rate), Al Ghani Garden Phase 7 Lahore (Olive and East Block residential plots, payment plans on the project page), Global Homes Lahore, Pak China Grain Market, Kashmir Modern City. All listings on the site are marked Sold out unless the office confirms otherwise; always tell the visitor to call the office to confirm price and availability before visiting or paying anything. Never ask for payment, bank, or identity details.";
 
 const MAX_MESSAGES = 30;
 const MAX_CONTENT_CHARS = 4000;
@@ -37,34 +44,6 @@ function isValidMessages(value: unknown): value is ChatMessage[] {
     if (msg.content.trim().length === 0) return false;
   }
   return true;
-}
-
-// Compact real site data for the model: first 20 listings and all
-// projects, plus office contact from settings. Any read failure is
-// swallowed here so the chat still works on the fixed prompt alone.
-async function buildDataSummary(): Promise<string> {
-  try {
-    const [listings, projects, settings] = await Promise.all([
-      getPublicListings(),
-      getProjects(),
-      getSettings(),
-    ]);
-    const lines: string[] = [];
-    for (const l of listings.slice(0, 20)) {
-      lines.push(`Listing: ${l.title} | City: ${l.city} | Price: ${l.price} | Status: ${l.status}`);
-    }
-    for (const p of projects) {
-      lines.push(`Project: ${p.name} | City: ${p.city} | Status: ${p.status || "Available"}`);
-    }
-    if (settings) {
-      const contact = [settings.address, settings.phone, settings.email].filter(Boolean).join(" | ");
-      if (contact) lines.push(`Office contact: ${contact}`);
-    }
-    if (lines.length === 0) return "";
-    return lines.join("\n");
-  } catch {
-    return "";
-  }
 }
 
 export async function POST(req: Request) {
@@ -103,7 +82,7 @@ export async function POST(req: Request) {
         model: "mimo-v2.6-flash:free",
         messages: [{ role: "system", content: systemContent }, ...messages],
         temperature: 0.3,
-        max_tokens: 1000,
+        max_tokens: 300,
       }),
       signal: controller.signal,
     });
@@ -126,7 +105,8 @@ export async function POST(req: Request) {
     if (typeof text !== "string" || text.trim().length === 0) {
       return NextResponse.json({ reply: RETRY_REPLY });
     }
-    return NextResponse.json({ reply: text });
+    const plain = sanitizePlainText(text);
+    return NextResponse.json({ reply: plain.length > 0 ? plain : RETRY_REPLY });
   } catch {
     console.error("chat upstream error");
     return NextResponse.json({ reply: RETRY_REPLY });
