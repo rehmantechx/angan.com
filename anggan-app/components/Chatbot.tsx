@@ -18,26 +18,6 @@ const FALLBACK_MESSAGE: ChatMessage = {
 
 const MAX_MESSAGES = 30;
 
-// Friendly robot face drawn from shapes, no image file.
-function RobotFace({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
-      <line x1="32" y1="8" x2="32" y2="16" stroke="#fff" strokeWidth="3" strokeLinecap="round" />
-      <circle cx="32" cy="6" r="4" fill="#F5A623" />
-      <circle cx="32" cy="6" r="7" fill="#F5A623" opacity="0.35" />
-      <rect x="10" y="16" width="44" height="38" rx="14" fill="#fff" />
-      <rect x="10" y="16" width="44" height="38" rx="14" fill="none" stroke="#DD3333" strokeWidth="2" />
-      <circle cx="23" cy="33" r="5" fill="#F5A623" />
-      <circle cx="23" cy="33" r="8" fill="#F5A623" opacity="0.3" />
-      <circle cx="41" cy="33" r="5" fill="#F5A623" />
-      <circle cx="41" cy="33" r="8" fill="#F5A623" opacity="0.3" />
-      <path d="M24 44 Q32 50 40 44" stroke="#004274" strokeWidth="2.5" fill="none" strokeLinecap="round" />
-      <circle cx="10" cy="34" r="3" fill="#fff" />
-      <circle cx="54" cy="34" r="3" fill="#fff" />
-    </svg>
-  );
-}
-
 export default function Chatbot() {
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([WELCOME_MESSAGE]);
@@ -91,7 +71,13 @@ export default function Chatbot() {
           aria-label="Chat with Anngan"
         >
           <div className="flex items-center gap-3 bg-[#DD3333] px-4 py-3 text-white">
-            <RobotFace className="h-9 w-9 shrink-0" />
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white">
+              <img
+                src="/img/chatbot-robot.png"
+                alt="Anngan robot assistant"
+                className="h-full w-full object-cover object-top"
+              />
+            </span>
             <span className="flex-1 text-base font-semibold">Chat with Anngan</span>
             <button
               type="button"
@@ -163,9 +149,14 @@ export default function Chatbot() {
           type="button"
           onClick={() => setOpen(true)}
           aria-label="Open chat with Anngan"
-          className="fixed bottom-5 right-5 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-[#DD3333] shadow-lg transition-colors hover:bg-[#c22b2b]"
+          className="fixed bottom-5 right-5 z-50 h-14 w-14 overflow-hidden rounded-full shadow-lg"
         >
-          <RobotFace className="h-10 w-10" />
+          <img
+            src="/img/chatbot-button.png"
+            alt=""
+            aria-hidden="true"
+            className="h-full w-full scale-150 object-cover"
+          />
         </button>
       )}
     </>
