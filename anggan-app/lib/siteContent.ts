@@ -91,6 +91,18 @@ export type SiteContent = {
   navHidden: string[];
 };
 
+// CEO PHOTO 12 Dec 2026: the user ordered the new CEO photo (beige
+// suit, sent 7 Dec and re-sent 12 Dec) on About and everywhere the
+// CEO photo shows. The stored settings/office still has ceoPhoto
+// empty and the old team photo path, and stored values win over
+// seed, so the new photo is applied here as a migration, same
+// pattern as the hero slide and team migrations below. An
+// office-set photo in /admin still wins: only the empty ceoPhoto
+// and the exact old team photo path are replaced. The URL comes
+// from the seed team-cheema member, so there is one source for it.
+const NEW_CEO_PHOTO =
+  DEFAULT_TEAM.find((m) => m.id === "team-cheema")?.photoUrl || "";
+
 export const DEFAULT_SITE_CONTENT: SiteContent = {
   heroTitle: DEFAULT_HERO_TITLE,
   heroTagline: DEFAULT_HERO_TAGLINE,
@@ -98,10 +110,9 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
   bannerImages: DEFAULT_BANNER_IMAGES,
   aboutStory: DEFAULT_ABOUT_STORY,
   team: DEFAULT_TEAM,
-  // Empty means the built-in CEO photo applies: ceo-flat.jpg, the full
-  // real photo, on home and on About. When the office sets a photo link
-  // in /admin, home and About both use it.
-  ceoPhoto: "",
+  // New CEO photo (12 Dec 2026 order). When the office sets a photo
+  // link in /admin, home and About both use that instead.
+  ceoPhoto: NEW_CEO_PHOTO,
   socialLinks: DEFAULT_SOCIAL_LINKS,
   footerAbout: DEFAULT_FOOTER_ABOUT,
   footerCopyright: DEFAULT_FOOTER_COPYRIGHT,
@@ -300,7 +311,9 @@ function cleanHeadings(v: unknown): HomeHeadings {  const d = DEFAULT_HOME_HEADI
 // photo the office set, but a missing photo is filled from the
 // matching seed member, and a stored "CEO" role for team-cheema
 // becomes "Chairman and Chief Executive Officer" (user order 26 Nov
-// 2026). Any other stored member (an office customisation) is kept
+// 2026). CEO PHOTO 12 Dec 2026: the stored old CEO team photo path
+// is swapped for the new seed CEO photo (user order 12 Dec 2026).
+// Any other stored member (an office customisation) is kept
 // exactly as stored.
 function mergeTeamWithSeed(stored: TeamMember[], seed: TeamMember[]): TeamMember[] {
   return stored.map((m) => {
@@ -309,7 +322,10 @@ function mergeTeamWithSeed(stored: TeamMember[], seed: TeamMember[]): TeamMember
     return {
       ...m,
       role: m.id === "team-cheema" && m.role.trim() === "CEO" ? "Chairman and Chief Executive Officer" : m.role,
-      photoUrl: m.photoUrl || s.photoUrl,
+      photoUrl:
+        m.id === "team-cheema" && m.photoUrl === "/img/ceo-team.jpg"
+          ? s.photoUrl
+          : m.photoUrl || s.photoUrl,
     };
   });
 }
@@ -346,7 +362,10 @@ export function siteContentFromSettings(s: OfficeSettings): SiteContent {
     // the 26 Nov 2026 team migration applied (photos filled, "CEO"
     // becomes "Chairman and Chief Executive Officer").
     team: team.length > 0 ? mergeTeamWithSeed(team, DEFAULT_TEAM) : DEFAULT_TEAM,
-    ceoPhoto: (s.ceoPhoto || "").trim(),
+    // CEO PHOTO 12 Dec 2026: stored ceoPhoto is empty, so the new
+    // CEO photo applies on home and About. An office-set photo in
+    // /admin still wins.
+    ceoPhoto: (s.ceoPhoto || "").trim() || NEW_CEO_PHOTO,
     socialLinks: socialLinks.length > 0 ? socialLinks : DEFAULT_SOCIAL_LINKS,
     footerAbout: (s.footerAbout || "").trim() || DEFAULT_FOOTER_ABOUT,
     footerCopyright: (s.footerCopyright || "").trim() || DEFAULT_FOOTER_COPYRIGHT,
