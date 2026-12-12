@@ -311,19 +311,29 @@ function cleanHeadings(v: unknown): HomeHeadings {  const d = DEFAULT_HOME_HEADI
 // photo the office set, but a missing photo is filled from the
 // matching seed member, and a stored "CEO" role for team-cheema
 // becomes "Chairman and Chief Executive Officer" (user order 26 Nov
-// 2026). CEO PHOTO 12 Dec 2026: the stored old CEO team photo path
-// is swapped for the new seed CEO photo (user order 12 Dec 2026).
-// Any other stored member (an office customisation) is kept
-// exactly as stored.
+// 2026). PHOTO AND ROLE UPDATE 12 Dec 2026: the stored old CEO and
+// Talha team photo paths are swapped for the new seed photos, and
+// Talha's stored "Director Call Center" role becomes "Director IT
+// & Marketing" (user confirmed 12 Dec 2026). Any other stored
+// member (an office customisation) is kept exactly as stored.
+const REPLACED_TEAM_PHOTOS: Record<string, string> = {
+  "team-cheema": "/img/ceo-team.jpg",
+  "team-talha": "/img/team-talha.jpg",
+};
+const REPLACED_TEAM_ROLES: Record<string, { from: string; to: string }> = {
+  "team-cheema": { from: "CEO", to: "Chairman and Chief Executive Officer" },
+  "team-talha": { from: "Director Call Center", to: "Director IT & Marketing" },
+};
 function mergeTeamWithSeed(stored: TeamMember[], seed: TeamMember[]): TeamMember[] {
   return stored.map((m) => {
     const s = seed.find((x) => x.id === m.id);
     if (!s) return m;
+    const roleSwap = REPLACED_TEAM_ROLES[m.id];
     return {
       ...m,
-      role: m.id === "team-cheema" && m.role.trim() === "CEO" ? "Chairman and Chief Executive Officer" : m.role,
+      role: roleSwap && m.role.trim() === roleSwap.from ? roleSwap.to : m.role,
       photoUrl:
-        m.id === "team-cheema" && m.photoUrl === "/img/ceo-team.jpg"
+        REPLACED_TEAM_PHOTOS[m.id] === m.photoUrl
           ? s.photoUrl
           : m.photoUrl || s.photoUrl,
     };

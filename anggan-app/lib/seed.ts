@@ -99,11 +99,17 @@ export const DEFAULT_ABOUT_STORY =
 // team-talha.jpg and team-taha.jpg, 800x800. The old site also lists
 // Hammad Kiyani, Head Of Construction, who is NOT included: the user
 // named only these 3 for the main team.
+// PHOTO UPDATE 7-12 Dec 2026 (user order): Cheema photo is the new
+// beige-suit photo and Talha photo is the new black-shirt photo,
+// both sent 7 Dec and re-sent 12 Dec, hosted on Cloudinary. The
+// black-shirt photo was first added as a separate Director IT &
+// Marketing member on 7 Dec; the user confirmed 12 Dec it is Talha
+// Mahmood, Director IT & Marketing, so it replaces his photo and
+// role and there is no extra member.
 export const DEFAULT_TEAM: TeamMember[] = [
   { id: "team-cheema", name: "M. Mahmood Cheema", role: "Chairman and Chief Executive Officer", photoUrl: "https://res.cloudinary.com/jnlwr71e/image/upload/v1796667868/ceo-20261207.jpg" },
-  { id: "team-talha", name: "M. Talha Mahmood", role: "Director Call Center", photoUrl: "/img/team-talha.jpg" },
+  { id: "team-talha", name: "M. Talha Mahmood", role: "Director IT & Marketing", photoUrl: "https://res.cloudinary.com/jnlwr71e/image/upload/v1796667871/director-it-marketing-20261207.jpg" },
   { id: "team-taha", name: "M. Taha Mahmood", role: "Head Of Administration", photoUrl: "/img/team-taha.jpg" },
-  { id: "team-it-marketing", name: "", role: "Director IT & Marketing", photoUrl: "https://res.cloudinary.com/jnlwr71e/image/upload/v1796667871/director-it-marketing-20261207.jpg", linkedinUrl: "" },
 ];
 // FULLY EDITABLE DASHBOARD 25 Nov 2026 (user order: the whole website
 // editable from /admin, no developer needed afterwards). Every text,
