@@ -105,10 +105,13 @@ export const DEFAULT_ABOUT_STORY =
 // black-shirt photo was first added as a separate Director IT &
 // Marketing member on 7 Dec; the user confirmed 12 Dec it is Talha
 // Mahmood, Director IT & Marketing, so it replaces his photo and
-// role and there is no extra member.
+// role and there is no extra member. Talha's full-length photo has
+// heavy ceiling headroom and showed only ceiling in the wide team
+// card, so talha-20261212.jpg is cropped to head and upper body
+// (user screenshot 12 Dec, fixed same day).
 export const DEFAULT_TEAM: TeamMember[] = [
   { id: "team-cheema", name: "M. Mahmood Cheema", role: "Chairman and Chief Executive Officer", photoUrl: "https://res.cloudinary.com/jnlwr71e/image/upload/v1796667868/ceo-20261207.jpg" },
-  { id: "team-talha", name: "M. Talha Mahmood", role: "Director IT & Marketing", photoUrl: "https://res.cloudinary.com/jnlwr71e/image/upload/v1796667871/director-it-marketing-20261207.jpg" },
+  { id: "team-talha", name: "M. Talha Mahmood", role: "Director IT & Marketing", photoUrl: "https://res.cloudinary.com/jnlwr71e/image/upload/v1797074422/talha-20261212.jpg" },
   { id: "team-taha", name: "M. Taha Mahmood", role: "Head Of Administration", photoUrl: "/img/team-taha.jpg" },
 ];
 // FULLY EDITABLE DASHBOARD 25 Nov 2026 (user order: the whole website
