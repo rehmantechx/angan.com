@@ -159,9 +159,39 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // the two fixed office accounts in OFFICE_EMAILS can sign in; the
   // route answers the same plain error for any other email, so no
   // password is stored anywhere in the code. When MySQL is not
-  // configured the route answers 503 and this returns the plain
-  // not-connected message. On success the session user (uid is the
-  // users.id value, role from MySQL) is set in context.
+  // configured the route answers 503 and the login falls back to
+  // Firebase Auth, exactly as before Phase 4, so the office login
+  // keeps working on the live Vercel + Firebase site. On MySQL
+  // success the session user (uid is the users.id value, role from
+  // MySQL) is set in context. On Firebase success the auth-state
+  // listener above sets the user and role from Firestore.
+  async function signInEmailFirebase(email: string, password: string): Promise<string | null> {
+    const auth = await getFirebaseAuth();
+    if (!auth) return "Not connected. Please tell the office.";
+    try {
+      const { signInWithEmailAndPassword } = await import("firebase/auth");
+      await signInWithEmailAndPassword(auth, email.trim(), password);
+      return null;
+    } catch (e) {
+      const code = (e as { code?: string }).code || "";
+      if (
+        code === "auth/wrong-password" ||
+        code === "auth/user-not-found" ||
+        code === "auth/invalid-credential" ||
+        code === "auth/invalid-email"
+      ) {
+        return "Wrong email or password.";
+      }
+      if (code === "auth/too-many-requests") {
+        return "Too many tries. Wait a bit and try again.";
+      }
+      if (code === "auth/network-request-failed") {
+        return "Not connected. Please tell the office.";
+      }
+      return "Sign-in failed.";
+    }
+  }
+
   async function signInEmail(email: string, password: string): Promise<string | null> {
     let res: Response;
     try {
@@ -172,7 +202,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         body: JSON.stringify({ email: email.trim(), password }),
       });
     } catch {
-      return "Not connected. Please tell the office.";
+      return signInEmailFirebase(email, password);
     }
     let data: { id?: string; email?: string; name?: string; role?: Role; error?: string } = {};
     try {
@@ -181,7 +211,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       data = {};
     }
     if (!res.ok) {
-      if (res.status === 503) return "Not connected. Please tell the office.";
+      if (res.status === 503) return signInEmailFirebase(email, password);
       if (res.status === 429) return "Too many tries. Wait a bit and try again.";
       if (res.status === 401) return "Wrong email or password.";
       return typeof data.error === "string" && data.error ? data.error : "Sign-in failed.";
