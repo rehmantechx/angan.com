@@ -86,7 +86,7 @@ export const SERVICE_DETAILS: Record<string, ServiceDetails> = {
     included: [
       { title: "One page, one search", text: "Each page targets one real search, for example \"10 Marla house DHA Lahore\" or \"MGH Zamindar File\"." },
       { title: "Your real listings on Google", text: "Every listing gets its own clean page name, its real price, its real size and its real photo." },
-      { title: "Local search", text: "Your office address, phone number and city are on every page, in the page head. Google knows you are in Paragon City, Lahore." },
+      { title: "Local search", text: "Your office address, phone number and city are on every page, in the page head. Google knows you are in DHA Phase 8, Lahore." },
       { title: "Fast pages", text: "Photos resized, no heavy plugins, no WordPress, so pages open fast on a cheap Android phone." },
       { title: "Fixing what is broken", text: "We check your old site for broken links, missing titles and pages Google cannot read, and fix them one by one." },
       { title: "Monthly check, in plain words", text: "Once a month: the searches you now appear for, and how many buyers came from Google, in a short message." },

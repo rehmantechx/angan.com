@@ -24,7 +24,7 @@ export default function ServicesPage() {
       <h1 className="text-3xl font-bold text-navy">Angan Tech</h1>
       <div className="mt-5 rounded-xl bg-navy px-5 py-4 shadow-sm">
         <p className="text-white font-semibold">
-          Angan Tech, Anngan Technologies Pvt. Ltd, Paragon City, Lahore.
+          Angan Tech, Anngan Technologies Pvt. Ltd, 98D, Commercial Broadway, DHA Phase 8, Lahore.
         </p>
         <p className="text-blue-100 text-sm mt-1">
           Websites, marketing and software for property offices and housing projects.

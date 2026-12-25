@@ -59,7 +59,7 @@ export default function ServicePage({ params }: { params: { id: string } }) {
             <h1 className="text-3xl sm:text-4xl font-bold text-white mt-1 leading-tight">{service.name}</h1>
             <p className="text-blue-100 mt-2 leading-relaxed max-w-[62ch]">{d ? d.scope : service.note}</p>
             <p className="text-blue-200 text-sm mt-2">
-              Angan Tech, Anngan Technologies Pvt. Ltd, Paragon City, Lahore.
+              Angan Tech, Anngan Technologies Pvt. Ltd, 98D, Commercial Broadway, DHA Phase 8, Lahore.
             </p>
             <div className="flex gap-2 mt-5 flex-wrap">
               <a href={telHref} className="btn btn-navy">

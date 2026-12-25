@@ -20,7 +20,7 @@ export default function TermsPage() {
   return (
     <div>
       <h1 className="text-3xl font-bold text-navy">Terms and Conditions</h1>
-      <p className="text-gray-600 mt-1">Anngan Technologies Pvt. Ltd, Paragon City, Lahore.</p>
+      <p className="text-gray-600 mt-1">Anngan Technologies Pvt. Ltd, 98D, Commercial Broadway, DHA Phase 8, Lahore.</p>
       <div className="mt-5 grid gap-4 text-base leading-relaxed">
         {content.legalTerms.split(/\n\s*\n/).map((para, i) => (
           <p key={i}>{para.trim()}</p>

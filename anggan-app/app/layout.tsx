@@ -33,7 +33,7 @@ const urduFont = Noto_Nastaliq_Urdu({ subsets: ["arabic"], weight: ["400", "700"
 
 export const metadata: Metadata = {
   title: "Anngan | Homes, Plots and Projects in Pakistan",
-  description: "Real homes, projects and files in Lahore, Karachi, Rawalpindi, Multan and Islamabad. Office: Paragon City, Lahore. Call +92 3008523399.",
+  description: "Real homes, projects and files in Lahore, Karachi, Rawalpindi, Multan and Islamabad. Office: 98D, Commercial Broadway, DHA Phase 8, Lahore. Call +92 3008523399.",
   icons: {
     icon: "/icon.png",
     shortcut: "/favicon.ico",

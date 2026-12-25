@@ -184,7 +184,7 @@ export default function OfficeLoginPage() {
             <Link href="/" className="text-navy font-semibold underline underline-offset-2">Back to anngan.com</Link>
           </p>
         </div>
-        <p className="text-center text-xs text-gray-500 mt-5">Anngan Technologies Pvt Ltd · Paragon City, Lahore</p>
+        <p className="text-center text-xs text-gray-500 mt-5">Anngan Technologies Pvt Ltd · 98D, Commercial Broadway, DHA Phase 8, Lahore</p>
       </div>
     </div>
   );
