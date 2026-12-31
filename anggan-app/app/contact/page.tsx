@@ -33,6 +33,14 @@ export default async function ContactPage() {
   ]);
   const telHref = "tel:+" + settings.phone.replace(/[^0-9]/g, "").replace(/^0+/, "");
   const waHref = "https://wa.me/" + settings.whatsapp.replace(/[^0-9]/g, "");
+  // SALES CONTACT 31 Dec 2026 (owner order): Raja Asim, Director
+  // Sales, sales and trade inquiries, call and WhatsApp on the
+  // same owner-supplied number. Name, role and phone are editable
+  // in /admin, Contact; defaults live in lib/seed.ts.
+  const salesDigits = content.salesContactPhone.replace(/[^0-9]/g, "").replace(/^0+/, "");
+  const salesTelHref = "tel:+" + salesDigits;
+  const salesWaHref = "https://wa.me/" + salesDigits;
+  const salesInitials = content.salesContactName.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
   return (
     <div>
       <h1 className="text-3xl font-bold text-navy">Talk to Anngan</h1>
@@ -65,6 +73,23 @@ export default async function ContactPage() {
           <span className="mt-auto pt-3 flex"><span className="btn btn-navy">Call now</span></span>
         </a>
       </div>
+
+      {content.salesContactName && salesDigits ? (
+        <section aria-label="Sales and trade inquiries" className="border border-gray-200 rounded-xl p-5 bg-white shadow-sm mt-4">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-4">
+            <span className="w-16 h-16 shrink-0 rounded-full bg-gradient-to-br from-navy to-[#0a2e52] border-2 border-[#C9A227] text-white font-bold text-xl flex items-center justify-center" aria-hidden="true">{salesInitials}</span>
+            <div className="min-w-0 flex-1 w-full sm:w-auto">
+              <p className="font-bold text-navy text-lg">{content.salesContactName}</p>
+              <p className="text-sm text-gray-600">{content.salesContactRole}</p>
+              <p className="text-sm text-gray-600 mt-1">Sales and trade inquiries: {content.salesContactPhone}</p>
+            </div>
+            <div className="flex flex-wrap gap-2 w-full sm:w-auto">
+              <a href={salesTelHref} className="btn btn-navy min-h-[48px] inline-flex items-center justify-center flex-1 sm:flex-none">Call {content.salesContactName.split(/\s+/)[0]}</a>
+              <a href={salesWaHref} target="_blank" rel="noopener" className="btn btn-green min-h-[48px] inline-flex items-center justify-center flex-1 sm:flex-none">WhatsApp</a>
+            </div>
+          </div>
+        </section>
+      ) : null}
 
       <div className="grid gap-6 mt-8 lg:grid-cols-2 items-start">
         <div>

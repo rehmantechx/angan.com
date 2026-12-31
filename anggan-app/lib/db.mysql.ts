@@ -210,6 +210,7 @@ const SETTINGS_JSON_COLUMNS = [
   "heroSlides",
   "bannerImages",
   "team",
+  "itTeam",
   "socialLinks",
   "cityCards",
   "homeHeadings",
@@ -633,6 +634,7 @@ function settingsRow(s: OfficeSettings): Record<string, unknown> {
     "aboutStory", "footerAbout", "footerCopyright", "homeMghTitle", "homeMghText",
     "societiesTitle", "societiesIntro", "aboutIntro", "aboutFilesImg", "aboutFilesNote",
     "contactIntro", "legalPrivacy", "legalTerms", "legalDisclaimer",
+    "salesContactName", "salesContactRole", "salesContactPhone",
   ];
   for (const k of scalar) row[k] = s[k] === undefined ? null : s[k];
   for (const k of SETTINGS_JSON_COLUMNS) row[k] = jsonOrNull(s[k]);

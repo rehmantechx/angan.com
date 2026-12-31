@@ -31,7 +31,7 @@ export type TeamMember = { id: string; name: string; role: string; photoUrl?: st
 // admin image fields take a photo URL. Seed defaults below apply
 // until the office saves its own values, so the site works before
 // any edit.
-export type OfficeSettings = { phone: string; whatsapp: string; email: string; address: string; ceo: string; ceoPhoto?: string; heroTitle?: string; heroTagline?: string; heroSlides?: HeroSlide[]; bannerImages?: HeroSlide[]; aboutStory?: string; team?: TeamMember[]; socialLinks?: SocialLink[]; footerAbout?: string; footerCopyright?: string; cityCards?: CityCard[]; homeHeadings?: HomeHeadings; homeMghTitle?: string; homeMghText?: string; homeSocieties?: HomeSocietyChip[]; societies?: SocietyGuide[]; societiesTitle?: string; societiesIntro?: string; aboutIntro?: string; aboutVideos?: AboutVideo[]; aboutFaq?: AboutFaq[]; aboutFilesImg?: string; aboutFilesNote?: string; companies?: CompanyCard[]; contactIntro?: string; legalPrivacy?: string; legalTerms?: string; legalDisclaimer?: string; navHidden?: string[] };
+export type OfficeSettings = { phone: string; whatsapp: string; email: string; address: string; ceo: string; ceoPhoto?: string; heroTitle?: string; heroTagline?: string; heroSlides?: HeroSlide[]; bannerImages?: HeroSlide[]; aboutStory?: string; team?: TeamMember[]; itTeam?: TeamMember[]; salesContactName?: string; salesContactRole?: string; salesContactPhone?: string; socialLinks?: SocialLink[]; footerAbout?: string; footerCopyright?: string; cityCards?: CityCard[]; homeHeadings?: HomeHeadings; homeMghTitle?: string; homeMghText?: string; homeSocieties?: HomeSocietyChip[]; societies?: SocietyGuide[]; societiesTitle?: string; societiesIntro?: string; aboutIntro?: string; aboutVideos?: AboutVideo[]; aboutFaq?: AboutFaq[]; aboutFilesImg?: string; aboutFilesNote?: string; companies?: CompanyCard[]; contactIntro?: string; legalPrivacy?: string; legalTerms?: string; legalDisclaimer?: string; navHidden?: string[] };
 // "details" on Project and Service is the office's own extra text,
 // edited in /admin, shown on the project/service page under the
 // verified facts. The structured facts themselves (service included
@@ -123,7 +123,36 @@ export const DEFAULT_TEAM: TeamMember[] = [
   { id: "team-cheema", name: "M. Mahmood Cheema", role: "Chairman and Chief Executive Officer", photoUrl: "https://res.cloudinary.com/jnlwr71e/image/upload/v1796667868/ceo-20261207.jpg" },
   { id: "team-talha", name: "M. Talha Mahmood", role: "Director IT & Marketing", photoUrl: "https://res.cloudinary.com/jnlwr71e/image/upload/v1797074422/talha-20261212.jpg" },
   { id: "team-taha", name: "M. Taha Mahmood", role: "Head Of Administration", photoUrl: "/img/team-taha.jpg" },
+  // MAIN TEAM ADDITIONS 31 Dec 2026 (owner order): names now,
+  // pictures later. Photo stays empty until the office uploads
+  // the real photo in /admin; the About card shows clean initials
+  // until then. No stock or AI faces, ever.
+  { id: "team-raja-asim", name: "Raja Asim", role: "Director Sales", photoUrl: "" },
+  { id: "team-aqil-mehmood", name: "Aqil Mehmood", role: "General Manager Sales", photoUrl: "" },
 ];
+// IT TEAM 31 Dec 2026 (owner order): a separate sub-team shown
+// below the main team with smaller cards. Names and roles exactly
+// as the owner supplied them. Daud Lashari is IT team only, never
+// main team. Owner correction the same day: Muhammad Haseeb,
+// Manager Coordination, sits in this sub-team under Daud,
+// AbdurRehman and Bilal Shah, not in the main team. His existing
+// member id is kept so any stored record moves with him.
+// Pictures later, initials until the office uploads.
+export const DEFAULT_IT_TEAM: TeamMember[] = [
+  { id: "it-daud-lashari", name: "Daud Lashari", role: "IT Manager", photoUrl: "" },
+  { id: "it-abdurrehman", name: "AbdurRehman", role: "Operational Manager", photoUrl: "" },
+  { id: "it-bilal-shah", name: "Bilal Shah", role: "Technical Director", photoUrl: "" },
+  { id: "team-muhammad-haseeb", name: "Muhammad Haseeb", role: "Manager Coordination", photoUrl: "" },
+];
+// SALES CONTACT 31 Dec 2026 (owner order): Raja Asim, Director
+// Sales, for sales and trade inquiries on the contact page. Call
+// and WhatsApp are the same number, supplied by the owner. The
+// office can change name, role and phone in /admin, Contact.
+export const DEFAULT_SALES_CONTACT = {
+  name: "Raja Asim",
+  role: "Director Sales",
+  phone: "+92 322 8422271",
+};
 // FULLY EDITABLE DASHBOARD 25 Nov 2026 (user order: the whole website
 // editable from /admin, no developer needed afterwards). Every text,
 // link and picture below used to be hard-coded in a page file. It now
@@ -820,5 +849,5 @@ export const SERVICES: Service[] = [
     "page": "angan-tech-corporate-management.html"
   }
 ];
-export const SETTINGS: OfficeSettings = { phone: "+92 3008523399", whatsapp: "923008523399", email: "cheema73@gmail.com", address: "98D, Commercial Broadway, DHA Phase 8, Lahore", ceo: "Muhammad Mahmood Cheema", ceoPhoto: "https://res.cloudinary.com/jnlwr71e/image/upload/v1796667868/ceo-20261207.jpg", socialLinks: DEFAULT_SOCIAL_LINKS, footerAbout: DEFAULT_FOOTER_ABOUT, footerCopyright: DEFAULT_FOOTER_COPYRIGHT, cityCards: DEFAULT_CITY_CARDS, homeHeadings: DEFAULT_HOME_HEADINGS, homeMghTitle: DEFAULT_HOME_MGH_TITLE, homeMghText: DEFAULT_HOME_MGH_TEXT, homeSocieties: DEFAULT_HOME_SOCIETIES, societies: DEFAULT_SOCIETIES, societiesTitle: DEFAULT_SOCIETIES_TITLE, societiesIntro: DEFAULT_SOCIETIES_INTRO, aboutIntro: DEFAULT_ABOUT_INTRO, aboutVideos: DEFAULT_ABOUT_VIDEOS, aboutFaq: DEFAULT_ABOUT_FAQ, aboutFilesImg: DEFAULT_ABOUT_FILES_IMG, aboutFilesNote: DEFAULT_ABOUT_FILES_NOTE, companies: DEFAULT_COMPANIES, contactIntro: DEFAULT_CONTACT_INTRO, legalPrivacy: DEFAULT_LEGAL_PRIVACY, legalTerms: DEFAULT_LEGAL_TERMS, legalDisclaimer: DEFAULT_LEGAL_DISCLAIMER };
+export const SETTINGS: OfficeSettings = { phone: "+92 3008523399", whatsapp: "923008523399", email: "cheema73@gmail.com", address: "98D, Commercial Broadway, DHA Phase 8, Lahore", ceo: "Muhammad Mahmood Cheema", ceoPhoto: "https://res.cloudinary.com/jnlwr71e/image/upload/v1796667868/ceo-20261207.jpg", socialLinks: DEFAULT_SOCIAL_LINKS, footerAbout: DEFAULT_FOOTER_ABOUT, footerCopyright: DEFAULT_FOOTER_COPYRIGHT, cityCards: DEFAULT_CITY_CARDS, homeHeadings: DEFAULT_HOME_HEADINGS, homeMghTitle: DEFAULT_HOME_MGH_TITLE, homeMghText: DEFAULT_HOME_MGH_TEXT, homeSocieties: DEFAULT_HOME_SOCIETIES, societies: DEFAULT_SOCIETIES, societiesTitle: DEFAULT_SOCIETIES_TITLE, societiesIntro: DEFAULT_SOCIETIES_INTRO, aboutIntro: DEFAULT_ABOUT_INTRO, aboutVideos: DEFAULT_ABOUT_VIDEOS, aboutFaq: DEFAULT_ABOUT_FAQ, aboutFilesImg: DEFAULT_ABOUT_FILES_IMG, aboutFilesNote: DEFAULT_ABOUT_FILES_NOTE, companies: DEFAULT_COMPANIES, team: DEFAULT_TEAM, itTeam: DEFAULT_IT_TEAM, salesContactName: DEFAULT_SALES_CONTACT.name, salesContactRole: DEFAULT_SALES_CONTACT.role, salesContactPhone: DEFAULT_SALES_CONTACT.phone, contactIntro: DEFAULT_CONTACT_INTRO, legalPrivacy: DEFAULT_LEGAL_PRIVACY, legalTerms: DEFAULT_LEGAL_TERMS, legalDisclaimer: DEFAULT_LEGAL_DISCLAIMER };
 export const GRAIN_MARKET = { shops: 996, acres: 54, road: "Shujabad Road, Multan", prices: [{ size: "2 Marla", price: "Rs 56 Lac" }, { size: "3 Marla", price: "Rs 84 Lac" }, { size: "4 Marla", price: "Rs 112 Lac" }] };

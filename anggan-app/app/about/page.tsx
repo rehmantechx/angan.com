@@ -5,8 +5,16 @@
 // order 2026-11-25): M. Mahmood Cheema, Chairman and Chief Executive
 // Officer (user order 2026-11-26, not "CEO" only), M. Talha Mahmood
 // Director Call Center, M. Taha Mahmood Head Of Administration, with
-// real photos from the old site. There is no Development Team section
-// on this page: the user asked for it to be removed on 26 Nov 2026.
+// real photos from the old site. TEAM UPDATE 31 Dec 2026 (owner
+// order): main team gains Raja Asim Director Sales and Aqil
+// Mehmood General Manager Sales, names now and pictures later, so
+// their cards show clean initials until the office uploads real
+// photos. A separate IT Team section with smaller cards sits
+// below Our Team: Daud Lashari IT Manager, AbdurRehman
+// Operational Manager, Bilal Shah Technical Director and, by
+// owner correction the same day, Muhammad Haseeb Manager
+// Coordination under them. Daud and Haseeb are IT team only,
+// never main team.
 // The Mangla lake / MGH main project image section and the What We Do
 // section were removed on the client demand of 2026-11-25. The Files
 // card was restored as its own section on 25 Nov 2026: it was removed
@@ -35,6 +43,22 @@ import { TeamMember } from "../../lib/seed";
 
 
 const YOUTUBE_URL = "https://www.youtube.com/channel/UC7lbVe_2Lfw8dzThSaAq6Aw";
+
+// Initials placeholder for a team member whose real photo is not
+// uploaded yet (owner order 31 Dec 2026, pictures later). Clean
+// navy panel with the member initials in a gold ring, same card
+// frame as a photo, so the grid never looks broken. No stock or
+// AI faces.
+function InitialsPanel({ name, className, textClassName }: { name: string; className: string; textClassName: string }) {
+  const initials = name.trim().split(/\s+/).filter((w) => /[A-Za-z]/.test(w[0] || "")).slice(0, 2).map((w) => w.replace(/^[^A-Za-z]+/, "")[0]).join("").toUpperCase();
+  return (
+    <div className={className + " bg-gradient-to-br from-navy to-[#0a2e52] flex items-center justify-center"} role="img" aria-label={name + ", photo coming soon"}>
+      <span className={"rounded-full border-2 border-[#C9A227] text-white font-bold flex items-center justify-center " + textClassName} aria-hidden="true">
+        {initials}
+      </span>
+    </div>
+  );
+}
 
 export default function AboutPage() {
   const [story, setStory] = useState(DEFAULT_SITE_CONTENT.aboutStory);
@@ -132,11 +156,7 @@ export default function AboutPage() {
               {m.photoUrl ? (
                 <FadeImg src={m.photoUrl} alt={m.name} loading="lazy" className="w-full h-56 object-cover object-top" />
               ) : (
-                <div className="w-full h-56 bg-navy flex items-center justify-center">
-                  <span className="text-white text-4xl font-bold" aria-hidden="true">
-                    {m.name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase()}
-                  </span>
-                </div>
+                <InitialsPanel name={m.name} className="w-full h-56" textClassName="w-24 h-24 text-3xl" />
               )}
               <div className="p-4">
                 <h3 className="font-bold text-navy">{m.name}</h3>
@@ -146,6 +166,27 @@ export default function AboutPage() {
           ))}
         </div>
       )}
+
+      {/* IT TEAM 31 Dec 2026 (owner order): separate sub-team
+          below the main team, smaller cards, narrower grid.
+          Pictures later, initials until the office uploads. */}
+      <h2 className="text-xl font-bold text-navy mt-12">IT Team</h2>
+      <p className="text-gray-600 text-sm mt-1 max-w-3xl">The IT team behind the Anngan website.</p>
+      <div className="grid gap-4 mt-4 sm:grid-cols-2 lg:grid-cols-4 max-w-4xl">
+        {content.itTeam.map((m) => (
+          <article key={m.id} className="card border border-gray-200 rounded-xl overflow-hidden bg-white shadow-sm">
+            {m.photoUrl ? (
+              <FadeImg src={m.photoUrl} alt={m.name} loading="lazy" className="w-full h-40 object-cover object-top" />
+            ) : (
+              <InitialsPanel name={m.name} className="w-full h-40" textClassName="w-16 h-16 text-xl" />
+            )}
+            <div className="p-3">
+              <h3 className="font-bold text-navy text-base">{m.name}</h3>
+              {m.role ? <p className="text-sm text-gray-600 mt-1">{m.role}</p> : null}
+            </div>
+          </article>
+        ))}
+      </div>
 
       {/* FILES 25 Nov 2026 (live fail, HEAD 57ecf38): the Files card
           was removed as a side effect of removing What We Do, which

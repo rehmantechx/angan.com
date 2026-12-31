@@ -42,6 +42,8 @@ import {
   DEFAULT_SOCIETIES_INTRO,
   DEFAULT_SOCIETIES_TITLE,
   DEFAULT_TEAM,
+  DEFAULT_IT_TEAM,
+  DEFAULT_SALES_CONTACT,
   SOCIETY_CITY_SLUGS,
   societySlug,
   AboutFaq,
@@ -64,6 +66,10 @@ export type SiteContent = {
   bannerImages: HeroSlide[];
   aboutStory: string;
   team: TeamMember[];
+  itTeam: TeamMember[];
+  salesContactName: string;
+  salesContactRole: string;
+  salesContactPhone: string;
   ceoPhoto: string;
   socialLinks: SocialLink[];
   footerAbout: string;
@@ -112,6 +118,10 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
   bannerImages: DEFAULT_BANNER_IMAGES,
   aboutStory: DEFAULT_ABOUT_STORY,
   team: DEFAULT_TEAM,
+  itTeam: DEFAULT_IT_TEAM,
+  salesContactName: DEFAULT_SALES_CONTACT.name,
+  salesContactRole: DEFAULT_SALES_CONTACT.role,
+  salesContactPhone: DEFAULT_SALES_CONTACT.phone,
   // New CEO photo (12 Dec 2026 order). When the office sets a photo
   // link in /admin, home and About both use that instead.
   ceoPhoto: NEW_CEO_PHOTO,
@@ -357,8 +367,26 @@ const REPLACED_TEAM_ROLES: Record<string, { from: string; to: string }> = {
   "team-cheema": { from: "CEO", to: "Chairman and Chief Executive Officer" },
   "team-talha": { from: "Director Call Center", to: "Director IT & Marketing" },
 };
-function mergeTeamWithSeed(stored: TeamMember[], seed: TeamMember[]): TeamMember[] {
-  return stored.map((m) => {
+// TEAM ADDITIONS 31 Dec 2026 (owner order): the stored team list
+// wins over seed and the merge above only patches members that
+// already exist, so the new main members would never show live.
+// This allowlist appends exactly those seed members when their
+// ids are missing from the stored list, in seed order, after the
+// stored members. Office-edited members are preserved exactly, no
+// blind overwrite, and no other seed member is ever appended. The
+// same allowlist pattern gives the IT team its defaults when a
+// stored IT list is partial. Owner correction the same day:
+// Muhammad Haseeb sits in the IT team under Daud, AbdurRehman and
+// Bilal Shah, so his id is on the IT allowlist, not the main one.
+// If a stored main list already holds his exact id, that stored
+// record is moved to the IT display below instead of showing in
+// the main team. No Firestore write happens here; the next
+// office save in /admin persists the merged lists.
+const APPEND_MAIN_TEAM_IDS = ["team-raja-asim", "team-aqil-mehmood"];
+const APPEND_IT_TEAM_IDS = ["it-daud-lashari", "it-abdurrehman", "it-bilal-shah", "team-muhammad-haseeb"];
+const HASEEB_ID = "team-muhammad-haseeb";
+function mergeTeamWithSeed(stored: TeamMember[], seed: TeamMember[], appendIds: string[] = []): TeamMember[] {
+  const merged = stored.map((m) => {
     const s = seed.find((x) => x.id === m.id);
     if (!s) return m;
     const roleSwap = REPLACED_TEAM_ROLES[m.id];
@@ -371,12 +399,19 @@ function mergeTeamWithSeed(stored: TeamMember[], seed: TeamMember[]): TeamMember
           : m.photoUrl || s.photoUrl,
     };
   });
+  const have = new Set(merged.map((m) => m.id));
+  for (const id of appendIds) {
+    const s = seed.find((x) => x.id === id);
+    if (s && !have.has(id)) merged.push({ ...s });
+  }
+  return merged;
 }
 
 export function siteContentFromSettings(s: OfficeSettings): SiteContent {
   const heroSlides = cleanSlides(s.heroSlides);
   const bannerImages = cleanSlides(s.bannerImages);
   const team = cleanTeam(s.team);
+  const itTeam = cleanTeam(s.itTeam);
   const socialLinks = cleanSocialLinks(s.socialLinks);
   const cityCards = cleanCityCards(s.cityCards);
   const societies = cleanSocieties(s.societies);
@@ -384,6 +419,35 @@ export function siteContentFromSettings(s: OfficeSettings): SiteContent {
   const aboutFaq = cleanFaq(s.aboutFaq);
   const companies = cleanCompanies(s.companies);
   const homeSocieties = cleanHomeSocieties(s.homeSocieties);
+  // HASEEB PLACEMENT 31 Dec 2026 (owner correction): Muhammad
+  // Haseeb belongs to the IT team under Daud, AbdurRehman and
+  // Bilal Shah. A stored main list holding his exact id has that
+  // record moved to the IT display, keeping its stored name, role
+  // and photo; the main display never shows him. Haseeb is placed
+  // directly after Bilal Shah in the IT order.
+  const storedHaseeb = team.find((m) => m.id === HASEEB_ID);
+  const mainStored = team.filter((m) => m.id !== HASEEB_ID);
+  const itSeed = storedHaseeb
+    ? DEFAULT_IT_TEAM.map((m) =>
+        m.id === HASEEB_ID
+          ? { ...m, ...storedHaseeb, name: storedHaseeb.name || m.name, role: storedHaseeb.role || m.role }
+          : m
+      )
+    : DEFAULT_IT_TEAM;
+  const mergedMain =
+    mainStored.length > 0 ? mergeTeamWithSeed(mainStored, DEFAULT_TEAM, APPEND_MAIN_TEAM_IDS) : DEFAULT_TEAM;
+  const mergedIt =
+    itTeam.length > 0 ? mergeTeamWithSeed(itTeam, itSeed, APPEND_IT_TEAM_IDS) : itSeed.map((m) => ({ ...m }));
+  const haseeb = mergedIt.find((m) => m.id === HASEEB_ID);
+  const itWithoutHaseeb = mergedIt.filter((m) => m.id !== HASEEB_ID);
+  const bilalIndex = itWithoutHaseeb.findIndex((m) => m.id === "it-bilal-shah");
+  const orderedIt = haseeb
+    ? [
+        ...itWithoutHaseeb.slice(0, bilalIndex >= 0 ? bilalIndex + 1 : itWithoutHaseeb.length),
+        haseeb,
+        ...itWithoutHaseeb.slice(bilalIndex >= 0 ? bilalIndex + 1 : itWithoutHaseeb.length),
+      ]
+    : itWithoutHaseeb;
   return {
     heroTitle: (s.heroTitle || "").trim() || DEFAULT_HERO_TITLE,
     heroTagline: (s.heroTagline || "").trim() || DEFAULT_HERO_TAGLINE,
@@ -404,7 +468,18 @@ export function siteContentFromSettings(s: OfficeSettings): SiteContent {
     // the main team defaults. Any stored non-empty list wins, with
     // the 26 Nov 2026 team migration applied (photos filled, "CEO"
     // becomes "Chairman and Chief Executive Officer").
-    team: team.length > 0 ? mergeTeamWithSeed(team, DEFAULT_TEAM) : DEFAULT_TEAM,
+    team: mergedMain,
+    // IT TEAM 31 Dec 2026: no stored IT list exists yet, so the
+    // seed defaults show. A stored list wins, with any missing
+    // allowlisted IT member appended, same pattern as main team,
+    // and Haseeb ordered after Bilal Shah as computed above.
+    itTeam: orderedIt,
+    // SALES CONTACT 31 Dec 2026: stored values win when the
+    // office has set them; empty stored fields fall back to the
+    // owner-supplied defaults, exact defaults only.
+    salesContactName: (s.salesContactName || "").trim() || DEFAULT_SALES_CONTACT.name,
+    salesContactRole: (s.salesContactRole || "").trim() || DEFAULT_SALES_CONTACT.role,
+    salesContactPhone: (s.salesContactPhone || "").trim() || DEFAULT_SALES_CONTACT.phone,
     // CEO PHOTO 12 Dec 2026: stored ceoPhoto is empty, so the new
     // CEO photo applies on home and About. An office-set photo in
     // /admin still wins.
@@ -470,6 +545,10 @@ export async function saveSiteContent(c: SiteContent): Promise<void> {
     bannerImages: cleanSlides(c.bannerImages),
     aboutStory: c.aboutStory.trim() || DEFAULT_ABOUT_STORY,
     team: cleanTeam(c.team),
+    itTeam: cleanTeam(c.itTeam),
+    salesContactName: c.salesContactName.trim(),
+    salesContactRole: c.salesContactRole.trim(),
+    salesContactPhone: c.salesContactPhone.trim(),
     ceoPhoto: (c.ceoPhoto || "").trim(),
     socialLinks: cleanSocialLinks(c.socialLinks),
     footerAbout: c.footerAbout.trim() || DEFAULT_FOOTER_ABOUT,

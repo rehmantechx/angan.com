@@ -27,6 +27,12 @@
 -- MySQL were created from a different schema; drop the empty tables and
 -- re-apply this file, then run import.sql.
 -- Safe to run more than once: every table uses CREATE TABLE IF NOT EXISTS.
+-- Existing installs created before 31 Dec 2026 need the team and
+-- sales contact columns added once:
+--   ALTER TABLE settings ADD COLUMN itTeam JSON NULL;
+--   ALTER TABLE settings ADD COLUMN salesContactName VARCHAR(255) NULL;
+--   ALTER TABLE settings ADD COLUMN salesContactRole VARCHAR(255) NULL;
+--   ALTER TABLE settings ADD COLUMN salesContactPhone VARCHAR(32) NULL;
 
 CREATE TABLE IF NOT EXISTS listings (
   id VARCHAR(128) NOT NULL,
@@ -129,6 +135,10 @@ CREATE TABLE IF NOT EXISTS settings (
   bannerImages JSON NULL,
   aboutStory TEXT NULL,
   team JSON NULL,
+  itTeam JSON NULL,
+  salesContactName VARCHAR(255) NULL,
+  salesContactRole VARCHAR(255) NULL,
+  salesContactPhone VARCHAR(32) NULL,
   socialLinks JSON NULL,
   footerAbout TEXT NULL,
   footerCopyright VARCHAR(255) NULL,

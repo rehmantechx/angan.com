@@ -1807,6 +1807,7 @@ function HeroForm({ initial, canEdit, isDemo, onSave }: { initial: SiteContent; 
 function AboutForm({ initial, canEdit, isDemo, onSave }: { initial: SiteContent; canEdit: boolean; isDemo: boolean; onSave: (c: SiteContent) => Promise<boolean> | boolean | Promise<void> | void }) {
   const [story, setStory] = useState(initial.aboutStory);
   const [team, setTeam] = useState<TeamMember[]>(initial.team);
+  const [itTeam, setItTeam] = useState<TeamMember[]>(initial.itTeam);
   const [ceoPhoto, setCeoPhoto] = useState(initial.ceoPhoto);
   const [aboutIntro, setAboutIntro] = useState(initial.aboutIntro);
   const [videos, setVideos] = useState<AboutVideo[]>(initial.aboutVideos);
@@ -1819,6 +1820,7 @@ function AboutForm({ initial, canEdit, isDemo, onSave }: { initial: SiteContent;
     setLoadedFor(initial);
     setStory(initial.aboutStory);
     setTeam(initial.team);
+    setItTeam(initial.itTeam);
     setCeoPhoto(initial.ceoPhoto);
     setAboutIntro(initial.aboutIntro);
     setVideos(initial.aboutVideos);
@@ -1845,8 +1847,8 @@ function AboutForm({ initial, canEdit, isDemo, onSave }: { initial: SiteContent;
       // On a failed save the change was never saved, so put the form
       // back to the saved data: it must never show an unsaved change
       // as if it were saved. Same pattern as CompaniesForm.
-      const ok = await onSave({ ...initial, aboutStory: story.trim(), team: cleanMembers(team), ceoPhoto: ceoPhoto.trim(), aboutIntro: aboutIntro.trim(), aboutVideos: cleanVideos, aboutFaq: cleanFaq, aboutFilesImg: filesImg.trim(), aboutFilesNote: filesNote.trim() });
-      if (ok === false) { setStory(initial.aboutStory); setTeam(initial.team); setCeoPhoto(initial.ceoPhoto); setAboutIntro(initial.aboutIntro); setVideos(initial.aboutVideos); setFaq(initial.aboutFaq); setFilesImg(initial.aboutFilesImg); setFilesNote(initial.aboutFilesNote); }
+      const ok = await onSave({ ...initial, aboutStory: story.trim(), team: cleanMembers(team), itTeam: cleanMembers(itTeam), ceoPhoto: ceoPhoto.trim(), aboutIntro: aboutIntro.trim(), aboutVideos: cleanVideos, aboutFaq: cleanFaq, aboutFilesImg: filesImg.trim(), aboutFilesNote: filesNote.trim() });
+      if (ok === false) { setStory(initial.aboutStory); setTeam(initial.team); setItTeam(initial.itTeam); setCeoPhoto(initial.ceoPhoto); setAboutIntro(initial.aboutIntro); setVideos(initial.aboutVideos); setFaq(initial.aboutFaq); setFilesImg(initial.aboutFilesImg); setFilesNote(initial.aboutFilesNote); }
     } finally {
       setSaving(false);
     }
@@ -1935,6 +1937,32 @@ function AboutForm({ initial, canEdit, isDemo, onSave }: { initial: SiteContent;
         </div>
         {canEdit ? (
           <button type="button" className={btnLine + " mt-2"} onClick={() => setTeam([...team, { id: "team-" + Date.now().toString(36), name: "", role: "", photoUrl: "" }])}>Add a team member</button>
+        ) : null}
+      </div>
+      <div>
+        <p className="font-semibold text-sm">IT Team ({itTeam.length})</p>
+        <p className="text-sm text-gray-600 mt-1">Smaller cards below Our Team on the About page. Photo optional, initials show until a real photo is uploaded.</p>
+        {itTeam.length === 0 ? (
+          <p className="text-sm text-gray-600 mt-2 border border-gray-200 rounded-lg p-3 bg-white">No IT team members yet.</p>
+        ) : null}
+        <div className="grid gap-2 mt-2">
+          {itTeam.map((m, i) => (
+            <div key={m.id} className="grid gap-2 border rounded p-3 sm:grid-cols-[1fr_1fr_1fr_auto] items-end">
+              <label className="text-sm font-semibold">Name
+                <input value={m.name} disabled={!canEdit} onChange={(e) => setItTeam(itTeam.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))} aria-label={"IT team member " + (i + 1) + " name"} className={fieldCls + " mt-1 font-normal"} />
+              </label>
+              <label className="text-sm font-semibold">Role
+                <input value={m.role} disabled={!canEdit} onChange={(e) => setItTeam(itTeam.map((x, j) => (j === i ? { ...x, role: e.target.value } : x)))} aria-label={"IT team member " + (i + 1) + " role"} placeholder="For example IT Manager" className={fieldCls + " mt-1 font-normal"} />
+              </label>
+              <div>
+                <ImageUploadField value={m.photoUrl || ""} onChange={(v) => setItTeam(itTeam.map((x, j) => (j === i ? { ...x, photoUrl: v } : x)))} folder="team" label={"IT team member " + (i + 1) + " photo, optional"} disabled={!canEdit} />
+              </div>
+              <button type="button" disabled={!canEdit} onClick={() => setItTeam(itTeam.filter((_, j) => j !== i))} aria-label="Remove IT team member" className={btnLine + " disabled:opacity-40"}>Remove</button>
+            </div>
+          ))}
+        </div>
+        {canEdit ? (
+          <button type="button" className={btnLine + " mt-2"} onClick={() => setItTeam([...itTeam, { id: "it-" + Date.now().toString(36), name: "", role: "", photoUrl: "" }])}>Add an IT team member</button>
         ) : null}
       </div>
       {canEdit ? <button disabled={saving} className={btnRed + " w-fit disabled:opacity-50"}>{saving ? "Saving..." : "Save About page"}</button> : <p className="text-sm text-gray-600">You can look but not change anything.</p>}
@@ -2309,6 +2337,9 @@ function CompaniesForm({ initial, canEdit, isDemo, onSave }: { initial: SiteCont
 // legal page (address, phone, email) comes from Settings, not here.
 function ContactLegalForm({ initial, canEdit, isDemo, onSave }: { initial: SiteContent; canEdit: boolean; isDemo: boolean; onSave: (c: SiteContent) => Promise<boolean> | boolean | Promise<void> | void }) {
   const [contactIntro, setContactIntro] = useState(initial.contactIntro);
+  const [salesContactName, setSalesContactName] = useState(initial.salesContactName);
+  const [salesContactRole, setSalesContactRole] = useState(initial.salesContactRole);
+  const [salesContactPhone, setSalesContactPhone] = useState(initial.salesContactPhone);
   const [legalPrivacy, setLegalPrivacy] = useState(initial.legalPrivacy);
   const [legalTerms, setLegalTerms] = useState(initial.legalTerms);
   const [legalDisclaimer, setLegalDisclaimer] = useState(initial.legalDisclaimer);
@@ -2317,6 +2348,9 @@ function ContactLegalForm({ initial, canEdit, isDemo, onSave }: { initial: SiteC
   if (loadedFor !== initial) {
     setLoadedFor(initial);
     setContactIntro(initial.contactIntro);
+    setSalesContactName(initial.salesContactName);
+    setSalesContactRole(initial.salesContactRole);
+    setSalesContactPhone(initial.salesContactPhone);
     setLegalPrivacy(initial.legalPrivacy);
     setLegalTerms(initial.legalTerms);
     setLegalDisclaimer(initial.legalDisclaimer);
@@ -2329,8 +2363,8 @@ function ContactLegalForm({ initial, canEdit, isDemo, onSave }: { initial: SiteC
       // On a failed save the change was never saved, so put the form
       // back to the saved data: it must never show an unsaved change
       // as if it were saved. Same pattern as CompaniesForm.
-      const ok = await onSave({ ...initial, contactIntro: contactIntro.trim(), legalPrivacy: legalPrivacy.trim(), legalTerms: legalTerms.trim(), legalDisclaimer: legalDisclaimer.trim() });
-      if (ok === false) { setContactIntro(initial.contactIntro); setLegalPrivacy(initial.legalPrivacy); setLegalTerms(initial.legalTerms); setLegalDisclaimer(initial.legalDisclaimer); }
+      const ok = await onSave({ ...initial, contactIntro: contactIntro.trim(), salesContactName: salesContactName.trim(), salesContactRole: salesContactRole.trim(), salesContactPhone: salesContactPhone.trim(), legalPrivacy: legalPrivacy.trim(), legalTerms: legalTerms.trim(), legalDisclaimer: legalDisclaimer.trim() });
+      if (ok === false) { setContactIntro(initial.contactIntro); setSalesContactName(initial.salesContactName); setSalesContactRole(initial.salesContactRole); setSalesContactPhone(initial.salesContactPhone); setLegalPrivacy(initial.legalPrivacy); setLegalTerms(initial.legalTerms); setLegalDisclaimer(initial.legalDisclaimer); }
     } finally {
       setSaving(false);
     }
@@ -2341,6 +2375,21 @@ function ContactLegalForm({ initial, canEdit, isDemo, onSave }: { initial: SiteC
       <label className="text-sm font-semibold">Contact intro
         <textarea value={contactIntro} disabled={!canEdit} onChange={(e) => setContactIntro(e.target.value)} rows={3} className={fieldCls + " mt-1 font-normal"} />
       </label>
+      <div>
+        <p className="font-semibold text-sm">Sales contact</p>
+        <p className="text-sm text-gray-600 mt-1">Shown on the contact page for sales and trade inquiries. Call and WhatsApp use this one phone number.</p>
+        <div className="grid gap-2 mt-2 sm:grid-cols-3">
+          <label className="text-sm font-semibold">Sales contact name
+            <input value={salesContactName} disabled={!canEdit} onChange={(e) => setSalesContactName(e.target.value)} aria-label="Sales contact name" className={fieldCls + " mt-1 font-normal"} />
+          </label>
+          <label className="text-sm font-semibold">Sales contact role
+            <input value={salesContactRole} disabled={!canEdit} onChange={(e) => setSalesContactRole(e.target.value)} aria-label="Sales contact role" className={fieldCls + " mt-1 font-normal"} />
+          </label>
+          <label className="text-sm font-semibold">Sales contact phone
+            <input value={salesContactPhone} disabled={!canEdit} onChange={(e) => setSalesContactPhone(e.target.value)} aria-label="Sales contact phone" placeholder="For example +92 322 8422271" className={fieldCls + " mt-1 font-normal"} />
+          </label>
+        </div>
+      </div>
       <label className="text-sm font-semibold">Privacy policy text
         <textarea value={legalPrivacy} disabled={!canEdit} onChange={(e) => setLegalPrivacy(e.target.value)} rows={6} className={fieldCls + " mt-1 font-normal"} />
       </label>
