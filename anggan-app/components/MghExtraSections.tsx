@@ -178,18 +178,25 @@ function StepCards({ steps, numbered }: { steps: [string, string][]; numbered?: 
 }
 
 const CLIPS = [
-  { file: "mgh-clip-lake.mp4", poster: "mgh-clip-lake-poster.webp", title: "The lake" },
-  { file: "mgh-clip-entrance.mp4", poster: "mgh-clip-entrance-poster.webp", title: "The entrance" },
-  { file: "mgh-clip-evening-water.mp4", poster: "mgh-clip-evening-water-poster.webp", title: "Evenings by the water" },
-  { file: "mgh-clip-hillside-villas.mp4", poster: "mgh-clip-hillside-villas-poster.webp", title: "Hillside villas" },
-  { file: "mgh-clip-villas-sunset.mp4", poster: "mgh-clip-villas-sunset-poster.webp", title: "Villas at sunset" },
+  { file: "mgh-clip-lake.mp4", marquee: "mgh-clip-lake-marquee.mp4", poster: "mgh-clip-lake-poster.webp", title: "The lake" },
+  { file: "mgh-clip-entrance.mp4", marquee: "mgh-clip-entrance-marquee.mp4", poster: "mgh-clip-entrance-poster.webp", title: "The entrance" },
+  { file: "mgh-clip-evening-water.mp4", marquee: "mgh-clip-evening-water-marquee.mp4", poster: "mgh-clip-evening-water-poster.webp", title: "Evenings by the water" },
+  { file: "mgh-clip-hillside-villas.mp4", marquee: "mgh-clip-hillside-villas-marquee.mp4", poster: "mgh-clip-hillside-villas-poster.webp", title: "Hillside villas" },
+  { file: "mgh-clip-villas-sunset.mp4", marquee: "mgh-clip-villas-sunset-marquee.mp4", poster: "mgh-clip-villas-sunset-poster.webp", title: "Villas at sunset" },
 ];
 
 // Moving clip marquee, owner correction 31 Dec 2026: clips move in
 // rotation and play, like the partner agencies marquee on the home
-// page. The track holds repeated sets of the 5 clips and slides
-// left by exactly half its own width, so clips leaving on the left
-// re-enter on the right with no jump. All clips play muted, looped
+// page. The track holds two identical sets of the 5 clips and
+// slides left by exactly half its own width, so clips leaving on
+// the left re-enter on the right with no jump. Two sets are the
+// minimum seamless count: one set is 1030px wide on phone and
+// 1330px on desktop, wider than the page container at every
+// breakpoint, so the second half always covers the screen.
+// Smoothness fix 31 Dec 2026, owner reported sticking: copies
+// cut from 20 to 10 and the strip plays lighter 360x640 encodes
+// (full view keeps original quality), so the phone decodes about
+// a quarter of the pixels per clip. All clips play muted, looped
 // and inline. Tap opens full view with sound and controls. Motion
 // pauses on hover, touch and focus, clips pause off-screen, and
 // reduced motion stops both. Clean white stage matching the page
@@ -247,23 +254,29 @@ function MghClipMarquee() {
     };
   }, [openIndex]);
 
-  // Four sets make two identical halves, so the -50% slide loops
-  // seamlessly at phone and desktop widths alike.
-  const sets = [0, 1, 2, 3];
+  // Two sets make two identical halves, so the -50% slide loops
+  // seamlessly. Halving the copies halves the simultaneous video
+  // decoders, the main cause of the sticking movement.
+  const sets = [0, 1];
 
   return (
     <>
       <style>{`
         @keyframes mgh-clip-marquee {
-          from { transform: translateX(0); }
-          to { transform: translateX(-50%); }
+          from { transform: translate3d(0, 0, 0); }
+          to { transform: translate3d(-50%, 0, 0); }
         }
         .mgh-clip-marquee-track {
-          animation: mgh-clip-marquee 40s linear infinite;
+          animation: mgh-clip-marquee 20s linear infinite;
           will-change: transform;
+          backface-visibility: hidden;
+        }
+        .mgh-clip-marquee video {
+          transform: translateZ(0);
+          backface-visibility: hidden;
         }
         @media (min-width: 640px) {
-          .mgh-clip-marquee-track { animation-duration: 52s; }
+          .mgh-clip-marquee-track { animation-duration: 26s; }
         }
         .mgh-clip-marquee:hover .mgh-clip-marquee-track,
         .mgh-clip-marquee:focus-within .mgh-clip-marquee-track {
@@ -310,7 +323,7 @@ function MghClipMarquee() {
                       ref={(el) => {
                         videoRefs.current[set * CLIPS.length + i] = el;
                       }}
-                      src={"/img/mgh/" + clip.file}
+                      src={"/img/mgh/" + clip.marquee}
                       poster={"/img/mgh/" + clip.poster}
                       autoPlay
                       muted
