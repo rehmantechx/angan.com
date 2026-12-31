@@ -20,7 +20,7 @@ export type ProjectDetails = {
 export const PROJECT_DETAILS: Record<string, ProjectDetails> = {
   "proj-1": {
     intro:
-      "MGH Pakistan at Mangla is Pakistan's first and biggest natural lake view housing project, on 7KM Mangla Gaddari Road, Mangla Cantt, Jhelum. Anngan is a Platinum partner of the project.",
+      "MGH Pakistan at Mangla is Pakistan's first and biggest natural lake view housing project, on 7 KM Mangla Gaddari Road, Mangla Cantt, Jhelum. Anngan is a Platinum partner of the project.",
     // PICTORIAL GALLERY 26 Nov 2026 (user order): real photos only,
     // in story order, short plain captions. The old night photo,
     // mgh-precinct-02-night.jpg, is a CGI render, not a real photo,
@@ -61,7 +61,7 @@ export const PROJECT_DETAILS: Record<string, ProjectDetails> = {
       { file: "mgh-zamindar-file.jpg", caption: "Zamindar File letter" },
     ],
     facts: [
-      { label: "Location", value: "7KM Mangla Gaddari Road, Mangla Cantt, Jhelum" },
+      { label: "Location", value: "7 KM Mangla Gaddari Road, Mangla Cantt, Jhelum" },
       { label: "Developer office", value: "98D Commercial Broadway, DHA Phase 8, Lahore" },
       { label: "Project phone", value: "0304 1110644" },
       { label: "Precincts", value: "Precincts 01 to 06" },

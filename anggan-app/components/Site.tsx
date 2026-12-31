@@ -137,7 +137,7 @@ const NAV_LINKS: NavItem[] = [
     href: "/companies",
     label: "ANNGAN COMPANIES",
     dropdown: [
-      { href: "/services", label: "Angan Tech" },
+      { href: "/services", label: "Anngan Tech" },
       // NAV-02: the /companies cards carry these ids, verified below.
       { href: "/companies#construction", label: "Anngan Construction" },
       { href: "/companies#marketing", label: "Corporate Angle Marketing" },
@@ -641,7 +641,7 @@ export function Footer({ initialSettings, initialContent }: { initialSettings?: 
               <li><Link href="/about" className="inline-flex items-center min-h-[32px] hover:underline">About Us</Link></li>
               <li><Link href="/contact" className="inline-flex items-center min-h-[32px] hover:underline">Contact Us</Link></li>
               <li><Link href="/companies" className="inline-flex items-center min-h-[32px] hover:underline">Anngan Companies</Link></li>
-              <li><Link href="/services" className="inline-flex items-center min-h-[32px] hover:underline">Angan Tech</Link></li>
+              <li><Link href="/services" className="inline-flex items-center min-h-[32px] hover:underline">Anngan Tech</Link></li>
               <li><Link href="/create-listing" className="inline-flex items-center min-h-[32px] hover:underline">Create a Listing</Link></li>
               {/* PAR-02: legal links, as on the old anngan.com. The
                   secondary phone +92 320 5966 664 is NOT added: the
@@ -694,7 +694,7 @@ export function Footer({ initialSettings, initialContent }: { initialSettings?: 
             costs two link rows, not a heading row plus two link rows. */}
         <div className="mt-4 pt-3 border-t border-white/15">
           <ul className="flex flex-wrap items-center gap-x-5 gap-y-1">
-            <li><span className="font-bold text-white text-base inline-flex items-center min-h-[28px]">Angan Tech services:</span></li>
+            <li><span className="font-bold text-white text-base inline-flex items-center min-h-[28px]">Anngan Tech services:</span></li>
             {services.map((s) => (
               <li key={s.id}>
                 <Link href={`/services/${s.id}`} className="inline-flex items-center min-h-[28px] hover:underline">{s.name}</Link>

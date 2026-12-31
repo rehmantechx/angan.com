@@ -21,10 +21,10 @@ export default function ServicesPage() {
   const waHref = "https://wa.me/" + settings.whatsapp.replace(/[^0-9]/g, "");
   return (
     <div>
-      <h1 className="text-3xl font-bold text-navy">Angan Tech</h1>
+      <h1 className="text-3xl font-bold text-navy">Anngan Tech</h1>
       <div className="mt-5 rounded-xl bg-navy px-5 py-4 shadow-sm">
         <p className="text-white font-semibold">
-          Angan Tech, Anngan Technologies Pvt. Ltd, 98D, Commercial Broadway, DHA Phase 8, Lahore.
+          Anngan Tech, Anngan Technologies Pvt. Ltd, 98D, Commercial Broadway, DHA Phase 8, Lahore.
         </p>
         <p className="text-blue-100 text-sm mt-1">
           Websites, marketing and software for property offices and housing projects.
@@ -37,7 +37,7 @@ export default function ServicesPage() {
               <span className="text-[#DDB78B]"><ServiceIcon id={s.id} size={44} /></span>
               <span className="text-right">
                 <span className="block text-white font-bold text-2xl leading-none">{String(i + 1).padStart(2, "0")}</span>
-                <span className="block text-[11px] font-semibold tracking-widest text-blue-200 uppercase mt-1">Angan Tech</span>
+                <span className="block text-[11px] font-semibold tracking-widest text-blue-200 uppercase mt-1">Anngan Tech</span>
               </span>
             </div>
             <div className="w-10 h-1 bg-anngan ml-5 -mt-0.5" aria-hidden="true" />

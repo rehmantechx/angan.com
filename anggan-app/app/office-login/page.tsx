@@ -109,10 +109,10 @@ export default function OfficeLoginPage() {
           </div>
           <h1 className="text-3xl font-bold mt-8 leading-tight">Anngan office</h1>
           <p className="urdu-tagline urdu-tagline-light text-lg mt-3" lang="ur">بنائے خواب حقیقت</p>
-          <p className="text-white/80 mt-4 leading-relaxed">The office dashboard for Anngan Technologies Pvt Ltd. Manage listings, projects and the whole website in one place, no developer needed.</p>
+          <p className="text-white/80 mt-4 leading-relaxed">The office dashboard for Anngan Technologies Pvt. Ltd. Manage listings, projects and the whole website in one place, no developer needed.</p>
         </div>
         <div className="text-sm text-white/70 space-y-1 border-t border-white/15 pt-5">
-          <p className="font-semibold text-white">Anngan Technologies Pvt Ltd</p>
+          <p className="font-semibold text-white">Anngan Technologies Pvt. Ltd</p>
           <p>98D, Commercial Broadway, DHA Phase 8, Lahore</p>
           <p>Call +92 3008523399 · cheema73@gmail.com</p>
           <p className="pt-2 text-white/50">Office team only. CEO and SEO sign in here.</p>
@@ -184,7 +184,7 @@ export default function OfficeLoginPage() {
             <Link href="/" className="text-navy font-semibold underline underline-offset-2">Back to anngan.com</Link>
           </p>
         </div>
-        <p className="text-center text-xs text-gray-500 mt-5">Anngan Technologies Pvt Ltd · 98D, Commercial Broadway, DHA Phase 8, Lahore</p>
+        <p className="text-center text-xs text-gray-500 mt-5">Anngan Technologies Pvt. Ltd · 98D, Commercial Broadway, DHA Phase 8, Lahore</p>
       </div>
     </div>
   );

@@ -760,7 +760,7 @@ export function HomeClient({ initialContent, initialProjects, initialAgencies, i
             order: remove the old video from the home page). The
             spotlight text uses only verified facts
             from lib/projectDetails.ts: Pakistan's first and biggest
-            natural lake view housing project, 7KM Mangla Gaddari
+            natural lake view housing project, 7 KM Mangla Gaddari
             Road, Mangla Cantt, Jhelum, Anngan is a Platinum partner,
             Zamindar File 10% quota in balloting, Affidavit MGH.
             No ID guessed, no claim invented. The secondary phone is

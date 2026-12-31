@@ -122,7 +122,7 @@ export const DEFAULT_ABOUT_STORY =
 export const DEFAULT_TEAM: TeamMember[] = [
   { id: "team-cheema", name: "M. Mahmood Cheema", role: "Chairman and Chief Executive Officer", photoUrl: "https://res.cloudinary.com/jnlwr71e/image/upload/v1796667868/ceo-20261207.jpg" },
   { id: "team-talha", name: "M. Talha Mahmood", role: "Director IT & Marketing", photoUrl: "https://res.cloudinary.com/jnlwr71e/image/upload/v1797074422/talha-20261212.jpg" },
-  { id: "team-taha", name: "M. Taha Mahmood", role: "Head Of Administration", photoUrl: "/img/team-taha.jpg" },
+  { id: "team-taha", name: "M. Taha Mahmood", role: "Head of Administration", photoUrl: "/img/team-taha.jpg" },
   // MAIN TEAM ADDITIONS 31 Dec 2026 (owner order): names now,
   // pictures later. Photo stays empty until the office uploads
   // the real photo in /admin; the About card shows clean initials
@@ -204,7 +204,7 @@ export const DEFAULT_HOME_SOCIETIES: HomeSocietyChip[] = [
   { name: "MGH Pakistan", img: "mgh-precinct-01.jpg", href: "/projects/proj-1" },
   { name: "Kashmir Modern City", img: "kmc-02-4x3.jpg", href: "/projects/proj-7" },
 ];
-export const DEFAULT_HOME_MGH_TEXT = "MGH Pakistan at Mangla is Pakistan's first and biggest natural lake view housing project, on 7KM Mangla Gaddari Road, Mangla Cantt, Jhelum. Anngan is a Platinum partner of the project.\n\nThe Zamindar File carries a 10% quota in balloting. Affidavit MGH is also available. File rates change with the market, call +92 3008523399 for today's rate.";
+export const DEFAULT_HOME_MGH_TEXT = "MGH Pakistan at Mangla is Pakistan's first and biggest natural lake view housing project, on 7 KM Mangla Gaddari Road, Mangla Cantt, Jhelum. Anngan is a Platinum partner of the project.\n\nThe Zamindar File carries a 10% quota in balloting. Affidavit MGH is also available. File rates change with the market, call +92 3008523399 for today's rate.";
 export const DEFAULT_CITY_CARDS: CityCard[] = [
   { name: "Lahore", landmark: "Badshahi Mosque", img: "city-lahore-badshahi-day.jpg", alt: "Badshahi Mosque, Lahore, in daylight", href: "/properties?city=Lahore", kind: "listings", pos: "object-top" },
   { name: "Islamabad", landmark: "Faisal Mosque", img: "city-islamabad-faisal-day.jpg", alt: "Faisal Mosque, Islamabad, in daylight with Margalla Hills", href: "/properties?city=Islamabad", kind: "listings", pos: "object-top" },
@@ -232,7 +232,7 @@ export const DEFAULT_ABOUT_VIDEOS: AboutVideo[] = [
   { id: "UxOpwyG6YJA", title: "Zamindar File, MGH Pakistan, best property in Pakistan", views: "629 views", date: "4 Feb 2023" },
   { id: "mYdjdXwYbjg", title: "MGH Pakistan Zamindar File, society information", views: "567 views", date: "10 Mar 2023" },
   { id: "JJt819sUedg", title: "CEO Mahmood Cheema clarifies MGH Zamindar File notice", views: "150 views", date: "29 Jun 2024" },
-  { id: "EsdRAgr71bY", title: "CEO Mahmood Cheema visits Al-Ghani Garden Phase 7, full briefing", views: "248 views", date: "31 Jul 2026" },
+  { id: "EsdRAgr71bY", title: "CEO Mahmood Cheema visits Al Ghani Garden Phase 7, full briefing", views: "248 views", date: "31 Jul 2026" },
 ];
 export const DEFAULT_ABOUT_FAQ: AboutFaq[] = [
   { q: "What is MGH Zamindar File?", a: "A file product of MGH Pakistan at Mangla. Call +92 3008523399 for today's rate." },
@@ -243,7 +243,7 @@ export const DEFAULT_ABOUT_FAQ: AboutFaq[] = [
 export const DEFAULT_ABOUT_FILES_IMG = "/img/mgh-zamindar-file.jpg";
 export const DEFAULT_ABOUT_FILES_NOTE = "MGH Zamindar File, Affidavit MGH, Serene Farm Houses. E-STAMP allotment letter. Call for today's file rate.";
 export const DEFAULT_COMPANIES: CompanyCard[] = [
-  { id: "technologies", name: "Angan Tech", desc: "Anngan Technologies Pvt. Ltd, Lahore. Chairman and Chief Executive Officer, Muhammad Mahmood Cheema.", href: "/services", linkLabel: "Open Angan Tech" },
+  { id: "technologies", name: "Anngan Tech", desc: "Anngan Technologies Pvt. Ltd, Lahore. Chairman and Chief Executive Officer, Muhammad Mahmood Cheema.", href: "/services", linkLabel: "Open Anngan Tech" },
   { id: "construction", name: "Anngan Construction", desc: "One of the three Anngan group companies. Ask the office about construction work.", href: "tel:+923008523399", linkLabel: "Ask the team" },
   { id: "marketing", name: "Corporate Angle Marketing", desc: "One of the three Anngan group companies. Ask the office about marketing.", href: "tel:+923008523399", linkLabel: "Ask the team" },
 ];

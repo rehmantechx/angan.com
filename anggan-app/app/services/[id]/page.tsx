@@ -41,7 +41,7 @@ export default function ServicePage({ params }: { params: { id: string } }) {
     <div>
       <p className="text-sm">
         <Link href="/services" className="text-anngan-dark font-semibold">
-          All Angan Tech services
+          All Anngan Tech services
         </Link>
         <span className="text-gray-600"> / {service.name}</span>
       </p>
@@ -54,12 +54,12 @@ export default function ServicePage({ params }: { params: { id: string } }) {
           </span>
           <div className="min-w-0">
             <p className="text-[11px] font-semibold tracking-widest text-blue-200 uppercase">
-              Angan Tech &middot; {num} / 09
+              Anngan Tech &middot; {num} / 09
             </p>
             <h1 className="text-3xl sm:text-4xl font-bold text-white mt-1 leading-tight">{service.name}</h1>
             <p className="text-blue-100 mt-2 leading-relaxed max-w-[62ch]">{d ? d.scope : service.note}</p>
             <p className="text-blue-200 text-sm mt-2">
-              Angan Tech, Anngan Technologies Pvt. Ltd, 98D, Commercial Broadway, DHA Phase 8, Lahore.
+              Anngan Tech, Anngan Technologies Pvt. Ltd, 98D, Commercial Broadway, DHA Phase 8, Lahore.
             </p>
             <div className="flex gap-2 mt-5 flex-wrap">
               <a href={telHref} className="btn btn-navy">
@@ -156,7 +156,7 @@ export default function ServicePage({ params }: { params: { id: string } }) {
 
       <p className="mt-6 text-sm">
         <Link href="/services" className="text-anngan-dark font-semibold underline">
-          Back to all Angan Tech services
+          Back to all Anngan Tech services
         </Link>
         {" | "}
         <Link href="/contact" className="text-anngan-dark font-semibold underline">

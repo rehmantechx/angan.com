@@ -52,7 +52,18 @@ export async function buildDataSummary(): Promise<string> {
   lines.push(
     "Listing cities: Lahore, Rawalpindi, Multan, Karachi, Islamabad. These are the only cities with listings. There are no listings in any other city. Kashmir is not a listing city.",
   );
-  lines.push("City gateway: Lahore, Islamabad, Karachi, Multan.");
+  lines.push(
+    "City gateway: Lahore, Rawalpindi, Islamabad, Karachi, Multan, Mangla, Mirpur. Society guides: MGH Pakistan is under Mangla, Kashmir Modern City is under Mirpur, Bahria Town is under Lahore and Rawalpindi.",
+  );
+  lines.push(
+    "DHA area guide at /dha: DHA Lahore, Karachi, Islamabad-Rawalpindi, Multan, Gujranwala, Bahawalpur, Peshawar and Quetta, with official maps where the authority publishes them. No DHA prices are listed, call the office for today's availability. DHA Lahore Phase 10 and 13 have no official map and are unconfirmed.",
+  );
+  lines.push(
+    "Team: M. Mahmood Cheema Chairman and Chief Executive Officer, M. Talha Mahmood Director IT and Marketing, M. Taha Mahmood Head of Administration, Raja Asim Director Sales, Aqil Mehmood General Manager Sales. IT team: Daud Lashari IT Manager, AbdurRehman Operational Manager, Bilal Shah Technical Director, Muhammad Haseeb Manager Coordination. Sales and trade inquiries: Raja Asim, Director Sales, +92 322 8422271 call and WhatsApp.",
+  );
+  lines.push(
+    "Anngan Tech is the technology services company of Anngan Technologies Pvt. Ltd, services at /services.",
+  );
   lines.push(
     "Create a listing: sign in with Google, add at least 3 photos, write the details. Office login is hidden and is not for visitors.",
   );

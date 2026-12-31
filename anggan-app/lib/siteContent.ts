@@ -318,14 +318,25 @@ export function cleanCompanies(rows: unknown): CompanyCard[] {
   const out: CompanyCard[] = [];
   for (const r of rows) {
     if (!r || typeof r !== "object") continue;
-    const name = String((r as { name?: unknown }).name || "").trim();
-    if (!name) continue;
+    const storedName = String((r as { name?: unknown }).name || "").trim();
+    if (!storedName) continue;
+    // RENAME 31 Dec 2026 (owner order): Angan Tech becomes Anngan
+    // Tech everywhere visitor-visible. Stored companies win over
+    // seed, so the exact old name and link label are migrated
+    // here. Any other office-edited value is preserved exactly.
+    // No Firestore write happens here; the next office save in
+    // /admin persists the renamed card.
+    const name = storedName === "Angan Tech" ? "Anngan Tech" : storedName;
+    const storedLabel = String((r as { linkLabel?: unknown }).linkLabel || "").trim();
     out.push({
       id: String((r as { id?: unknown }).id || "company-" + out.length),
       name,
       desc: String((r as { desc?: unknown }).desc || "").trim(),
       href: String((r as { href?: unknown }).href || "").trim() || "/contact",
-      linkLabel: String((r as { linkLabel?: unknown }).linkLabel || "").trim() || "Contact the office",
+      linkLabel:
+        storedLabel === "Open Angan Tech"
+          ? "Open Anngan Tech"
+          : storedLabel || "Contact the office",
     });
   }
   return out;
@@ -366,6 +377,8 @@ const REPLACED_TEAM_PHOTOS: Record<string, string> = {
 const REPLACED_TEAM_ROLES: Record<string, { from: string; to: string }> = {
   "team-cheema": { from: "CEO", to: "Chairman and Chief Executive Officer" },
   "team-talha": { from: "Director Call Center", to: "Director IT & Marketing" },
+  // Spelling tidy 31 Dec 2026: capital O in stored role.
+  "team-taha": { from: "Head Of Administration", to: "Head of Administration" },
 };
 // TEAM ADDITIONS 31 Dec 2026 (owner order): the stored team list
 // wins over seed and the merge above only patches members that
@@ -490,13 +503,24 @@ export function siteContentFromSettings(s: OfficeSettings): SiteContent {
     cityCards: cityCards.length > 0 ? cityCards : DEFAULT_CITY_CARDS,
     homeHeadings: cleanHeadings(s.homeHeadings),
     homeMghTitle: (s.homeMghTitle || "").trim() || DEFAULT_HOME_MGH_TITLE,
-    homeMghText: (s.homeMghText || "").trim() || DEFAULT_HOME_MGH_TEXT,
+    homeMghText: ((s.homeMghText || "").trim() || DEFAULT_HOME_MGH_TEXT).replace(
+      "7KM Mangla Gaddari",
+      "7 KM Mangla Gaddari"
+    ),
     homeSocieties: homeSocieties.length > 0 ? homeSocieties : DEFAULT_HOME_SOCIETIES,
     societies: societies.length > 0 ? societies : DEFAULT_SOCIETIES,
     societiesTitle: (s.societiesTitle || "").trim() || DEFAULT_SOCIETIES_TITLE,
     societiesIntro: (s.societiesIntro || "").trim() || DEFAULT_SOCIETIES_INTRO,
     aboutIntro: (s.aboutIntro || "").trim() || DEFAULT_ABOUT_INTRO,
-    aboutVideos: aboutVideos.length > 0 ? aboutVideos : DEFAULT_ABOUT_VIDEOS,
+    // Spelling tidy 31 Dec 2026: exact stored video title hyphen.
+    aboutVideos:
+      aboutVideos.length > 0
+        ? aboutVideos.map((v) =>
+            v.title === "CEO Mahmood Cheema visits Al-Ghani Garden Phase 7, full briefing"
+              ? { ...v, title: "CEO Mahmood Cheema visits Al Ghani Garden Phase 7, full briefing" }
+              : v
+          )
+        : DEFAULT_ABOUT_VIDEOS,
     aboutFaq: aboutFaq.length > 0 ? aboutFaq : DEFAULT_ABOUT_FAQ,
     aboutFilesImg: (s.aboutFilesImg || "").trim() || DEFAULT_ABOUT_FILES_IMG,
     aboutFilesNote: (s.aboutFilesNote || "").trim() || DEFAULT_ABOUT_FILES_NOTE,
