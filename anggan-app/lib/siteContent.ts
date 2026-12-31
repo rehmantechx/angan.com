@@ -42,6 +42,8 @@ import {
   DEFAULT_SOCIETIES_INTRO,
   DEFAULT_SOCIETIES_TITLE,
   DEFAULT_TEAM,
+  SOCIETY_CITY_SLUGS,
+  societySlug,
   AboutFaq,
   AboutVideo,
   CityCard,
@@ -193,7 +195,7 @@ export function cleanCityCards(rows: unknown): CityCard[] {
     const img = String((r as { img?: unknown }).img || "").trim();
     if (!name || !img) continue;
     const kind = String((r as { kind?: unknown }).kind || "listings");
-    out.push({
+    const card: CityCard = {
       name,
       landmark: String((r as { landmark?: unknown }).landmark || "").trim(),
       img,
@@ -202,7 +204,22 @@ export function cleanCityCards(rows: unknown): CityCard[] {
       kind: kind === "project" ? "project" : kind === "all" ? "all" : "listings",
       sub: String((r as { sub?: unknown }).sub || "").trim(),
       pos: String((r as { pos?: unknown }).pos || "").trim(),
-    });
+    };
+    // CITY MAPPING FIX 31 Dec 2026 (owner order): the stored home
+    // card labelled "Kashmir" links to Kashmir Modern City, whose
+    // real place is Mirpur. Exact-match migration only: the old
+    // name and project link must both match, and the photo and
+    // landmark swap only when they are still the old defaults, so
+    // an office edit in /admin is never overwritten.
+    if (card.name === "Kashmir" && card.href === "/projects/proj-7") {
+      card.name = "Mirpur";
+      if (card.img === "city-kashmir-neelum.jpg") {
+        card.img = "kmc-01-16x10.jpg";
+        card.alt = "Kashmir Modern City, Mirpur";
+      }
+      if (card.landmark === "Sharda, Neelum Valley") card.landmark = "Kashmir Modern City";
+    }
+    out.push(card);
   }
   return out;
 }
@@ -214,6 +231,21 @@ export function cleanSocieties(rows: unknown): SocietyGuide[] {
     if (!r || typeof r !== "object") continue;
     const name = String((r as { name?: unknown }).name || "").trim();
     if (!name) continue;
+    // CITY MAPPING FIX 31 Dec 2026 (owner order): keep the stored
+    // city list when the office has set one (valid gateway slugs
+    // only). Stored societies saved before this fix have no city
+    // list, so fill it from the matching seed society by exact
+    // name slug: MGH Pakistan gets Mangla, Kashmir Modern City
+    // gets Mirpur, Bahria Town gets Lahore and Rawalpindi. A
+    // society the office added itself keeps exactly what was
+    // stored, never a guessed city.
+    const storedCities = Array.isArray((r as { cities?: unknown }).cities)
+      ? ((r as { cities: unknown[] }).cities
+          .map((c) => String(c || "").trim().toLowerCase())
+          .filter((c) => (SOCIETY_CITY_SLUGS as readonly string[]).includes(c)) as string[])
+      : [];
+    const seedCities =
+      DEFAULT_SOCIETIES.find((s) => societySlug(s.name) === societySlug(name))?.cities || [];
     out.push({
       name,
       note: String((r as { note?: unknown }).note || "").trim(),
@@ -223,6 +255,7 @@ export function cleanSocieties(rows: unknown): SocietyGuide[] {
       caption: String((r as { caption?: unknown }).caption || "").trim() || name,
       contain: Boolean((r as { contain?: unknown }).contain),
       status: ["Available", "Coming Soon", "Sold Out"].includes(String((r as { status?: unknown }).status || "")) ? (String((r as { status?: unknown }).status) as "Available" | "Coming Soon" | "Sold Out") : "Available",
+      cities: storedCities.length > 0 ? storedCities : seedCities,
     });
   }
   return out;

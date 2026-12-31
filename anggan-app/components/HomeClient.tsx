@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { getProjects, getListings, getAgencies } from "../lib/db";
 import { getSiteContent, projectCardSrc, cityCardSrc, DEFAULT_SITE_CONTENT, SiteContent } from "../lib/siteContent";
-import { Project, PROJECTS, LISTINGS, Agency, AGENCIES } from "../lib/seed";
+import { Project, PROJECTS, LISTINGS, Agency, AGENCIES, Listing } from "../lib/seed";
 import { ListingCard } from "../components/ListingCard";
 import { StatusBadge } from "../components/StatusBadge";
 import { ProjectFallback } from "../components/ProjectFallback";
@@ -25,13 +25,13 @@ const HERO_PHOTOS = DEFAULT_SITE_CONTENT.heroSlides;
 // Pictorial city cards: for people who cannot read English, a big
 // photo with the city name on it. Click the picture, go to that
 // city's listings. Counts are counted from the live listings in
-// lib/seed, never typed in by hand. Mangla and Kashmir have no
+// lib/seed, never typed in by hand. Mangla and Mirpur have no
 // listings, only projects, so they link to their real project page
 // and show no listing count. Photos are FAMOUS landmarks, not
 // listing houses: Badshahi Mosque (Lahore), Faisal Mosque
 // (Islamabad), Mazar-e-Quaid (Karachi), Raja Bazaar (Rawalpindi),
-// Shah Rukn-e-Alam (Multan), Mangla Dam (Mangla), Neelum Valley
-// (Kashmir). All real photos from Wikimedia Commons, downloaded
+// Shah Rukn-e-Alam (Multan), Mangla Dam (Mangla), Kashmir Modern
+// City entrance (Mirpur). All real photos from Wikimedia Commons, downloaded
 // into public/img/city-*.jpg, see NOTES in
 // angan-e2e-evidence/famous-city-pics-2026-11-23/ for the source
 // URL of each photo. No AI images, no listing photos.
@@ -42,8 +42,12 @@ const HERO_PHOTOS = DEFAULT_SITE_CONTENT.heroSlides;
 // not object-top, to keep the whole tomb in frame. All other cities
 // keep object-top, their subjects are centred. Photos are FAMOUS
 // landmarks, real photos from Wikimedia Commons, no AI images.
-function cityCount(city: string) {
-  return LISTINGS.filter((l) => l.liveStatus === "live" && l.city === city).length;
+// CITY MAPPING FIX 31 Dec 2026 (owner order): Browse by City counts
+// come from the live listings once the background refresh lands,
+// starting from the seed list on first paint so no count is ever
+// blank or typed in by hand.
+function cityCount(listings: Listing[], city: string) {
+  return listings.filter((l) => l.liveStatus === "live" && l.visible !== false && l.city === city).length;
 }
 
 export function HomeClient({ initialContent, initialProjects, initialAgencies, initialCounts }: { initialContent: SiteContent; initialProjects: Project[]; initialAgencies: Agency[]; initialCounts: { projects: number; listings: number; agencies: number } }) {
@@ -53,6 +57,10 @@ export function HomeClient({ initialContent, initialProjects, initialAgencies, i
   // and the background refresh replaces them only if live data
   // actually differs.
   const [projects, setProjects] = useState<Project[]>(initialProjects);
+  // Live listings for Browse by City counts only. Home still shows
+  // no listing cards. Starts from the seed list, replaced by the
+  // live rows in the background refresh below.
+  const [liveListings, setLiveListings] = useState<Listing[]>(LISTINGS);
 
   // Stats in "Who is Anngan?" are counted from the live data, never
   // typed in: projects, live listings and partner agencies follow
@@ -70,7 +78,7 @@ export function HomeClient({ initialContent, initialProjects, initialAgencies, i
   const [searchCity, setSearchCity] = useState("");
   const [searchBeds, setSearchBeds] = useState("");
   const [searchBudget, setSearchBudget] = useState("");
-  // Cities come only from the live listings, so Mangla and Kashmir,
+  // Cities come only from the live listings, so Mangla and Mirpur,
   // which have projects but no property listings, never appear here.
   const searchCities = Array.from(
     new Set(LISTINGS.filter((l) => l.liveStatus === "live").map((l) => l.city))
@@ -217,7 +225,7 @@ export function HomeClient({ initialContent, initialProjects, initialAgencies, i
     // code change and no redeploy.
     const refresh = () => {
       getProjects().then((rows) => { setCounts((v) => ({ ...v, projects: rows.length })); if (rows.length > 0) setProjects(rows); });
-      getListings().then((rows) => { const n = rows.filter((l) => l.liveStatus === "live" && l.visible !== false).length; setCounts((v) => ({ ...v, listings: n })); }).catch(() => {});
+      getListings().then((rows) => { const n = rows.filter((l) => l.liveStatus === "live" && l.visible !== false).length; setCounts((v) => ({ ...v, listings: n })); if (rows.length > 0) setLiveListings(rows); }).catch(() => {});
       getAgencies().then((rows) => { setCounts((v) => ({ ...v, agencies: rows.length })); if (rows.length > 0) setAgencies(rows); });
       getSiteContent().then((c) => {
         setContent(c);
@@ -461,7 +469,7 @@ export function HomeClient({ initialContent, initialProjects, initialAgencies, i
         <h2 className="text-2xl font-bold text-navy">{content.homeHeadings.browseCities}</h2>
         <div className="grid gap-4 mt-3 grid-cols-2 lg:grid-cols-4">
           {content.cityCards.map((c) => {
-            const n = c.kind === "listings" ? cityCount(c.name) : c.kind === "all" ? LISTINGS.filter((l) => l.liveStatus === "live").length : 0;
+            const n = c.kind === "listings" ? cityCount(liveListings, c.name) : c.kind === "all" ? liveListings.filter((l) => l.liveStatus === "live" && l.visible !== false).length : 0;
             return (
               <Link key={c.name} href={c.href} className="card relative block rounded-lg overflow-hidden shadow-[0_2px_14px_rgba(0,66,116,0.10)] focus:outline-none focus:ring-2 focus:ring-anngan aspect-[4/3] bg-navy" aria-label={c.kind === "project" ? `${c.name}, ${c.landmark}, ${c.sub}, ${c.sub === "Kashmir Modern City" ? "view project" : "open project"}` : c.landmark ? `${c.name}, ${c.landmark}, ${n} ${n === 1 ? "home" : "homes"}, see listings` : `${c.name}, ${n} ${n === 1 ? "home" : "homes"}, see listings`}>
                 {/* FAMOUS PLACES 25 Nov 2026 (user order 00:34 PKT):

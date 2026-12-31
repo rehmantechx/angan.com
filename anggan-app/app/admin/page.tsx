@@ -39,7 +39,7 @@ import {
   OfficeUser,
 } from "../../lib/db";
 import { getSiteContent, saveSiteContent, SiteContent, DEFAULT_SITE_CONTENT, NAV_TOGGLE_LABELS } from "../../lib/siteContent";
-import { Listing, Project, ProjectStatus, Blog, Agency, Service, Enquiry, OfficeSettings, HeroSlide, TeamMember, SocialLink, CityCard, SocietyGuide, CompanyCard, AboutVideo, AboutFaq, HomeSocietyChip } from "../../lib/seed";
+import { Listing, Project, ProjectStatus, Blog, Agency, Service, Enquiry, OfficeSettings, HeroSlide, TeamMember, SocialLink, CityCard, SocietyGuide, CompanyCard, AboutVideo, AboutFaq, HomeSocietyChip, SOCIETY_CITY_SLUGS } from "../../lib/seed";
 import { ImageUploadField } from "../../components/ImageUploadField";
 import { isValidPakPhone } from "../../components/EnquiryForm";
 import { uploadConfigured } from "../../lib/upload";
@@ -80,6 +80,17 @@ const TAB_GROUPS: { label: string; tabs: Tab[] }[] = [
 ];
 
 const PROJECT_STATUSES: ProjectStatus[] = ["Available", "Coming Soon", "Sold Out"];
+// CITY MAPPING FIX 31 Dec 2026 (owner order): the city pages a
+// society guide belongs to. Labels match lib/cityGateway.ts.
+const SOCIETY_CITY_LABELS: Record<string, string> = {
+  lahore: "Lahore",
+  rawalpindi: "Rawalpindi",
+  islamabad: "Islamabad",
+  karachi: "Karachi",
+  multan: "Multan",
+  mangla: "Mangla",
+  mirpur: "Mirpur",
+};
 
 // PLAIN WORDS, 29 Nov 2026: where a card, chip or button goes is a
 // choice list, never a typed page address. The office picks plain
@@ -2160,7 +2171,7 @@ function SocietiesForm({ initial, canEdit, isDemo, onSave }: { initial: SiteCont
     e.preventDefault();
     if (saving || isDemo) return;
     setSaving(true);
-    const clean = guides.filter((g) => g.name.trim() && g.img.trim()).map((g) => ({ name: g.name.trim(), note: g.note.trim(), href: g.href.trim() || "/properties", label: g.label.trim() || "Open", img: g.img.trim(), caption: g.caption.trim(), contain: !!g.contain, status: (PROJECT_STATUSES.includes(g.status as ProjectStatus) ? g.status : "Available") as ProjectStatus }));
+    const clean = guides.filter((g) => g.name.trim() && g.img.trim()).map((g) => ({ name: g.name.trim(), note: g.note.trim(), href: g.href.trim() || "/properties", label: g.label.trim() || "Open", img: g.img.trim(), caption: g.caption.trim(), contain: !!g.contain, status: (PROJECT_STATUSES.includes(g.status as ProjectStatus) ? g.status : "Available") as ProjectStatus, cities: (g.cities || []).filter((c) => (SOCIETY_CITY_SLUGS as readonly string[]).includes(c)) }));
     try {
       // On a failed save the change was never saved, so put the form
       // back to the saved data: it must never show an unsaved change
@@ -2193,6 +2204,24 @@ function SocietiesForm({ initial, canEdit, isDemo, onSave }: { initial: SiteCont
                   {PROJECT_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
                 </select>
               </label>
+              <fieldset className="sm:col-span-2">
+                <legend className="text-sm font-semibold">City pages it shows on</legend>
+                <div className="flex flex-wrap gap-x-4 gap-y-2 mt-1">
+                  {SOCIETY_CITY_SLUGS.map((slug) => (
+                    <label key={slug} className="text-sm flex items-center gap-1.5">
+                      <input
+                        type="checkbox"
+                        checked={(g.cities || []).includes(slug)}
+                        disabled={!canEdit}
+                        onChange={(e) => setGuides(guides.map((x, j) => (j === i ? { ...x, cities: e.target.checked ? [...(x.cities || []), slug] : (x.cities || []).filter((c) => c !== slug) } : x)))}
+                        aria-label={"Society " + (i + 1) + " city " + SOCIETY_CITY_LABELS[slug]}
+                        className="w-5 h-5"
+                      />
+                      {SOCIETY_CITY_LABELS[slug]}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
               <DestinationSelect value={g.href} onChange={(v) => setGuides(guides.map((x, j) => (j === i ? { ...x, href: v } : x)))} choices={PAGE_CHOICES} label="Page it opens" disabled={!canEdit} />
               <label className="text-sm font-semibold sm:col-span-2">Short description
                 <input value={g.note} disabled={!canEdit} onChange={(e) => setGuides(guides.map((x, j) => (j === i ? { ...x, note: e.target.value } : x)))} aria-label={"Society " + (i + 1) + " description"} className={fieldCls + " mt-1 font-normal"} />
@@ -2213,7 +2242,7 @@ function SocietiesForm({ initial, canEdit, isDemo, onSave }: { initial: SiteCont
             </div>
           ))}
         </div>
-        {canEdit ? <button type="button" className={btnLine + " mt-2"} onClick={() => setGuides([...guides, { name: "", note: "", href: "/properties", label: "Open", img: "", caption: "", contain: false }])}>Add a society</button> : null}
+        {canEdit ? <button type="button" className={btnLine + " mt-2"} onClick={() => setGuides([...guides, { name: "", note: "", href: "/properties", label: "Open", img: "", caption: "", contain: false, cities: [] }])}>Add a society</button> : null}
       </div>
       {canEdit ? <button disabled={saving} className={btnRed + " w-fit disabled:opacity-50"}>{saving ? "Saving..." : "Save societies"}</button> : <p className="text-sm text-gray-600">You can look but not change anything.</p>}
     </form>

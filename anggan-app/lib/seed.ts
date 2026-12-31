@@ -124,7 +124,13 @@ export const DEFAULT_TEAM: TeamMember[] = [
 // only where the words and pictures come from.
 export type SocialLink = { label: string; href: string };
 export type CityCard = { name: string; landmark: string; img: string; alt: string; href: string; kind: "listings" | "project" | "all"; sub?: string; pos?: string };
-export type SocietyGuide = { name: string; note: string; href: string; label: string; img: string; caption: string; contain: boolean; status?: ProjectStatus };
+// CITY MAPPING FIX 31 Dec 2026 (owner order): every society guide
+// carries the gateway city slugs it belongs to, so MGH Pakistan
+// shows only under Mangla and Kashmir Modern City only under
+// Mirpur, never under Lahore. Bahria Town belongs to both Lahore
+// and Rawalpindi. Slugs match lib/cityGateway.ts.
+export const SOCIETY_CITY_SLUGS = ["lahore", "rawalpindi", "islamabad", "karachi", "multan", "mangla", "mirpur"] as const;
+export type SocietyGuide = { name: string; note: string; href: string; label: string; img: string; caption: string; contain: boolean; status?: ProjectStatus; cities?: string[] };
 
 // Society guide page address, from the society name: "DHA Lahore"
 // becomes "dha-lahore", "MGH Pakistan, Mangla" becomes
@@ -167,18 +173,18 @@ export const DEFAULT_CITY_CARDS: CityCard[] = [
   { name: "Rawalpindi", landmark: "Raja Bazaar", img: "city-rawalpindi-raja-bazaar-aerial.jpg", alt: "Raja Bazaar, Rawalpindi, wide rooftop view over the bazaar, mosque minaret and dome", href: "/properties?city=Rawalpindi", kind: "listings", pos: "object-top" },
   { name: "Multan", landmark: "Shah Rukn-e-Alam", img: "city-multan-shah-rukn-sky.jpg", alt: "Tomb of Shah Rukn-e-Alam, Multan", href: "/properties?city=Multan", kind: "listings", pos: "object-left-top" },
   { name: "Mangla", landmark: "Mangla Dam", img: "city-mangla-dam.jpg", alt: "Mangla Dam, seen from Ramkot Fort", href: "/projects/proj-1", kind: "project", sub: "MGH Pakistan", pos: "object-top" },
-  { name: "Kashmir", landmark: "Sharda, Neelum Valley", img: "city-kashmir-neelum.jpg", alt: "Sharda, Neelum Valley, Kashmir", href: "/projects/proj-7", kind: "project", sub: "Kashmir Modern City", pos: "object-top" },
+  { name: "Mirpur", landmark: "Kashmir Modern City", img: "kmc-01-16x10.jpg", alt: "Kashmir Modern City, Mirpur", href: "/projects/proj-7", kind: "project", sub: "Kashmir Modern City", pos: "object-top" },
   { name: "All cities", landmark: "", img: "city-all-cities-collage.jpg", alt: "All cities in daylight: Badshahi Mosque Lahore, Faisal Mosque Islamabad, Mazar-e-Quaid Karachi, Shah Rukn-e-Alam Multan", href: "/properties", kind: "all", sub: "12 homes", pos: "object-top" },
 ];
 export const DEFAULT_SOCIETIES_TITLE = "Societies guide";
 export const DEFAULT_SOCIETIES_INTRO = "Guides for the societies Anngan covers.";
 export const DEFAULT_SOCIETIES: SocietyGuide[] = [
-  { name: "MGH Pakistan, Mangla", note: "Precincts 01 to 06 on Mangla Gaddari Road, Mangla Cantt, Jhelum.", href: "/societies/mgh-pakistan-mangla", label: "Open guide", img: "mgh-lake-aerial.jpg", caption: "Mangla Lake, MGH Pakistan", contain: false, status: "Available" },
-  { name: "Al-Kabir Town, Lahore", note: "Al-Kabir Town is a housing project on Main Raiwind Road, Lahore.", href: "/societies/al-kabir-town-lahore", label: "Open guide", img: "chinatown-bahria-sky.jpg", caption: "Bahria Sky, where China Town is located", contain: false, status: "Available" },
-  { name: "Paragon City, Lahore", note: "A housing society on Barki Road, Lahore Cantt.", href: "/societies/paragon-city-lahore", label: "Open guide", img: "", caption: "Paragon City, Lahore", contain: false, status: "Available" },
-  { name: "DHA Lahore", note: "10 Marla houses and 1 Kanal houses in the real listings on this site.", href: "/societies/dha-lahore", label: "Open guide", img: "lst-dha-stunning.jpg", caption: "House in DHA Lahore", contain: false, status: "Available" },
-  { name: "Bahria Town, Lahore and Rawalpindi", note: "Houses for sale and rent in Bahria Town on this site.", href: "/societies/bahria-town-lahore-and-rawalpindi", label: "Open guide", img: "bahria-eiffel.jpg", caption: "Eiffel Tower, Bahria Town, Lahore", contain: false, status: "Available" },
-  { name: "Kashmir Modern City, Mirpur", note: "Sold Out. Developer Al-Baari. Soft launch at Mirpur, 21 Dec 2022.", href: "/societies/kashmir-modern-city-mirpur", label: "Open guide", img: "kmc-01-16x10.jpg", caption: "Kashmir Modern City, Mirpur", contain: false, status: "Sold Out" },
+  { name: "MGH Pakistan, Mangla", note: "Precincts 01 to 06 on Mangla Gaddari Road, Mangla Cantt, Jhelum.", href: "/societies/mgh-pakistan-mangla", label: "Open guide", img: "mgh-lake-aerial.jpg", caption: "Mangla Lake, MGH Pakistan", contain: false, status: "Available", cities: ["mangla"] },
+  { name: "Al-Kabir Town, Lahore", note: "Al-Kabir Town is a housing project on Main Raiwind Road, Lahore.", href: "/societies/al-kabir-town-lahore", label: "Open guide", img: "chinatown-bahria-sky.jpg", caption: "Bahria Sky, where China Town is located", contain: false, status: "Available", cities: ["lahore"] },
+  { name: "Paragon City, Lahore", note: "A housing society on Barki Road, Lahore Cantt.", href: "/societies/paragon-city-lahore", label: "Open guide", img: "", caption: "Paragon City, Lahore", contain: false, status: "Available", cities: ["lahore"] },
+  { name: "DHA Lahore", note: "10 Marla houses and 1 Kanal houses in the real listings on this site.", href: "/societies/dha-lahore", label: "Open guide", img: "lst-dha-stunning.jpg", caption: "House in DHA Lahore", contain: false, status: "Available", cities: ["lahore"] },
+  { name: "Bahria Town, Lahore and Rawalpindi", note: "Houses for sale and rent in Bahria Town on this site.", href: "/societies/bahria-town-lahore-and-rawalpindi", label: "Open guide", img: "bahria-eiffel.jpg", caption: "Eiffel Tower, Bahria Town, Lahore", contain: false, status: "Available", cities: ["lahore", "rawalpindi"] },
+  { name: "Kashmir Modern City, Mirpur", note: "Sold Out. Developer Al-Baari. Soft launch at Mirpur, 21 Dec 2022.", href: "/societies/kashmir-modern-city-mirpur", label: "Open guide", img: "kmc-01-16x10.jpg", caption: "Kashmir Modern City, Mirpur", contain: false, status: "Sold Out", cities: ["mirpur"] },
 ];
 export const DEFAULT_ABOUT_INTRO = "Pakistan's most trusted real estate service provider.";
 export const DEFAULT_ABOUT_VIDEOS: AboutVideo[] = [

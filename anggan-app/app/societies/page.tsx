@@ -1,8 +1,10 @@
 // Societies guide landing page, rebuilt 7 Dec 2026 (user order):
 // a visual city gateway like the old WordPress societies guide.
 // One section only: the heading "Discover Popular Locations", the
-// sub-line "Explore Societies For Living", and a 2x2 grid of four
-// large landmark photos. The city name is huge bold red capitals as
+// sub-line "Explore Societies For Living", and a grid of large
+// landmark photos, one per city (seven cities since the 31 Dec
+// 2026 city mapping fix: Lahore, Rawalpindi, Islamabad, Karachi,
+// Multan, Mangla, Mirpur). The city name is huge bold red capitals as
 // HTML text on the photo, never baked into the image. Clicking a
 // city opens its city page (/societies/city/[city]). Almost no text
 // on this page, by design: it feels like choosing a destination.
