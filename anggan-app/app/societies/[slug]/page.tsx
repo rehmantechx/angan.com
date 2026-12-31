@@ -243,6 +243,18 @@ export default async function SocietyGuidePage({ params }: { params: { slug: str
           ) : null}
         </section>
       ) : null}
+      {params.slug === "dha-lahore" ? (
+        <div className="border border-gray-200 rounded-lg p-4 bg-white shadow-sm mt-6">
+          <h2 className="font-bold text-navy text-lg">DHA Lahore official maps</h2>
+          <p className="text-sm text-gray-600 mt-1">
+            Phase I to IX, Rahbar and EME maps, plus every other DHA city, are in our DHA area guide.
+          </p>
+          <div className="flex gap-2 mt-3 flex-wrap">
+            <Link href="/dha/lahore" className="btn btn-red">See DHA Lahore maps</Link>
+            <Link href="/dha" className="btn btn-outline-navy">All DHA cities</Link>
+          </div>
+        </div>
+      ) : null}
       <div className="border border-gray-200 rounded-lg p-4 bg-white shadow-sm mt-6">
         <h2 className="font-bold text-navy text-lg">Talk to the office about {g.name}</h2>
         <div className="flex gap-2 mt-3 flex-wrap">

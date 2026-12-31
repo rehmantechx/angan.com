@@ -7,7 +7,17 @@
 // which is not among the 12 real listings and is not included here.
 export type Listing = { id: string; title: string; price: string; n: number; beds: number; baths: number; size: string; city: string; loc: string; type: string; status: "sale" | "rent" | "Sold out"; img: string; photos?: string[]; badge: string; url: string; liveStatus: "live" | "pending" | "hidden"; visible: boolean; createdAt: string; submittedBy?: string; metaTitle?: string; metaDescription?: string; slug?: string };
 export type ProjectStatus = "Available" | "Coming Soon" | "Sold Out";
-export type Project = { id: string; name: string; loc: string; city: string; page: string; img: string; note: string; cardImg?: string; status?: ProjectStatus; details?: string; order?: number; metaTitle?: string; metaDescription?: string; slug?: string };
+export type Project = { id: string; name: string; loc: string; city: string; page: string; img: string; note: string; cardImg?: string; status?: ProjectStatus; category?: string; details?: string; order?: number; metaTitle?: string; metaDescription?: string; slug?: string };
+// Project category, added 31 Dec 2026: Pak China Grain Market is a
+// commercial project (996 shops), so its card and page carry a
+// Commercial badge. Stored Firestore rows predate the field, so the
+// known commercial project id is the fallback and the badge shows
+// either way. No other project is labelled without office data.
+export function projectCategory(p: Project): string | undefined {
+  if (p.category) return p.category;
+  if (p.id === "proj-6") return "Commercial";
+  return undefined;
+}
 export type Blog = { id: string; date: string; title: string; url: string; coverImg?: string; body?: string; metaTitle?: string; metaDescription?: string; slug?: string };
 export type Agency = { id: string; name: string; logo: string; logoUrl?: string; link?: string; order?: number };
 export type Service = { id: string; name: string; note: string; page: string; details?: string; order?: number };
@@ -526,6 +536,7 @@ export const PROJECTS: Project[] = [
     "page": "project-grain.html",
     "img": "",
     "status": "Sold Out",
+    "category": "Commercial",
     "note": "54 acres, Shujabad Road, Multan. 996 shops."
   },
   {

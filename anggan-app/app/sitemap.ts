@@ -10,6 +10,7 @@ import type { MetadataRoute } from "next";
 import { getBlogs, getProjects, getPublicListings, getServices } from "../lib/db";
 import { DEFAULT_SOCIETIES } from "../lib/seed";
 import { GATEWAY_CITIES } from "../lib/cityGateway";
+import { DHA_AUTHORITIES } from "../lib/dha";
 
 export const revalidate = 3600;
 
@@ -27,6 +28,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: BASE + "/projects", changeFrequency: "daily", priority: 0.9 },
     { url: BASE + "/properties", changeFrequency: "daily", priority: 0.9 },
     { url: BASE + "/societies", changeFrequency: "weekly", priority: 0.9 },
+    { url: BASE + "/dha", changeFrequency: "weekly", priority: 0.9 },
     { url: BASE + "/about", changeFrequency: "monthly", priority: 0.7 },
     { url: BASE + "/gallery", changeFrequency: "weekly", priority: 0.7 },
     { url: BASE + "/blogs", changeFrequency: "weekly", priority: 0.7 },
@@ -50,6 +52,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   for (const society of DEFAULT_SOCIETIES) {
     entries.push({
       url: BASE + society.href,
+      changeFrequency: "weekly",
+      priority: 0.8,
+    });
+  }
+  for (const authority of DHA_AUTHORITIES) {
+    entries.push({
+      url: BASE + "/dha/" + authority.slug,
       changeFrequency: "weekly",
       priority: 0.8,
     });

@@ -9,7 +9,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { PROJECTS, GRAIN_MARKET, Project } from "../../../lib/seed";
+import { PROJECTS, GRAIN_MARKET, Project, projectCategory } from "../../../lib/seed";
 import { resolveProject, getSettings, normalizeSlug } from "../../../lib/db";
 import { projectCardSrc } from "../../../lib/siteContent";
 import { SETTINGS, OfficeSettings } from "../../../lib/seed";
@@ -18,7 +18,7 @@ import { EnquiryForm } from "../../../components/EnquiryForm";
 import { ProjectFallback } from "../../../components/ProjectFallback";
 import { ProjectGallery } from "../../../components/ProjectGallery";
 import { GalleryLightbox } from "../../../components/Lightbox";
-import { StatusBadge } from "../../../components/StatusBadge";
+import { StatusBadge, CategoryBadge } from "../../../components/StatusBadge";
 import { Reveal } from "../../../components/Reveal";
 import { MghBlockA, MghBlockB } from "../../../components/MghExtraSections";
 
@@ -106,7 +106,7 @@ export function ProjectDetail({ id, initialProject }: { id: string; initialProje
           </Link>
           <span className="text-gray-600"> / {p.name}</span>
         </p>
-        <h1 className="text-3xl font-bold text-navy mt-2">{p.name} <StatusBadge status={p.status} big /></h1>
+        <h1 className="text-3xl font-bold text-navy mt-2">{p.name} <StatusBadge status={p.status} big /> <CategoryBadge category={projectCategory(p)} big /></h1>
         <p className="text-gray-600 mt-1">
           {p.loc && p.loc !== p.city ? `${p.loc}, ${p.city}` : p.city}
         </p>

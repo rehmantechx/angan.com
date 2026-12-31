@@ -88,7 +88,17 @@ function buildProjectDropdown(projects: Project[]): NavGroup[] {
     if (p.id === "proj-1" || p.id === "proj-3" || p.city === "Lahore") continue;
     out.push({ href: "/projects/" + p.id, label: navProjectLabel(p) });
   }
-  out.push({ href: "/properties?type=Commercial", label: "Commercial" });
+  // COMMERCIAL FIX 31 Dec 2026 (owner order): this entry used to
+  // point at /properties?type=Commercial, an empty type with zero
+  // listings. It now opens the real commercial project, Pak China
+  // Grain Market in Multan. DHA AREA GUIDE sits in this dropdown
+  // too: the top bar already carries 11 items plus Create Listing,
+  // and a 12th top-level item pushed items off the right edge
+  // before, so the hub is linked here, in the footer, on the
+  // societies gateway, on the projects page and from the DHA
+  // Lahore guide instead of breaking the bar.
+  out.push({ href: "/projects/proj-6", label: "Commercial" });
+  out.push({ href: "/dha", label: "DHA Area Guide" });
   return out;
 }
 
@@ -659,6 +669,7 @@ export function Footer({ initialSettings, initialContent }: { initialSettings?: 
                             <li><Link href="/properties" className="inline-flex items-center min-h-[32px] hover:underline">Properties</Link></li>
               <li><Link href="/projects" className="inline-flex items-center min-h-[32px] hover:underline">Projects</Link></li>
               <li><Link href="/societies" className="inline-flex items-center min-h-[32px] hover:underline">Societies Guide</Link></li>
+              <li><Link href="/dha" className="inline-flex items-center min-h-[32px] hover:underline">DHA Area Guide</Link></li>
               <li><Link href="/tools" className="inline-flex items-center min-h-[32px] hover:underline">Property Tools</Link></li>
               <li><Link href="/" className="inline-flex items-center min-h-[32px] hover:underline">anngan.com</Link></li>
             </ul>

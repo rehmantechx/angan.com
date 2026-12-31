@@ -33,3 +33,15 @@ export function StatusBadge({ status, big = false, showAvailable = false }: { st
   }
   return null;
 }
+
+// Category badge, added 31 Dec 2026: labels what kind of project
+// this is (today only Commercial, for Pak China Grain Market). It
+// says nothing about availability, so it never reads as a promise.
+export function CategoryBadge({ category, big = false }: { category: string | undefined; big?: boolean }) {
+  if (!category) return null;
+  return (
+    <span className={"inline-flex items-center rounded font-extrabold tracking-wide bg-navy text-white shadow uppercase " + (big ? "px-3 py-1.5 text-sm" : "px-2 py-0.5 text-xs")}>
+      {category}
+    </span>
+  );
+}

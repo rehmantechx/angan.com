@@ -5,9 +5,9 @@ import Link from "next/link";
 import { getProjects, getSettings } from "../../lib/db";
 import { SETTINGS, OfficeSettings } from "../../lib/seed";
 import { projectCardSrc } from "../../lib/siteContent";
-import { Project, PROJECTS } from "../../lib/seed";
+import { Project, PROJECTS, projectCategory } from "../../lib/seed";
 import { ProjectFallback } from "../../components/ProjectFallback";
-import { StatusBadge } from "../../components/StatusBadge";
+import { StatusBadge, CategoryBadge } from "../../components/StatusBadge";
 
 export default function ProjectsPage() {
   const [projects, setProjects] = useState<Project[]>(PROJECTS);
@@ -49,7 +49,8 @@ export default function ProjectsPage() {
                 <Link href={`/projects/${p.id}`} className="text-navy hover:text-anngan-dark">
                   {p.name}
                 </Link>{" "}
-                <StatusBadge status={p.status} />
+                <StatusBadge status={p.status} />{" "}
+                <CategoryBadge category={projectCategory(p)} />
               </h3>
               <p className="text-gray-600 text-sm">{p.loc}</p>
               <p className="text-sm mt-1">{p.note}</p>
@@ -64,6 +65,28 @@ export default function ProjectsPage() {
           </article>
         ))}
       </div>
+      {/* DHA AREA GUIDE 31 Dec 2026 (owner order): DHA is an area
+          guide, not a project, so it sits below the project grid
+          with its own label, is not counted in the project count
+          above, and carries no availability badge. */}
+      <article className="card border border-gray-200 rounded-lg overflow-hidden bg-white shadow-sm mt-6 sm:flex">
+        <div className="relative sm:w-2/5 shrink-0">
+          <FadeImage src="/img/dha/dha-lahore-phase-5.jpg" alt="School Chowk monument, DHA Phase V, Lahore" width={1600} height={1068} className="w-full h-48 sm:h-full object-cover" loading="lazy" sizes="(max-width: 640px) 100vw, 40vw" />
+          <span className="absolute top-2 left-2 inline-flex items-center rounded font-extrabold tracking-wide bg-navy text-white shadow px-2 py-0.5 text-xs">AREA GUIDE</span>
+        </div>
+        <div className="p-4 flex flex-col flex-1">
+          <h3 className="font-semibold text-lg">
+            <Link href="/dha" className="text-navy hover:text-anngan-dark">DHA Pakistan Area Guide</Link>
+          </h3>
+          <p className="text-gray-600 text-sm">All 8 DHA cities</p>
+          <p className="text-sm mt-1">Phases, sectors and official maps for DHA Lahore, Karachi, Islamabad-Rawalpindi, Multan, Gujranwala, Bahawalpur, Peshawar and Quetta. This is a guide, not a project. Call for today&apos;s availability.</p>
+          <div className="flex gap-2 mt-auto pt-3 flex-wrap">
+            <Link href="/dha" className="btn btn-outline-navy text-sm">View DHA guide</Link>
+            <a href={telHref} className="btn btn-navy text-sm">Call</a>
+            <a href={waHref} target="_blank" rel="noopener" className="btn btn-green text-sm">WhatsApp</a>
+          </div>
+        </div>
+      </article>
     </div>
   );
 }
