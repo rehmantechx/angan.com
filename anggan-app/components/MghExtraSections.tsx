@@ -4,6 +4,8 @@
 // impression labels kept visible. Block A sits between the intro
 // and Photos, Block B full width after the Project facts grid.
 "use client";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import Image from "next/image";
 import { GalleryLightbox } from "./Lightbox";
 import { Reveal } from "./Reveal";
@@ -173,6 +175,212 @@ function StepCards({ steps, numbered }: { steps: [string, string][]; numbered?: 
     </div>
   );
   return grid;
+}
+
+const CLIPS = [
+  { file: "mgh-clip-lake.mp4", poster: "mgh-clip-lake-poster.webp", title: "The lake" },
+  { file: "mgh-clip-entrance.mp4", poster: "mgh-clip-entrance-poster.webp", title: "The entrance" },
+  { file: "mgh-clip-evening-water.mp4", poster: "mgh-clip-evening-water-poster.webp", title: "Evenings by the water" },
+  { file: "mgh-clip-hillside-villas.mp4", poster: "mgh-clip-hillside-villas-poster.webp", title: "Hillside villas" },
+  { file: "mgh-clip-villas-sunset.mp4", poster: "mgh-clip-villas-sunset-poster.webp", title: "Villas at sunset" },
+];
+
+// Moving clip marquee, owner correction 31 Dec 2026: clips move in
+// rotation and play, like the partner agencies marquee on the home
+// page. The track holds repeated sets of the 5 clips and slides
+// left by exactly half its own width, so clips leaving on the left
+// re-enter on the right with no jump. All clips play muted, looped
+// and inline. Tap opens full view with sound and controls. Motion
+// pauses on hover, touch and focus, clips pause off-screen, and
+// reduced motion stops both. Clean white stage matching the page
+// and agencies section, no dark background.
+function MghClipMarquee() {
+  const [visible, setVisible] = useState(false);
+  const [reduced, setReduced] = useState(false);
+  const [touchPaused, setTouchPaused] = useState(false);
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const videoRefs = useRef<(HTMLVideoElement | null)[]>([]);
+  const resumeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const motionPaused = touchPaused || reduced || openIndex !== null;
+
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    const seen = new IntersectionObserver(
+      (entries) => setVisible(entries[0].isIntersecting),
+      { threshold: 0.15 }
+    );
+    seen.observe(stage);
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setReduced(motion.matches);
+    const onMotion = () => setReduced(motion.matches);
+    motion.addEventListener("change", onMotion);
+    return () => {
+      seen.disconnect();
+      motion.removeEventListener("change", onMotion);
+    };
+  }, []);
+
+  useEffect(() => {
+    videoRefs.current.forEach((video) => {
+      if (!video) return;
+      if (visible && !reduced && openIndex === null) {
+        video.play().catch(() => undefined);
+      } else {
+        video.pause();
+      }
+    });
+  }, [visible, reduced, openIndex]);
+
+  useEffect(() => {
+    if (openIndex === null) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpenIndex(null);
+    };
+    document.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
+  }, [openIndex]);
+
+  // Four sets make two identical halves, so the -50% slide loops
+  // seamlessly at phone and desktop widths alike.
+  const sets = [0, 1, 2, 3];
+
+  return (
+    <>
+      <style>{`
+        @keyframes mgh-clip-marquee {
+          from { transform: translateX(0); }
+          to { transform: translateX(-50%); }
+        }
+        .mgh-clip-marquee-track {
+          animation: mgh-clip-marquee 40s linear infinite;
+          will-change: transform;
+        }
+        @media (min-width: 640px) {
+          .mgh-clip-marquee-track { animation-duration: 52s; }
+        }
+        .mgh-clip-marquee:hover .mgh-clip-marquee-track,
+        .mgh-clip-marquee:focus-within .mgh-clip-marquee-track {
+          animation-play-state: paused;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .mgh-clip-marquee-track { animation: none; }
+        }
+      `}</style>
+      <div
+        ref={stageRef}
+        className="mgh-clip-marquee relative mt-4 overflow-hidden bg-white py-2"
+        onTouchStart={() => {
+          if (resumeTimer.current) clearTimeout(resumeTimer.current);
+          setTouchPaused(true);
+        }}
+        onTouchEnd={() => {
+          resumeTimer.current = setTimeout(() => setTouchPaused(false), 2500);
+        }}
+      >
+        <div
+          className="mgh-clip-marquee-track relative flex w-max"
+          style={motionPaused ? { animationPlayState: "paused" } : undefined}
+          role="group"
+          aria-label="MGH short clips, moving strip"
+        >
+          {sets.map((set) => (
+            <div
+              key={set}
+              aria-hidden={set > 0}
+              className="flex shrink-0 gap-4 pr-4"
+            >
+              {CLIPS.map((clip, i) => (
+                <button
+                  key={clip.file}
+                  type="button"
+                  tabIndex={set > 0 ? -1 : undefined}
+                  onClick={() => setOpenIndex(i)}
+                  aria-label={"Open clip with sound: " + clip.title}
+                  className="group block w-[190px] shrink-0 rounded-2xl text-left focus:outline-none focus:ring-2 focus:ring-anngan sm:w-[250px]"
+                >
+                  <span className="relative block overflow-hidden rounded-2xl bg-black shadow-md ring-1 ring-slate-200 transition group-hover:ring-anngan">
+                    <video
+                      ref={(el) => {
+                        videoRefs.current[set * CLIPS.length + i] = el;
+                      }}
+                      src={"/img/mgh/" + clip.file}
+                      poster={"/img/mgh/" + clip.poster}
+                      autoPlay
+                      muted
+                      loop
+                      playsInline
+                      preload="auto"
+                      aria-hidden="true"
+                      className="block aspect-[9/16] w-full object-cover"
+                    />
+                    <span className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent px-3 pb-3 pt-10">
+                      <span className="block text-sm font-bold text-white">{clip.title}</span>
+                      <span className="mt-0.5 block h-0.5 w-8 rounded bg-gold" />
+                    </span>
+                  </span>
+                </button>
+              ))}
+            </div>
+          ))}
+        </div>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 left-0 w-10 bg-gradient-to-r from-white to-transparent"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-white to-transparent"
+        />
+      </div>
+
+      {openIndex !== null ? createPortal(
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={"Clip: " + CLIPS[openIndex].title}
+          className="fixed inset-0 z-[90] flex items-center justify-center bg-black/90 p-4"
+          onClick={() => setOpenIndex(null)}
+        >
+          <figure
+            className="mx-auto"
+            style={{ width: "min(420px, 92vw, calc(76vh * 0.5625))" }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <video
+              key={CLIPS[openIndex].file}
+              src={"/img/mgh/" + CLIPS[openIndex].file}
+              poster={"/img/mgh/" + CLIPS[openIndex].poster}
+              controls
+              autoPlay
+              loop
+              playsInline
+              className="max-h-[80vh] w-full rounded-2xl bg-black shadow-2xl ring-1 ring-gold/60"
+            />
+            <figcaption className="mt-3 flex items-center justify-between gap-3">
+              <span className="font-bold text-white">{CLIPS[openIndex].title}</span>
+              <button
+                type="button"
+                autoFocus
+                onClick={() => setOpenIndex(null)}
+                aria-label="Close clip"
+                className="min-h-[44px] rounded-full bg-anngan px-5 font-semibold text-white focus:outline-none focus:ring-2 focus:ring-gold"
+              >
+                Close
+              </button>
+            </figcaption>
+          </figure>
+        </div>,
+        document.body
+      ) : null}
+    </>
+  );
 }
 
 export function MghBlockA() {
@@ -430,26 +638,7 @@ export function MghBlockB() {
               ))}
             </div>
             <h3 className="font-bold text-navy text-lg mt-6">Short clips from the MGH video</h3>
-            <div className="grid gap-4 mt-4 sm:grid-cols-3">
-              {[
-                ["mgh-clip-lake.mp4", "mgh-clip-lake-poster.webp", "The lake"],
-                ["mgh-clip-entrance.mp4", "mgh-clip-entrance-poster.webp", "The entrance"],
-                ["mgh-clip-evening-water.mp4", "mgh-clip-evening-water-poster.webp", "Evenings by the water"],
-              ].map(([file, poster, caption]) => (
-                <figure key={file}>
-                  <video
-                    src={"/img/mgh/" + file}
-                    poster={"/img/mgh/" + poster}
-                    controls
-                    muted
-                    playsInline
-                    preload="none"
-                    className="w-full h-auto rounded-lg border border-gray-200 bg-white"
-                  />
-                  <figcaption className="font-bold text-navy mt-2">{caption}</figcaption>
-                </figure>
-              ))}
-            </div>
+            <MghClipMarquee />
           </Section>
 
           <Section id="mgh-how-to-buy" title="How to buy">
