@@ -11,7 +11,7 @@ export type ProjectDetails = {
   intro: string;
   photos: ProjectPhoto[];
   facts: { label: string; value: string }[];
-  products?: { title: string; text: string }[];
+  products?: { title: string; text: string; link?: { label: string; url: string } }[];
   amenities?: string[];
   website?: { label: string; url: string };
   note?: string;
@@ -132,6 +132,21 @@ export const PROJECT_DETAILS: Record<string, ProjectDetails> = {
       {
         title: "East Block - On Ground Plots",
         text: "3-year payment plan. Cost of land only, development charges extra. Registry and Intiqaal available. TMA approved housing society. From PKR 18,000 monthly installments. 3 Marla: total PKR 1,725,000, booking PKR 485,000, 18,000 per month, possession PKR 592,000. 5 Marla: total PKR 2,750,000, booking PKR 735,000, 30,500 per month, possession PKR 917,000. 8 Marla: total PKR 4,200,000, booking PKR 1,050,000, 55,500 per month, possession PKR 1,152,000. 10 Marla: total PKR 5,250,000, booking PKR 1,235,000, 62,000 per month, possession PKR 1,783,000.",
+      },
+      // Named blocks added 31 Dec 2026 (owner order). Official
+      // spelling Zavia. No figures are published for Awami or
+      // Zavia here: sizes and wording only, plus the official
+      // Al Ghani block pages. Olive and East Block figures above
+      // are unchanged exactly.
+      {
+        title: "Awami Block",
+        text: "Budget 3 and 5 Marla plots in Al Ghani Garden Phase 7. No Awami Block prices are published on this site. Call +92 3008523399 for the latest availability.",
+        link: { label: "Official Awami Block page", url: "https://alghani.com.pk/awami-block/" },
+      },
+      {
+        title: "Zavia Block",
+        text: "Affordable plots on installments in Al Ghani Garden Phase 7. No Zavia Block prices are published on this site. Call +92 3008523399 for the latest availability.",
+        link: { label: "Official Zavia Block page", url: "https://alghani.com.pk/zavia-block/" },
       },
     ],
     amenities: ["Central Park", "Medical Complex", "Eco Community", "School", "Gated Community"],

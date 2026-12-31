@@ -228,6 +228,13 @@ export function ProjectDetail({ id, initialProject }: { id: string; initialProje
                   <li key={prod.title} id={prod.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")} className="border border-gray-200 rounded-lg p-3 bg-white scroll-mt-24">
                     <p className="font-semibold">{prod.title}</p>
                     <p className="text-sm text-gray-600 mt-1">{prod.text}</p>
+                    {prod.link ? (
+                      <p className="text-sm mt-2">
+                        <a href={prod.link.url} target="_blank" rel="noopener" className="text-anngan-dark font-semibold underline break-words">
+                          {prod.link.label}
+                        </a>
+                      </p>
+                    ) : null}
                   </li>
                 ))}
               </ul>

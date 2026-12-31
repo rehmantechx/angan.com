@@ -420,6 +420,37 @@ function mergeTeamWithSeed(stored: TeamMember[], seed: TeamMember[], appendIds: 
   return merged;
 }
 
+// OUR STORY THIRD PARAGRAPH 31 Dec 2026 (owner order): the stored
+// story wins over seed, so a stored copy of the exact old
+// two-paragraph default would hide the new third paragraph live.
+// Exact-match migration only: the stored text must equal the old
+// default character for character (after the same trim applied to
+// every stored story) to be replaced by the new default. Any
+// office-edited story is preserved exactly, with no blind append.
+// No Firestore write happens here; the next office save in /admin
+// persists the migrated story.
+const OLD_ABOUT_STORY =
+  "ANNGAN.COM gives customers top-tier real estate solutions under one roof. We work every day to be Pakistan's trusted source for real estate.\n\nOur landmark projects are MGH Pakistan at Mangla, Kashmir Modern City and Global Homes Lahore.";
+function migrateAboutStory(stored: string): string {
+  const text = stored.trim();
+  if (!text || text === OLD_ABOUT_STORY) return DEFAULT_ABOUT_STORY;
+  return text;
+}
+
+// AFFIDAVIT FAQ 31 Dec 2026 (owner order): a stored FAQ list wins
+// over seed, so the new Affidavit question would never show live.
+// Exact-match append-missing only: the seed Affidavit entry is
+// appended when no stored entry carries its exact question. A
+// stored entry under that exact question, and every other stored
+// entry, is preserved exactly as the office saved it.
+const AFFIDAVIT_FAQ_QUESTION = "What is the MGH Affidavit File?";
+function mergeAboutFaq(stored: AboutFaq[]): AboutFaq[] {
+  if (stored.length === 0) return DEFAULT_ABOUT_FAQ;
+  if (stored.some((f) => f.q === AFFIDAVIT_FAQ_QUESTION)) return stored;
+  const entry = DEFAULT_ABOUT_FAQ.find((f) => f.q === AFFIDAVIT_FAQ_QUESTION);
+  return entry ? [...stored, entry] : stored;
+}
+
 export function siteContentFromSettings(s: OfficeSettings): SiteContent {
   const heroSlides = cleanSlides(s.heroSlides);
   const bannerImages = cleanSlides(s.bannerImages);
@@ -475,7 +506,7 @@ export function siteContentFromSettings(s: OfficeSettings): SiteContent {
     // customisation) is kept exactly as stored.
     heroSlides: heroSlides.length > 0 ? migrateHeroSlides(heroSlides) : DEFAULT_HERO_SLIDES,
     bannerImages: bannerImages.length > 0 ? bannerImages : DEFAULT_BANNER_IMAGES,
-    aboutStory: (s.aboutStory || "").trim() || DEFAULT_ABOUT_STORY,
+    aboutStory: migrateAboutStory(s.aboutStory || ""),
     // MAIN TEAM 25 Nov 2026: same fallback as before, a stored
     // empty team list (saved when Our Team was empty) must not hide
     // the main team defaults. Any stored non-empty list wins, with
@@ -521,7 +552,7 @@ export function siteContentFromSettings(s: OfficeSettings): SiteContent {
               : v
           )
         : DEFAULT_ABOUT_VIDEOS,
-    aboutFaq: aboutFaq.length > 0 ? aboutFaq : DEFAULT_ABOUT_FAQ,
+    aboutFaq: mergeAboutFaq(aboutFaq),
     aboutFilesImg: (s.aboutFilesImg || "").trim() || DEFAULT_ABOUT_FILES_IMG,
     aboutFilesNote: (s.aboutFilesNote || "").trim() || DEFAULT_ABOUT_FILES_NOTE,
     companies: companies.length > 0 ? companies : DEFAULT_COMPANIES,

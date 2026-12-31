@@ -830,6 +830,14 @@ export function HomeClient({ initialContent, initialProjects, initialAgencies, i
             <h2 className="text-2xl font-bold text-navy">{content.homeHeadings.whoIsAnngan}</h2>
             <p className="font-bold text-navy mt-2">Muhammad Mahmood Cheema</p>
             <p className="text-sm text-gray-600">Chairman and Chief Executive Officer</p>
+            {/* Short story line 31 Dec 2026 (owner order), verified
+                facts only, beside the CEO photo: Al Ghani Garden
+                Phase 7 Lahore marketing, Platinum partner of MGH
+                Pakistan at Mangla (already stated on the MGH
+                project page and home spotlight), office and phone. */}
+            <p className="text-sm text-gray-600 mt-3 leading-relaxed max-w-xl">
+              Anngan markets Al Ghani Garden Phase 7 in Lahore and is a Platinum partner of MGH Pakistan at Mangla, our landmark project. Visit us at 98D Commercial Broadway, DHA Phase 8, Lahore, or call +92 3008523399.
+            </p>
             <div className="flex gap-3 mt-4 flex-wrap">
               <span className="border border-slate-200 rounded-lg px-3 py-2 bg-[#F4F7FA] shadow-sm inline-flex items-center gap-2 font-bold text-navy"><BuildingIcon size={20} /> {counts.projects === null ? "–" : counts.projects} Projects</span>
               <span className="border border-slate-200 rounded-lg px-3 py-2 bg-[#F4F7FA] shadow-sm inline-flex items-center gap-2 font-bold text-navy"><HomeIcon size={20} /> {counts.listings === null ? "–" : counts.listings} Properties</span>

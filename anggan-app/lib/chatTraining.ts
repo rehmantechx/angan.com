@@ -9,6 +9,8 @@
 import { getProjects, getPublicListings, getSettings } from "./db";
 import { PROJECT_DETAILS } from "./projectDetails";
 import {
+  DEFAULT_ABOUT_FAQ,
+  DEFAULT_ABOUT_STORY,
   DEFAULT_HERO_TAGLINE,
   DEFAULT_HERO_TITLE,
   DEFAULT_SOCIETIES,
@@ -67,6 +69,21 @@ export async function buildDataSummary(): Promise<string> {
   lines.push(
     "Create a listing: sign in with Google, add at least 3 photos, write the details. Office login is hidden and is not for visitors.",
   );
+  // Story, Affidavit FAQ and named Al Ghani blocks, 31 Dec 2026
+  // (owner order). Same verified facts as the About page, home
+  // Who is Anngan line and the Al Ghani project page. No Awami or
+  // Zavia figures exist on the site, so the model must not quote
+  // any for those blocks.
+  lines.push(`Our story: ${DEFAULT_ABOUT_STORY.replace(/\s*\n\s*/g, " ")}`);
+  lines.push(
+    "Who is Anngan: Anngan markets Al Ghani Garden Phase 7 in Lahore and is a Platinum partner of MGH Pakistan at Mangla, our landmark project. Office 98D Commercial Broadway, DHA Phase 8, Lahore. Phone +92 3008523399.",
+  );
+  for (const f of DEFAULT_ABOUT_FAQ) {
+    lines.push(`FAQ: ${f.q} ${f.a}`);
+  }
+  lines.push(
+    "Al Ghani Garden Phase 7 named blocks: Olive and East Block payment plans are live on the project page at /projects/proj-3. Awami Block has budget 3 and 5 Marla plots, official page https://alghani.com.pk/awami-block/. Zavia Block has affordable plots on installments, official page https://alghani.com.pk/zavia-block/. No Awami Block or Zavia Block prices are published on anngan.com, never quote a figure for them, tell the visitor to call +92 3008523399.",
+  );
 
   try {
     const [listings, projects, settings] = await Promise.all([
@@ -90,7 +107,7 @@ export async function buildDataSummary(): Promise<string> {
         for (const f of d.facts) lines.push(`Project ${p.name} fact: ${f.label}: ${f.value}`);
         if (d.products) {
           for (const prod of d.products) {
-            lines.push(`Project ${p.name} plan: ${prod.title}: ${prod.text}`);
+            lines.push(`Project ${p.name} plan: ${prod.title}: ${prod.text}${prod.link ? ` Official page: ${prod.link.url}` : ""}`);
           }
         }
         if (d.amenities) lines.push(`Project ${p.name} amenities: ${d.amenities.join(", ")}.`);

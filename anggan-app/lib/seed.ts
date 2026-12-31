@@ -89,10 +89,18 @@ export const DEFAULT_BANNER_IMAGES: HeroSlide[] = [
   { src: "/img/bahria-eiffel.jpg", alt: "Bahria Town Eiffel Tower, Lahore" },
   { src: "/img/mgh-precinct-01.jpg", alt: "MGH Pakistan, Precinct 01, Mangla" },
 ];
-// Our Story default: the two paragraphs already on /about, verbatim.
-// No new claims added.
+// Our Story default: the two paragraphs already on /about, verbatim,
+// plus a third paragraph added 31 Dec 2026 (owner order) from
+// verified facts only: Anngan markets Al Ghani Garden Phase 7
+// Lahore with the Olive and East Block payment plans live on this
+// site, Anngan is a Platinum partner of MGH Pakistan at Mangla
+// (already stated on the MGH project page and home spotlight),
+// office 98D Commercial Broadway, DHA Phase 8, Lahore, phone
+// +92 3008523399. A stored story that is still the exact old
+// two-paragraph default is migrated to this text in
+// lib/siteContent.ts; an office-edited story is preserved exactly.
 export const DEFAULT_ABOUT_STORY =
-  "ANNGAN.COM gives customers top-tier real estate solutions under one roof. We work every day to be Pakistan's trusted source for real estate.\n\nOur landmark projects are MGH Pakistan at Mangla, Kashmir Modern City and Global Homes Lahore.";
+  "ANNGAN.COM gives customers top-tier real estate solutions under one roof. We work every day to be Pakistan's trusted source for real estate.\n\nOur landmark projects are MGH Pakistan at Mangla, Kashmir Modern City and Global Homes Lahore.\n\nToday Anngan also markets Al Ghani Garden Phase 7 in Lahore, where the Olive and East Block payment plans are live on this site, and Anngan is a Platinum partner of MGH Pakistan at Mangla, our landmark project. Visit our office at 98D Commercial Broadway, DHA Phase 8, Lahore, or call +92 3008523399.";
 // Our Team default (user order 2026-11-25, from the old anngan.com
 // /about-us "Meet our Team", Leadership): the MAIN team, in this order.
 // Names exactly as on the old site, nothing invented. Role for
@@ -236,6 +244,11 @@ export const DEFAULT_ABOUT_VIDEOS: AboutVideo[] = [
 ];
 export const DEFAULT_ABOUT_FAQ: AboutFaq[] = [
   { q: "What is MGH Zamindar File?", a: "A file product of MGH Pakistan at Mangla. Call +92 3008523399 for today's rate." },
+  // Affidavit FAQ added 31 Dec 2026 (owner order), verified MGH
+  // land cost facts only. A stored FAQ list missing this exact
+  // question gets it appended in lib/siteContent.ts; a stored
+  // answer under this exact question is preserved as edited.
+  { q: "What is the MGH Affidavit File?", a: "The affidavit file is for GT Road precincts 3 to 6 at MGH Pakistan. Land cost is Rs 950,000 for 5 Marla, Rs 1,750,000 for 10 Marla and Rs 2,760,000 for 1 Kanal. Development charges are separate. The file must be in the buyer's name before balloting. Plot locations are expected in February 2027, and dates can change. Call +92 3008523399 to confirm before you deal." },
   { q: "Where is the Anngan office?", a: "98D, Commercial Broadway, DHA Phase 8, Lahore. Phone +92 3008523399, email cheema73@gmail.com." },
   { q: "Which cities does Anngan cover?", a: "Karachi, Islamabad, Lahore and Peshawar, plus projects at Mangla, Multan and Kashmir." },
   { q: "How do I create a listing?", a: "Use Create a Listing on this site, or call +92 3008523399 with the details and photos." },
