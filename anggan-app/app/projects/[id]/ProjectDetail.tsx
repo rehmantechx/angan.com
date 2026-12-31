@@ -20,6 +20,7 @@ import { ProjectGallery } from "../../../components/ProjectGallery";
 import { GalleryLightbox } from "../../../components/Lightbox";
 import { StatusBadge } from "../../../components/StatusBadge";
 import { Reveal } from "../../../components/Reveal";
+import { MghBlockA, MghBlockB } from "../../../components/MghExtraSections";
 
 export function ProjectDetail({ id, initialProject }: { id: string; initialProject?: Project }) {
   // SEO 27 Nov 2026: resolves by id OR by a saved URL slug, so a
@@ -128,6 +129,8 @@ export function ProjectDetail({ id, initialProject }: { id: string; initialProje
           <p className="text-sm text-gray-700 mt-2 leading-relaxed whitespace-pre-line">{p.details}</p>
         </section>
       )}
+
+      {p.id === "proj-1" ? <MghBlockA /> : null}
 
       <ProjectGallery galleryPhotos={galleryPhotos} mapPhotos={mapPhotos} documentPhotos={documentPhotos} />
 
@@ -317,6 +320,8 @@ export function ProjectDetail({ id, initialProject }: { id: string; initialProje
         </div>
         </div>
       </Reveal>
+
+      {p.id === "proj-1" ? <MghBlockB /> : null}
     </div>
   );
 }
