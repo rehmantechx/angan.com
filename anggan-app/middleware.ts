@@ -24,10 +24,13 @@
 //
 // Limits are per IP. Pakistani mobile networks share public IPs
 // (carrier NAT), so every limit is set far above real use and only
-// stops scripts and floods. Buckets are in-memory per instance, see
-// lib/rateLimit.ts for the honest limits of that.
+// stops scripts and floods. Counting uses one shared store across
+// instances when the Upstash env vars are set, and falls back to
+// in-memory buckets when they are absent or the store is down, see
+// lib/rateLimit.ts. Either way the limits, windows and reply shapes
+// below are identical, and a store problem never blocks a visitor.
 import { NextResponse, type NextRequest } from "next/server";
-import { checkRateLimit } from "./lib/rateLimit";
+import { checkRateLimitShared } from "./lib/rateLimit";
 
 type Rule = {
   limit: number;
@@ -72,7 +75,7 @@ function blocked(rule: Rule, status: number, message: string, retryAfterSec?: nu
   return res;
 }
 
-export function middleware(req: NextRequest) {
+export async function middleware(req: NextRequest) {
   const rule = RULES[req.nextUrl.pathname];
   if (!rule || req.method !== "POST") return NextResponse.next();
 
@@ -87,7 +90,7 @@ export function middleware(req: NextRequest) {
     );
   }
 
-  const result = checkRateLimit(
+  const result = await checkRateLimitShared(
     req.nextUrl.pathname + ":" + clientIp(req),
     rule.limit,
     rule.windowMs
