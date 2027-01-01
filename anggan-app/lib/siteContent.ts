@@ -376,6 +376,10 @@ function cleanHeadings(v: unknown): HomeHeadings {  const d = DEFAULT_HOME_HEADI
 const REPLACED_TEAM_PHOTOS: Record<string, string> = {
   "team-cheema": "/img/ceo-team.jpg",
   "team-talha": "/img/team-talha.jpg",
+  // Aqil photo update 1 Jan 2027 (owner order): stored copy of
+  // the first Aqil photo swaps to the new seed photo. Any other
+  // office-set photo is preserved exactly.
+  "team-aqil-mehmood": "/img/team-aqil-mehmood-20270101.jpg",
 };
 const REPLACED_TEAM_ROLES: Record<string, { from: string; to: string }> = {
   "team-cheema": { from: "CEO", to: "Chairman and Chief Executive Officer" },

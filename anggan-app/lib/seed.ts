@@ -140,10 +140,12 @@ export const DEFAULT_TEAM: TeamMember[] = [
   // in the desktop and mobile card ratios. Raja 587x367 from
   // image-818055d0.png (navy suit, maroon tie), object-center so
   // the wide desktop frame keeps his full face and chin. Aqil
-  // 418x261 from image-80a84208.png (black denim jacket),
-  // object-center for the same reason.
+  // photo updated 1 Jan 2027 (owner supplied, sunglasses, black
+  // sweatshirt, outdoor): 672x420 crop y=175..595 from
+  // image-580a58d4.png, black bars cropped out, head and
+  // shoulders, object-center, framing checked phone and desktop.
   { id: "team-raja-asim", name: "Raja Asim", role: "Director Sales", photoUrl: "/img/team-raja-asim-20270101.jpg", photoPos: "object-center" },
-  { id: "team-aqil-mehmood", name: "Aqil Mehmood", role: "General Manager Sales", photoUrl: "/img/team-aqil-mehmood-20270101.jpg", photoPos: "object-center" },
+  { id: "team-aqil-mehmood", name: "Aqil Mehmood", role: "General Manager Sales", photoUrl: "/img/team-aqil-mehmood-20270101-v2.jpg", photoPos: "object-center" },
 ];
 // IT TEAM 31 Dec 2026 (owner order): a separate sub-team shown
 // below the main team with smaller cards. Names and roles exactly
