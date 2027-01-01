@@ -104,7 +104,7 @@ export default async function CityPage({ params }: { params: { city: string } })
                 alt={p.name + ", " + p.loc}
                 name={p.name}
                 nameClass="text-2xl sm:text-3xl"
-                badge={<StatusBadge status={p.status} />}
+                badge={<span className="inline-flex gap-1"><StatusBadge status={p.status} />{p.id === "proj-6" ? <span className="inline-flex items-center rounded font-extrabold tracking-wide bg-navy text-white shadow px-2 py-0.5 text-xs">IMPRESSION</span> : null}</span>}
               />
             ))}
           </div>

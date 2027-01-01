@@ -740,6 +740,7 @@ export function HomeClient({ initialContent, initialProjects, initialAgencies, i
                   <Image src={projectCardSrc(p)} alt={p.name} fill quality={90} sizes="(max-width: 768px) 50vw, 33vw" loading="lazy" className={(p.cardImg || p.img) === "global-zamzam-house-wide-v4.jpg" ? "object-cover object-top" : "object-cover"} />
                   <span className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" aria-hidden="true" />
                   <span className="absolute top-2 left-2 z-10"><StatusBadge status={p.status} /></span>
+                  {p.id === "proj-6" ? <span className="absolute top-2 right-2 z-10 inline-flex items-center rounded font-extrabold tracking-wide bg-navy text-white shadow px-2 py-0.5 text-xs">IMPRESSION</span> : null}
                   <span className="absolute bottom-0 left-0 right-0 p-3 text-white font-extrabold text-lg md:text-xl leading-tight drop-shadow">{p.name}</span>
                 </>
               ) : (

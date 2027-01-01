@@ -163,7 +163,7 @@ export function ProjectDetail({ id, initialProject }: { id: string; initialProje
 
       {noDetailPhotos && cardSrc ? (
         <div className="mt-6">
-          <h2 className="text-xl font-bold text-navy">Photos</h2>
+          <h2 className="text-xl font-bold text-navy">{p.id === "proj-6" ? "Project impression" : "Photos"}</h2>
           <p className="text-sm text-gray-600 mt-1">Tap a photo to see it big.</p>
           <GalleryLightbox images={[{ src: cardSrc, alt: p.name }]}>
             {(open) => (
@@ -172,6 +172,9 @@ export function ProjectDetail({ id, initialProject }: { id: string; initialProje
                   <Image src={cardSrc} alt={p.name} width={1200} height={750} className="w-full aspect-[16/10] rounded-lg object-contain bg-white border border-gray-200" loading="eager" sizes="100vw" />
                 </button>
                 <figcaption className="font-bold text-navy mt-2">{p.name}</figcaption>
+                {p.id === "proj-6" ? (
+                  <p className="text-sm text-gray-600 mt-1">This gate image is a project impression (render), not a real site photo. Real photo coming soon: no verified, permitted Pak China Grain Market photo is published yet.</p>
+                ) : null}
               </figure>
             )}
           </GalleryLightbox>

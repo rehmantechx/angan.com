@@ -40,6 +40,7 @@ export default function ProjectsPage() {
               <div className="relative">
                 <FadeImage src={projectCardSrc(p)} alt={p.name} width={1200} height={675} className={(p.cardImg || p.img) === "global-zamzam-house-wide-v4.jpg" ? "w-full h-48 object-cover object-top" : "w-full h-48 object-cover"} loading={i < 3 ? "eager" : "lazy"} priority={i < 3} sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" />
                 <span className="absolute top-2 left-2"><StatusBadge status={p.status} /></span>
+                {p.id === "proj-6" ? <span className="absolute top-2 right-2 inline-flex items-center rounded font-extrabold tracking-wide bg-navy text-white shadow px-2 py-0.5 text-xs">IMPRESSION, NOT A REAL PHOTO</span> : null}
               </div>
             ) : (
               <ProjectFallback name={p.name} loc={p.loc} />
