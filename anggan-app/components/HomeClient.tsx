@@ -11,6 +11,7 @@ import { StatusBadge } from "../components/StatusBadge";
 import { ProjectFallback } from "../components/ProjectFallback";
 import { BuildingIcon, HomeIcon, UsersIcon } from "../lib/icons";
 import { Reveal } from "../components/Reveal";
+import { SocietyCards } from "../components/SocietyCards";
 
 // Hero background slider, like the original anngan.com: the photo
 // moves continuously (slow Ken Burns zoom and pan) and crossfades to
@@ -577,22 +578,12 @@ export function HomeClient({ initialContent, initialProjects, initialAgencies, i
       <Reveal>
       <section id="partner-agencies" className="mt-10 scroll-mt-24" aria-label="Societies and partner agencies">
         <h2 className="text-2xl font-bold text-navy">{content.homeHeadings.societies}</h2>
-        <div className="grid gap-4 mt-4 grid-cols-2 lg:grid-cols-4">
-          {content.homeSocieties.map((c) => (
-            <Link key={c.name} href={c.href} className="card relative block rounded-lg overflow-hidden shadow-[0_2px_14px_rgba(0,66,116,0.10)] aspect-[4/3] bg-navy">
-              <Image src={cityCardSrc(c.img)} alt={c.name} fill quality={90} sizes="(max-width: 768px) 50vw, 25vw" loading="lazy" className="object-cover object-top" />
-              <span className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" aria-hidden="true" />
-              <span className="absolute bottom-0 left-0 right-0 p-3 text-white font-extrabold text-lg leading-tight">{c.name} &rarr;</span>
-            </Link>
-          ))}
-          {/* POLISH-01 25 Nov 2026: the DHA Lahore chip still uses
-              lst-dha-stunning.jpg, the same house photo as the Featured
-              Property card above it. No distinct real DHA Lahore
-              society/street photo exists in the repo or on Wikimedia
-              Commons; a real one is still needed from the client,
-              flagged, not invented. The chips above come from the
-              site content (editable in /admin, Home page). */}
-        </div>
+        {/* VAST SOCIETIES 1 Jan 2027 (owner order): every DHA along
+            with Lahore in this same list and pattern, plus Bahria,
+            MGH, Kashmir Modern City, Al-Kabir, Paragon, Al Ghani.
+            Stored homeSocieties data is preserved in settings, the
+            expanded display list lives in lib/societyCards.ts. */}
+        <SocietyCards />
         <h3 className="font-bold text-navy mt-6">{content.homeHeadings.partnerAgencies}</h3>
         {/* PARTNER MARQUEE 2026-11-25: a proper infinite circular
             strip, not a static grid. The track holds two copies of

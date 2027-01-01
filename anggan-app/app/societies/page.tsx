@@ -12,8 +12,7 @@
 // gateway is the entry, the guides stay the destination.
 import { GATEWAY_CITIES } from "../../lib/cityGateway";
 import { PhotoNameCard } from "../../components/PhotoNameCard";
-import { DHA_AUTHORITIES_ORDERED } from "../../lib/dha";
-import { DhaCard } from "../../components/DhaCard";
+import { SocietyCards } from "../../components/SocietyCards";
 import Link from "next/link";
 
 // CACHING 7 Dec 2026 (user order: site must be live and fast, full
@@ -42,23 +41,18 @@ export default function SocietiesPage() {
           />
         ))}
       </div>
-      {/* DHA IN PAKISTAN 1 Jan 2027 (owner order): every DHA as
-          its own pictorial card in the DHA Lahore card style, in
-          the owner order Karachi (including DHA City Karachi),
-          Lahore, Islamabad-Rawalpindi, Multan, Bahawalpur,
-          Gujranwala, Peshawar, Quetta. Each card opens that
-          authority page with its phases, official maps and real
-          listings where Anngan has them. */}
-      <section id="dha" aria-label="DHA in Pakistan" className="mt-10 scroll-mt-24">
-        <h2 className="text-3xl sm:text-4xl font-black text-black">DHA in Pakistan</h2>
+      {/* VAST SOCIETIES 1 Jan 2027 (owner order): every DHA along
+          with Lahore inside the main Societies list itself, same
+          photo-card pattern, plus Bahria Town, MGH Pakistan,
+          Kashmir Modern City, Al-Kabir Town, Paragon City and
+          Al Ghani Garden. The separate DHA section is merged into
+          this one list, no messy duplication. */}
+      <section id="societies" aria-label="Societies" className="mt-10 scroll-mt-24">
+        <h2 className="text-3xl sm:text-4xl font-black text-black">Societies</h2>
         <p className="text-gray-500 mt-2">
-          Every DHA city, its phases and its official maps. Pick a DHA.
+          Every DHA in Pakistan and the societies Anngan covers. Pick a society.
         </p>
-        <div className="grid gap-4 sm:gap-6 mt-6 sm:grid-cols-2">
-          {DHA_AUTHORITIES_ORDERED.map((a) => (
-            <DhaCard key={a.slug} a={a} />
-          ))}
-        </div>
+        <SocietyCards />
         <p className="mt-4 text-sm text-gray-600">
           All 8 DHA authorities in one guide:{" "}
           <Link href="/dha" className="text-navy font-semibold underline">
