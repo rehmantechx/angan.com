@@ -9,8 +9,8 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { PROJECTS, GRAIN_MARKET, Project, projectCategory } from "../../../lib/seed";
-import { resolveProject, getSettings, normalizeSlug } from "../../../lib/db";
+import { PROJECTS, LISTINGS, GRAIN_MARKET, Project, Listing, projectCategory } from "../../../lib/seed";
+import { resolveProject, getSettings, getProjects, getListings, normalizeSlug } from "../../../lib/db";
 import { projectCardSrc } from "../../../lib/siteContent";
 import { SETTINGS, OfficeSettings } from "../../../lib/seed";
 import { PROJECT_DETAILS } from "../../../lib/projectDetails";
@@ -36,8 +36,35 @@ export function ProjectDetail({ id, initialProject }: { id: string; initialProje
   const [project, setProject] = useState<Project | undefined>(initial);
   const [checked, setChecked] = useState(!!initial);
   const [settings, setSettings] = useState<OfficeSettings>(SETTINGS);
+  // Commercial section (owner order 1 Jan 2027, PDF batch 1): on the
+  // Pak China page, list every commercial property on the whole
+  // site, derived only from real data: projects whose category is
+  // Commercial (Pak China first) and public listings whose type is
+  // Commercial. Seed rows paint first, then live Firestore rows
+  // replace them, so an office-added commercial project or listing
+  // appears here with no code change. Nothing is invented: a group
+  // with no rows shows an honest empty note.
+  const isCommercialProject = (row: Project) =>
+    (projectCategory(row) || "").trim().toLowerCase() === "commercial";
+  const pakChinaFirst = (rows: Project[]) =>
+    [...rows].sort((a, b) => (a.id === "proj-6" ? -1 : b.id === "proj-6" ? 1 : 0));
+  const [commercialProjects, setCommercialProjects] = useState<Project[]>(
+    pakChinaFirst(PROJECTS.filter(isCommercialProject))
+  );
+  const [commercialListings, setCommercialListings] = useState<Listing[]>(
+    LISTINGS.filter((l) => l.type.trim().toLowerCase() === "commercial" && l.liveStatus === "live" && l.visible !== false)
+  );
   useEffect(() => {
     getSettings().then((x) => setSettings(x)).catch(() => {});
+    if (id === "proj-6") {
+      getProjects().then((rows) => {
+        const found = pakChinaFirst(rows.filter(isCommercialProject));
+        if (found.length > 0) setCommercialProjects(found);
+      }).catch(() => {});
+      getListings().then((rows) => {
+        setCommercialListings(rows.filter((l) => (l.type || "").trim().toLowerCase() === "commercial" && l.liveStatus === "live" && l.visible !== false));
+      }).catch(() => {});
+    }
     resolveProject(id).then((row) => {
       if (row) setProject(row);
       setChecked(true);
@@ -154,6 +181,9 @@ export function ProjectDetail({ id, initialProject }: { id: string; initialProje
       {noDetailPhotos && !cardSrc ? (
         <div className="mt-5 rounded-lg overflow-hidden">
           <ProjectFallback name={p.name} loc={p.loc} className="w-full h-56" />
+          {p.id === "proj-6" ? (
+            <p className="text-sm text-gray-600 mt-2">Photo coming soon. No verified Pak China Grain Market photo is published yet, so no other project photo or render is shown in its place.</p>
+          ) : null}
         </div>
       ) : null}
 
@@ -327,6 +357,74 @@ export function ProjectDetail({ id, initialProject }: { id: string; initialProje
         </div>
         </div>
       </Reveal>
+
+            {p.id === "proj-6" ? (
+        <section className="mt-12" aria-label="All commercial properties">
+          <h2 className="text-2xl font-bold text-navy">All commercial properties on anngan.com</h2>
+          <p className="text-sm text-gray-600 mt-2 max-w-3xl">
+            Every commercial project and commercial listing published on this website, in one place.
+            Pak China Grain Market is first. Prices and availability change, so call the office on
+            +92 3008523399 or WhatsApp the office before you visit or pay anything.
+          </p>
+          <div className="flex gap-2 mt-4 flex-wrap">
+            <a href="tel:+923008523399" className="bg-[#004274] text-white px-4 py-2.5 rounded min-h-[48px] inline-flex items-center font-semibold">
+              Call +92 3008523399
+            </a>
+            <a href="https://wa.me/923008523399" target="_blank" rel="noopener" className="bg-green-700 text-white px-4 py-2.5 rounded min-h-[48px] inline-flex items-center font-semibold">
+              WhatsApp the office
+            </a>
+          </div>
+
+          <h3 className="text-xl font-bold text-navy mt-8">Commercial projects ({commercialProjects.length})</h3>
+          {commercialProjects.length === 0 ? (
+            <p className="mt-3 text-sm text-gray-600 border border-gray-200 rounded-lg p-4 bg-white">
+              No commercial projects are published on this website yet. Call +92 3008523399 and the office will tell you what is available.
+            </p>
+          ) : (
+            <div className="grid gap-4 mt-4 sm:grid-cols-2">
+              {commercialProjects.map((row) => (
+                <article key={row.id} className="border border-gray-200 rounded-xl p-4 bg-white shadow-sm">
+                  <p className="font-bold text-navy">{row.name} <StatusBadge status={row.status} /> <CategoryBadge category={projectCategory(row)} /></p>
+                  <p className="text-sm text-gray-600 mt-1">{row.loc && row.loc !== row.city ? `${row.loc}, ${row.city}` : row.city}</p>
+                  {row.note ? <p className="text-sm text-gray-700 mt-2">{row.note}</p> : null}
+                  {row.id === "proj-6" ? (
+                    <p className="text-sm text-gray-700 mt-2">
+                      Shops: {GRAIN_MARKET.prices.map((x) => `${x.size} ${x.price}`).join(", ")}. {GRAIN_MARKET.shops} shops on {GRAIN_MARKET.acres} acres, {GRAIN_MARKET.road}.
+                    </p>
+                  ) : null}
+                  <p className="mt-3">
+                    {row.id === p.id ? (
+                      <span className="text-sm font-semibold text-anngan-dark">You are on this project page.</span>
+                    ) : (
+                      <Link href={"/projects/" + row.id} className="text-anngan-dark font-semibold underline text-sm">View this commercial project</Link>
+                    )}
+                  </p>
+                </article>
+              ))}
+            </div>
+          )}
+
+          <h3 className="text-xl font-bold text-navy mt-8">Commercial listings ({commercialListings.length})</h3>
+          {commercialListings.length === 0 ? (
+            <p className="mt-3 text-sm text-gray-600 border border-gray-200 rounded-lg p-4 bg-white">
+              No commercial listings are published on this website yet. The commercial project above is the commercial property on anngan.com today. Call +92 3008523399 or WhatsApp the office for current commercial availability.
+            </p>
+          ) : (
+            <div className="grid gap-4 mt-4 sm:grid-cols-2">
+              {commercialListings.map((row) => (
+                <article key={row.id} className="border border-gray-200 rounded-xl p-4 bg-white shadow-sm">
+                  <p className="font-bold text-navy">{row.title}</p>
+                  <p className="text-sm text-gray-600 mt-1">{row.loc}, {row.city}</p>
+                  <p className="text-sm text-gray-700 mt-2">{row.size} - {row.price}{row.status === "Sold out" ? " - Sold out" : ""}</p>
+                  <p className="mt-3">
+                    <Link href={"/properties/" + row.id} className="text-anngan-dark font-semibold underline text-sm">View this commercial listing</Link>
+                  </p>
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
+      ) : null}
 
       {p.id === "proj-1" ? <MghBlockB /> : null}
     </div>
