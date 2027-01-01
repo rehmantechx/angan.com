@@ -2,7 +2,8 @@
 // Category filter (MGH, DHA, Kashmir Modern City, Pak China,
 // Al Ghani) plus kind filter (Photo, Plan, Map, Document, Video).
 // Every tile carries a visible kind label. Images open in the
-// existing lightbox. Videos play muted in place, one copy each,
+// existing lightbox. Videos play in place on tap only, never
+// autoplay: speech clips keep sound, muted clips stay silent,
 // preload none. Empty kinds show an honest media coming soon
 // note where the data provides one, never a fake image.
 "use client";
@@ -157,17 +158,24 @@ export function GalleryExplorer() {
                             }
                           >
                             {items.map((item) => (
-                              <figure key={(item.src ?? item.videoSrc ?? "") + item.caption} className="min-w-0">
+                              <figure
+                                key={(item.src ?? item.videoSrc ?? "") + item.caption}
+                                className={item.portrait ? "min-w-0 mx-auto w-full max-w-[340px]" : "min-w-0"}
+                              >
                                 {item.kind === "Video" && item.videoSrc ? (
                                   <video
                                     src={item.videoSrc}
                                     poster={item.poster}
                                     controls
-                                    muted
+                                    muted={item.muted}
                                     playsInline
                                     preload="none"
                                     aria-label={`Video: ${item.caption}`}
-                                    className="w-full aspect-[16/10] rounded-lg bg-black border border-gray-200 object-cover"
+                                    className={
+                                      item.portrait
+                                        ? "mx-auto w-full max-w-[340px] aspect-[9/16] rounded-lg bg-black border border-gray-200 object-cover"
+                                        : "w-full aspect-[16/10] rounded-lg bg-black border border-gray-200 object-cover"
+                                    }
                                   />
                                 ) : item.src ? (
                                   <button

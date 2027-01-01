@@ -28,6 +28,11 @@ export type GalleryItem = {
   // Video file and poster for Video items.
   videoSrc?: string;
   poster?: string;
+  // True only for clips that must stay silent in the player.
+  // Speech clips leave this unset so tap-to-play keeps sound.
+  muted?: boolean;
+  // Portrait phone video: shown tall, never cropped to 16:10.
+  portrait?: boolean;
   // Attribution or source line shown under the caption.
   credit?: string;
   creditHref?: string;
@@ -88,11 +93,28 @@ const MGH_INTAKE: GalleryItem[] = [
 // The five MGH clips already on the project page, one copy each,
 // playable muted with no preload so the gallery stays light.
 const MGH_VIDEOS: GalleryItem[] = [
-  { kind: "Video", caption: "The lake", videoSrc: "/img/mgh/mgh-clip-lake.mp4", poster: "/img/mgh/mgh-clip-lake-poster.webp" },
-  { kind: "Video", caption: "The entrance", videoSrc: "/img/mgh/mgh-clip-entrance.mp4", poster: "/img/mgh/mgh-clip-entrance-poster.webp" },
-  { kind: "Video", caption: "Evenings by the water", videoSrc: "/img/mgh/mgh-clip-evening-water.mp4", poster: "/img/mgh/mgh-clip-evening-water-poster.webp" },
-  { kind: "Video", caption: "Hillside villas", videoSrc: "/img/mgh/mgh-clip-hillside-villas.mp4", poster: "/img/mgh/mgh-clip-hillside-villas-poster.webp" },
-  { kind: "Video", caption: "Villas at sunset", videoSrc: "/img/mgh/mgh-clip-villas-sunset.mp4", poster: "/img/mgh/mgh-clip-villas-sunset-poster.webp" },
+  { kind: "Video", caption: "The lake", videoSrc: "/img/mgh/mgh-clip-lake.mp4", poster: "/img/mgh/mgh-clip-lake-poster.webp", muted: true },
+  { kind: "Video", caption: "The entrance", videoSrc: "/img/mgh/mgh-clip-entrance.mp4", poster: "/img/mgh/mgh-clip-entrance-poster.webp", muted: true },
+  { kind: "Video", caption: "Evenings by the water", videoSrc: "/img/mgh/mgh-clip-evening-water.mp4", poster: "/img/mgh/mgh-clip-evening-water-poster.webp", muted: true },
+  { kind: "Video", caption: "Hillside villas", videoSrc: "/img/mgh/mgh-clip-hillside-villas.mp4", poster: "/img/mgh/mgh-clip-hillside-villas-poster.webp", muted: true },
+  { kind: "Video", caption: "Villas at sunset", videoSrc: "/img/mgh/mgh-clip-villas-sunset.mp4", poster: "/img/mgh/mgh-clip-villas-sunset-poster.webp", muted: true },
+];
+
+// Owner-supplied team media, 1 Jan 2027 (PDF item 2), quality
+// gated: only the sharp, stable, clear-face items from the batch
+// are published. Speech clips keep their sound on tap-to-play;
+// the two meeting clips had background music only, so their
+// audio track was removed and the video is unchanged.
+const OWNER_TEAM_PHOTOS: GalleryItem[] = [
+  { kind: "Photo", caption: "Team group photo inside the MGH office", src: "/img/gallery/team/mgh-office-group-inside.jpg", credit: "Photo: Anngan team" },
+  { kind: "Photo", caption: "Team group photo at the office entrance", src: "/img/gallery/team/mgh-office-group-entrance.jpg", credit: "Photo: Anngan team" },
+];
+
+const OWNER_TEAM_VIDEOS: GalleryItem[] = [
+  { kind: "Video", caption: "Address from the office desk", videoSrc: "/img/gallery/team/office-address.mp4", poster: "/img/gallery/team/office-address-poster.webp", portrait: true, credit: "Speech audio. Tap play for sound." },
+  { kind: "Video", caption: "Team address at the MGH office", videoSrc: "/img/gallery/team/mgh-office-team-address.mp4", poster: "/img/gallery/team/mgh-office-team-address-poster.webp", portrait: true, credit: "Speech audio. Tap play for sound." },
+  { kind: "Video", caption: "Meeting around the conference table", videoSrc: "/img/gallery/team/conference-table-meeting.mp4", poster: "/img/gallery/team/conference-table-meeting-poster.webp", portrait: true, muted: true, credit: "Muted clip. Tap play." },
+  { kind: "Video", caption: "Office meeting", videoSrc: "/img/gallery/team/office-meeting.mp4", poster: "/img/gallery/team/office-meeting-poster.webp", portrait: true, muted: true, credit: "Muted clip. Tap play." },
 ];
 
 const DHA_PHOTOS: GalleryItem[] = [
@@ -141,7 +163,7 @@ export const GALLERY_CATEGORIES: GalleryCategory[] = [
     location: "MGH Pakistan, Mangla",
     projectHref: "/projects/proj-1",
     projectLabel: "View MGH project",
-    items: [...projectItems("proj-1"), ...MGH_INTAKE, ...MGH_VIDEOS],
+    items: [...OWNER_TEAM_PHOTOS, ...projectItems("proj-1"), ...MGH_INTAKE, ...OWNER_TEAM_VIDEOS, ...MGH_VIDEOS],
     emptyNotes: [
       { kind: "Document", text: "Affidavit MGH document media coming soon. No verified affidavit document is published yet." },
     ],
