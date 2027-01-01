@@ -21,6 +21,6 @@ export const SOCIETY_CARDS: SocietyCard[] = [
   { name: "MGH Pakistan", img: "/img/mgh-precinct-01.jpg", alt: "MGH Pakistan, Mangla", href: "/projects/proj-1" },
   { name: "Kashmir Modern City", img: "/img/kmc-02-4x3.jpg", alt: "Kashmir Modern City, Mirpur", href: "/projects/proj-7" },
   { name: "Al-Kabir Town", img: "/img/chinatown-bahria-sky.jpg", alt: "Bahria Sky, where China Town is located, Al-Kabir Town guide", href: "/societies/al-kabir-town-lahore" },
-  { name: "Paragon City", img: "", alt: "Paragon City, Lahore", href: "/societies/paragon-city-lahore" },
+  { name: "Paragon City", img: "https://res.cloudinary.com/jnlwr71e/image/upload/v1796042412/anngan/societies/lazavt5ptehip8wajo57.png", alt: "Park in Paragon City, Lahore", href: "/societies/paragon-city-lahore" },
   { name: "Al Ghani Garden", img: "/img/alghani-aerial.jpg", alt: "Al Ghani Garden Phase 7, Lahore", href: "/projects/proj-3" },
 ];

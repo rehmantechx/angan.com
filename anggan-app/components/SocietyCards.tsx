@@ -44,7 +44,7 @@ export function SocietyCards() {
       </div>
       <p className="mt-3 text-xs text-gray-500">
         DHA photos: Wikimedia Commons contributors, CC BY-SA, full credits on each DHA page. City landmark
-        photos are city photos, not the DHA itself. Paragon City real photo coming soon.
+        photos are city photos, not the DHA itself.
       </p>
     </>
   );
