@@ -33,6 +33,7 @@
 --   ALTER TABLE settings ADD COLUMN salesContactName VARCHAR(255) NULL;
 --   ALTER TABLE settings ADD COLUMN salesContactRole VARCHAR(255) NULL;
 --   ALTER TABLE settings ADD COLUMN salesContactPhone VARCHAR(32) NULL;
+--   ALTER TABLE settings ADD COLUMN salesContactPhoto VARCHAR(512) NULL;
 
 CREATE TABLE IF NOT EXISTS listings (
   id VARCHAR(128) NOT NULL,
@@ -139,6 +140,7 @@ CREATE TABLE IF NOT EXISTS settings (
   salesContactName VARCHAR(255) NULL,
   salesContactRole VARCHAR(255) NULL,
   salesContactPhone VARCHAR(32) NULL,
+  salesContactPhoto VARCHAR(512) NULL,
   socialLinks JSON NULL,
   footerAbout TEXT NULL,
   footerCopyright VARCHAR(255) NULL,

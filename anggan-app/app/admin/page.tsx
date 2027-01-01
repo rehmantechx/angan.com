@@ -2340,6 +2340,7 @@ function ContactLegalForm({ initial, canEdit, isDemo, onSave }: { initial: SiteC
   const [salesContactName, setSalesContactName] = useState(initial.salesContactName);
   const [salesContactRole, setSalesContactRole] = useState(initial.salesContactRole);
   const [salesContactPhone, setSalesContactPhone] = useState(initial.salesContactPhone);
+  const [salesContactPhoto, setSalesContactPhoto] = useState(initial.salesContactPhoto);
   const [legalPrivacy, setLegalPrivacy] = useState(initial.legalPrivacy);
   const [legalTerms, setLegalTerms] = useState(initial.legalTerms);
   const [legalDisclaimer, setLegalDisclaimer] = useState(initial.legalDisclaimer);
@@ -2351,6 +2352,7 @@ function ContactLegalForm({ initial, canEdit, isDemo, onSave }: { initial: SiteC
     setSalesContactName(initial.salesContactName);
     setSalesContactRole(initial.salesContactRole);
     setSalesContactPhone(initial.salesContactPhone);
+    setSalesContactPhoto(initial.salesContactPhoto);
     setLegalPrivacy(initial.legalPrivacy);
     setLegalTerms(initial.legalTerms);
     setLegalDisclaimer(initial.legalDisclaimer);
@@ -2363,8 +2365,8 @@ function ContactLegalForm({ initial, canEdit, isDemo, onSave }: { initial: SiteC
       // On a failed save the change was never saved, so put the form
       // back to the saved data: it must never show an unsaved change
       // as if it were saved. Same pattern as CompaniesForm.
-      const ok = await onSave({ ...initial, contactIntro: contactIntro.trim(), salesContactName: salesContactName.trim(), salesContactRole: salesContactRole.trim(), salesContactPhone: salesContactPhone.trim(), legalPrivacy: legalPrivacy.trim(), legalTerms: legalTerms.trim(), legalDisclaimer: legalDisclaimer.trim() });
-      if (ok === false) { setContactIntro(initial.contactIntro); setSalesContactName(initial.salesContactName); setSalesContactRole(initial.salesContactRole); setSalesContactPhone(initial.salesContactPhone); setLegalPrivacy(initial.legalPrivacy); setLegalTerms(initial.legalTerms); setLegalDisclaimer(initial.legalDisclaimer); }
+      const ok = await onSave({ ...initial, contactIntro: contactIntro.trim(), salesContactName: salesContactName.trim(), salesContactRole: salesContactRole.trim(), salesContactPhone: salesContactPhone.trim(), salesContactPhoto: salesContactPhoto.trim(), legalPrivacy: legalPrivacy.trim(), legalTerms: legalTerms.trim(), legalDisclaimer: legalDisclaimer.trim() });
+      if (ok === false) { setContactIntro(initial.contactIntro); setSalesContactName(initial.salesContactName); setSalesContactRole(initial.salesContactRole); setSalesContactPhone(initial.salesContactPhone); setSalesContactPhoto(initial.salesContactPhoto); setLegalPrivacy(initial.legalPrivacy); setLegalTerms(initial.legalTerms); setLegalDisclaimer(initial.legalDisclaimer); }
     } finally {
       setSaving(false);
     }
@@ -2377,7 +2379,7 @@ function ContactLegalForm({ initial, canEdit, isDemo, onSave }: { initial: SiteC
       </label>
       <div>
         <p className="font-semibold text-sm">Sales contact</p>
-        <p className="text-sm text-gray-600 mt-1">Shown on the contact page for sales and trade inquiries. Call and WhatsApp use this one phone number.</p>
+        <p className="text-sm text-gray-600 mt-1">Shown on the contact page for sales and trade inquiries, with the sales contact photo. Call and WhatsApp use this one phone number.</p>
         <div className="grid gap-2 mt-2 sm:grid-cols-3">
           <label className="text-sm font-semibold">Sales contact name
             <input value={salesContactName} disabled={!canEdit} onChange={(e) => setSalesContactName(e.target.value)} aria-label="Sales contact name" className={fieldCls + " mt-1 font-normal"} />
@@ -2388,6 +2390,9 @@ function ContactLegalForm({ initial, canEdit, isDemo, onSave }: { initial: SiteC
           <label className="text-sm font-semibold">Sales contact phone
             <input value={salesContactPhone} disabled={!canEdit} onChange={(e) => setSalesContactPhone(e.target.value)} aria-label="Sales contact phone" placeholder="For example +92 322 8422271" className={fieldCls + " mt-1 font-normal"} />
           </label>
+        </div>
+        <div className="mt-2">
+          <ImageUploadField value={salesContactPhoto} onChange={setSalesContactPhoto} folder="team" label="Sales contact photo, optional" disabled={!canEdit} />
         </div>
       </div>
       <label className="text-sm font-semibold">Privacy policy text

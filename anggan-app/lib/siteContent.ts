@@ -70,6 +70,7 @@ export type SiteContent = {
   salesContactName: string;
   salesContactRole: string;
   salesContactPhone: string;
+  salesContactPhoto: string;
   ceoPhoto: string;
   socialLinks: SocialLink[];
   footerAbout: string;
@@ -122,6 +123,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
   salesContactName: DEFAULT_SALES_CONTACT.name,
   salesContactRole: DEFAULT_SALES_CONTACT.role,
   salesContactPhone: DEFAULT_SALES_CONTACT.phone,
+  salesContactPhoto: DEFAULT_SALES_CONTACT.photo,
   // New CEO photo (12 Dec 2026 order). When the office sets a photo
   // link in /admin, home and About both use that instead.
   ceoPhoto: NEW_CEO_PHOTO,
@@ -177,6 +179,7 @@ function cleanTeam(rows: unknown): TeamMember[] {
       name,
       role: String((r as { role?: unknown }).role || "").trim(),
       photoUrl: String((r as { photoUrl?: unknown }).photoUrl || "").trim(),
+      photoPos: String((r as { photoPos?: unknown }).photoPos || "").trim(),
       linkedinUrl: String((r as { linkedinUrl?: unknown }).linkedinUrl || "").trim(),
     });
   }
@@ -406,10 +409,15 @@ function mergeTeamWithSeed(stored: TeamMember[], seed: TeamMember[], appendIds: 
     return {
       ...m,
       role: roleSwap && m.role.trim() === roleSwap.from ? roleSwap.to : m.role,
+      // PHOTO MIGRATION 1 Jan 2027: a stored empty photo (or
+      // empty card framing) for an exact seed id must not hide
+      // the owner-supplied seed photo. An office-set photo or
+      // framing still wins.
       photoUrl:
         REPLACED_TEAM_PHOTOS[m.id] === m.photoUrl
           ? s.photoUrl
           : m.photoUrl || s.photoUrl,
+      photoPos: m.photoPos || s.photoPos,
     };
   });
   const have = new Set(merged.map((m) => m.id));
@@ -533,6 +541,10 @@ export function siteContentFromSettings(s: OfficeSettings): SiteContent {
     salesContactName: (s.salesContactName || "").trim() || DEFAULT_SALES_CONTACT.name,
     salesContactRole: (s.salesContactRole || "").trim() || DEFAULT_SALES_CONTACT.role,
     salesContactPhone: (s.salesContactPhone || "").trim() || DEFAULT_SALES_CONTACT.phone,
+    // SALES CONTACT PHOTO 1 Jan 2027: a stored empty photo must
+    // not hide the owner-supplied Raja Asim portrait. An
+    // office-set photo in /admin still wins.
+    salesContactPhoto: (s.salesContactPhoto || "").trim() || DEFAULT_SALES_CONTACT.photo,
     // CEO PHOTO 12 Dec 2026: stored ceoPhoto is empty, so the new
     // CEO photo applies on home and About. An office-set photo in
     // /admin still wins.
@@ -613,6 +625,7 @@ export async function saveSiteContent(c: SiteContent): Promise<void> {
     salesContactName: c.salesContactName.trim(),
     salesContactRole: c.salesContactRole.trim(),
     salesContactPhone: c.salesContactPhone.trim(),
+    salesContactPhoto: c.salesContactPhoto.trim(),
     ceoPhoto: (c.ceoPhoto || "").trim(),
     socialLinks: cleanSocialLinks(c.socialLinks),
     footerAbout: c.footerAbout.trim() || DEFAULT_FOOTER_ABOUT,

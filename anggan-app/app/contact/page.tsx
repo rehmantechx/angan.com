@@ -35,8 +35,10 @@ export default async function ContactPage() {
   const waHref = "https://wa.me/" + settings.whatsapp.replace(/[^0-9]/g, "");
   // SALES CONTACT 31 Dec 2026 (owner order): Raja Asim, Director
   // Sales, sales and trade inquiries, call and WhatsApp on the
-  // same owner-supplied number. Name, role and phone are editable
-  // in /admin, Contact; defaults live in lib/seed.ts.
+  // same owner-supplied number. Name, role, phone and photo are
+  // editable in /admin, Contact; defaults live in lib/seed.ts.
+  // His owner-supplied portrait (1 Jan 2027) shows as a round
+  // photo on this card; initials stay as the fallback.
   const salesDigits = content.salesContactPhone.replace(/[^0-9]/g, "").replace(/^0+/, "");
   const salesTelHref = "tel:+" + salesDigits;
   const salesWaHref = "https://wa.me/" + salesDigits;
@@ -77,7 +79,12 @@ export default async function ContactPage() {
       {content.salesContactName && salesDigits ? (
         <section aria-label="Sales and trade inquiries" className="border border-gray-200 rounded-xl p-5 bg-white shadow-sm mt-4">
           <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-4">
-            <span className="w-16 h-16 shrink-0 rounded-full bg-gradient-to-br from-navy to-[#0a2e52] border-2 border-[#C9A227] text-white font-bold text-xl flex items-center justify-center" aria-hidden="true">{salesInitials}</span>
+            {content.salesContactPhoto ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={content.salesContactPhoto} alt={content.salesContactName + ", " + content.salesContactRole} className="w-20 h-20 shrink-0 rounded-full object-cover object-center border-2 border-[#C9A227]" />
+            ) : (
+              <span className="w-20 h-20 shrink-0 rounded-full bg-gradient-to-br from-navy to-[#0a2e52] border-2 border-[#C9A227] text-white font-bold text-xl flex items-center justify-center" aria-hidden="true">{salesInitials}</span>
+            )}
             <div className="min-w-0 flex-1 w-full sm:w-auto">
               <p className="font-bold text-navy text-lg">{content.salesContactName}</p>
               <p className="text-sm text-gray-600">{content.salesContactRole}</p>

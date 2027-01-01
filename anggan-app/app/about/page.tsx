@@ -7,9 +7,9 @@
 // Director Call Center, M. Taha Mahmood Head Of Administration, with
 // real photos from the old site. TEAM UPDATE 31 Dec 2026 (owner
 // order): main team gains Raja Asim Director Sales and Aqil
-// Mehmood General Manager Sales, names now and pictures later, so
-// their cards show clean initials until the office uploads real
-// photos. A separate IT Team section with smaller cards sits
+// Mehmood General Manager Sales; their owner-supplied photos
+// were added 1 Jan 2027, cropped to the card frame with a
+// per-member object position where the face needs it. A separate IT Team section with smaller cards sits
 // below Our Team: Daud Lashari IT Manager, AbdurRehman
 // Operational Manager, Bilal Shah Technical Director and, by
 // owner correction the same day, Muhammad Haseeb Manager
@@ -155,7 +155,7 @@ export default function AboutPage() {
           {team.map((m) => (
             <article key={m.id} className="card border border-gray-200 rounded-xl overflow-hidden bg-white shadow-sm">
               {m.photoUrl ? (
-                <FadeImg src={m.photoUrl} alt={m.name} loading="lazy" className="w-full h-56 object-cover object-top" />
+                <FadeImg src={m.photoUrl} alt={m.name} loading="lazy" className={"w-full h-56 object-cover " + (m.photoPos || "object-top")} />
               ) : (
                 <InitialsPanel name={m.name} className="w-full h-56" textClassName="w-24 h-24 text-3xl" />
               )}
@@ -170,14 +170,15 @@ export default function AboutPage() {
 
       {/* IT TEAM 31 Dec 2026 (owner order): separate sub-team
           below the main team, smaller cards, narrower grid.
-          Pictures later, initials until the office uploads. */}
+          Owner photos added 1 Jan 2027 for Daud and AbdurRehman;
+          Bilal Shah keeps initials, no picture supplied yet. */}
       <h2 className="text-xl font-bold text-navy mt-12">IT Team</h2>
       <p className="text-gray-600 text-sm mt-1 max-w-3xl">The IT team behind the Anngan website.</p>
       <div className="grid gap-4 mt-4 sm:grid-cols-2 lg:grid-cols-4 max-w-4xl">
         {content.itTeam.map((m) => (
           <article key={m.id} className="card border border-gray-200 rounded-xl overflow-hidden bg-white shadow-sm">
             {m.photoUrl ? (
-              <FadeImg src={m.photoUrl} alt={m.name} loading="eager" className="w-full aspect-[4/3] object-cover object-top" />
+              <FadeImg src={m.photoUrl} alt={m.name} loading="eager" className={"w-full aspect-[4/3] object-cover " + (m.photoPos || "object-top")} />
             ) : (
               <InitialsPanel name={m.name} className="w-full aspect-[4/3]" textClassName="w-16 h-16 text-xl" />
             )}
