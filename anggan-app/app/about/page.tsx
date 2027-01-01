@@ -177,9 +177,9 @@ export default function AboutPage() {
         {content.itTeam.map((m) => (
           <article key={m.id} className="card border border-gray-200 rounded-xl overflow-hidden bg-white shadow-sm">
             {m.photoUrl ? (
-              <FadeImg src={m.photoUrl} alt={m.name} loading="lazy" className="w-full h-40 object-cover object-top" />
+              <FadeImg src={m.photoUrl} alt={m.name} loading="eager" className="w-full aspect-[4/3] object-cover object-top" />
             ) : (
-              <InitialsPanel name={m.name} className="w-full h-40" textClassName="w-16 h-16 text-xl" />
+              <InitialsPanel name={m.name} className="w-full aspect-[4/3]" textClassName="w-16 h-16 text-xl" />
             )}
             <div className="p-3">
               <h3 className="font-bold text-navy text-base">{m.name}</h3>

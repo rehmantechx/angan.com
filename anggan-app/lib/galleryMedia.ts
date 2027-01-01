@@ -105,6 +105,14 @@ const DHA_PHOTOS: GalleryItem[] = [
   { kind: "Photo", caption: "School Chowk, DHA Phase V, Lahore", src: "/img/dha/dha-lahore-phase-5.jpg", credit: "Photo: Shaguftakarim, CC BY-SA 4.0, via Wikimedia Commons", creditHref: "https://commons.wikimedia.org/wiki/File:School_Square_in_Lahore.jpg" },
   { kind: "Photo", caption: "Rising Sun Institute, DHA Campus Lahore", src: "/img/gallery/dha-lahore-rising-sun-institute.jpg", ...wiki("Farooqalifarooq", "CC BY-SA 4.0", "Rising_Sun_Institute_for_Special_Children_DHA_Campus_Lahore.jpg") },
   { kind: "Photo", caption: "World Trade Centre and DHA Islamabad", src: "/img/dha/dha-islamabad.jpg", credit: "Photo: Sizzling hnny, CC BY-SA 3.0, via Wikimedia Commons", creditHref: "https://commons.wikimedia.org/wiki/File:World_trade_Centre_and_Defence_Housing_Authority_in_Islamabad.jpg" },
+  // CITY LANDMARKS 1 Jan 2027: real freely licensed city photos
+  // for the DHA authorities with no DHA photo yet, labelled as
+  // city photos, never as the DHA itself.
+  { kind: "Photo", caption: "Tomb of Shah Rukn-e-Alam, Multan (city photo)", src: "/img/dha/city-multan.jpg", credit: "Photo: Junaidshah11, CC BY-SA 4.0, via Wikimedia Commons (resized)", creditHref: "https://commons.wikimedia.org/wiki/File:Tomb_of_Shah_Rukn-e-Alam_in_Multan_PK_1.jpg" },
+  { kind: "Photo", caption: "Gujranwala flyover at dusk (city photo)", src: "/img/dha/city-gujranwala.jpg", credit: "Photo: Faraz Ishfaq Shah, CC BY-SA 4.0, via Wikimedia Commons (resized)", creditHref: "https://commons.wikimedia.org/wiki/File:Gujranwala_flyover.jpg" },
+  { kind: "Photo", caption: "Noor Mahal, Bahawalpur (city photo)", src: "/img/dha/city-bahawalpur.jpg", credit: "Photo: Muhammad Ashar, CC BY-SA 3.0, via Wikimedia Commons (resized)", creditHref: "https://commons.wikimedia.org/wiki/File:Front_Elevation_of_Noor_Mahal.jpg" },
+  { kind: "Photo", caption: "Islamia College, Peshawar (city photo)", src: "/img/dha/city-peshawar.jpg", credit: "Photo: Zafarmaini, CC BY-SA 4.0, via Wikimedia Commons (resized)", creditHref: "https://commons.wikimedia.org/wiki/File:Islamia_College_Peshawar_(Public_Sector_University),_Khyber_Pakhtunkhwa,_Pakistan_cropped.jpg" },
+  { kind: "Photo", caption: "Hanna Lake near Quetta (city photo)", src: "/img/dha/city-quetta.jpg", credit: "Photo: Aysafaran, CC BY-SA 4.0, via Wikimedia Commons (resized)", creditHref: "https://commons.wikimedia.org/wiki/File:Hanna_Lake_Quetta.jpg" },
 ];
 
 // Official DHA maps already published in the DHA hub, reused here
@@ -141,7 +149,7 @@ export const GALLERY_CATEGORIES: GalleryCategory[] = [
   {
     id: "dha",
     name: "DHA",
-    location: "DHA Lahore, Karachi, Gujranwala, Bahawalpur, Peshawar and Islamabad",
+    location: "DHA Karachi, Lahore, Islamabad-Rawalpindi, Multan, Bahawalpur, Gujranwala, Peshawar and Quetta",
     projectHref: "/dha",
     projectLabel: "Open the DHA hub",
     items: [...DHA_PHOTOS, ...DHA_MAPS],

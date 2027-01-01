@@ -1,6 +1,6 @@
 "use client";
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 // Smooth image loading, 27 Nov 2026: while a photo loads, the box
 // behind it is a soft grey pulse, never a solid dark-blue or bright
@@ -53,6 +53,13 @@ export function FadeImg({
 }: React.ImgHTMLAttributes<HTMLImageElement>) {
   const [loaded, setLoaded] = useState(false);
   const done = () => setLoaded(true);
+  const ref = useRef<HTMLImageElement>(null);
+  // A cached photo can finish before React attaches onLoad, which
+  // left the card grey forever (Haseeb card, 1 Jan 2027). Check
+  // completeness on mount and whenever the src changes.
+  useEffect(() => {
+    if (ref.current && ref.current.complete && ref.current.naturalWidth > 0) setLoaded(true);
+  }, [props.src]);
   return (
     <span
       className={
@@ -62,6 +69,7 @@ export function FadeImg({
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
+        ref={ref}
         {...props}
         onLoad={(e) => {
           done();

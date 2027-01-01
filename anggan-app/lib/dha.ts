@@ -39,6 +39,16 @@ export type DhaAuthority = {
   // publishes maps only inside its own viewer (DHA Multan).
   viewerLinks?: { label: string; href: string }[];
   photo?: { src: string; w: number; h: number; alt: string; credit: string; creditHref: string };
+  // Official authority logo, taken from the authority's own
+  // official website on 1 Jan 2027 and shown small for
+  // identification only, with a source note on the page. It does
+  // not mean the authority endorses Anngan. DHA
+  // Islamabad-Rawalpindi has no logo here: its official website
+  // blocked the fetch on 1 Jan 2027, so no unofficial copy is used.
+  logo?: { src: string; w: number; h: number };
+  // Real photos with credits. City landmark photos are labelled
+  // as city photos, never as DHA itself.
+  gallery?: { src: string; w: number; h: number; alt: string; credit: string; creditHref: string }[];
   sourceName: string;
   sourceUrl: string;
   mapsNote: string;
@@ -56,6 +66,7 @@ export const DHA_AUTHORITIES: DhaAuthority[] = [
       "Official maps cover Phases I to IX, including IX Town and IX Prism.",
       "Rahbar is Phase XI. EME is Phase XII.",
       "Phase X and Phase XIII have no official map and no possession section. Treat them as file-stage and unconfirmed.",
+      "Authority office: Sector A, Phase VI, DHA Lahore. Phone +92 42 111-342-547. Public dealing Monday to Friday, 9:30 AM to 4:30 PM (official website, checked 1 Jan 2027).",
     ],
     phases: [
       { name: "Phase I" }, { name: "Phase II" }, { name: "Phase III" },
@@ -88,6 +99,11 @@ export const DHA_AUTHORITIES: DhaAuthority[] = [
       { label: "Phase XII EME", src: "/img/dha-maps/lahore/phase-12-eme.jpg", w: 2200, h: 1650, fullSrc: "https://res.cloudinary.com/jnlwr71e/image/upload/v1798735981/dha-maps-full-20261231/lahore/phase-12-eme.jpg", fullW: 7200, fullH: 5400 },
     ],
     photo: { src: "/img/dha/dha-lahore-phase-5.jpg", w: 1600, h: 1068, alt: "School Chowk monument, DHA Phase V, Lahore", credit: "Photo: Shaguftakarim, CC BY-SA 4.0, via Wikimedia Commons", creditHref: "https://commons.wikimedia.org/wiki/File:School_Square_in_Lahore.jpg" },
+    logo: { src: "/img/dha/logo-lahore.png", w: 192, h: 192 },
+    gallery: [
+      { src: "/img/dha/dha-lahore-phase-5.jpg", w: 1600, h: 1068, alt: "School Chowk monument, DHA Phase V, Lahore", credit: "Photo: Shaguftakarim, CC BY-SA 4.0, via Wikimedia Commons", creditHref: "https://commons.wikimedia.org/wiki/File:School_Square_in_Lahore.jpg" },
+      { src: "/img/gallery/dha-lahore-rising-sun-institute.jpg", w: 1024, h: 587, alt: "Rising Sun Institute, DHA Campus Lahore", credit: "Photo: Farooqalifarooq, CC BY-SA 4.0, via Wikimedia Commons", creditHref: "https://commons.wikimedia.org/wiki/File:Rising_Sun_Institute_for_Special_Children_DHA_Campus_Lahore.jpg" },
+    ],
     sourceName: "official DHA Lahore website",
     sourceUrl: "https://dhalahore.org/dha-phases-maps/",
     mapsNote: "19 official maps. Phase X and Phase XIII have no official map, so no map is shown for them. Tap a map to open the full readable map. Pinch, drag, or use the zoom buttons to read plot numbers.",
@@ -102,6 +118,7 @@ export const DHA_AUTHORITIES: DhaAuthority[] = [
       "Official phase list: I, II, IV, V, VI, VII and VIII, plus extensions. There is no Phase III in the official list.",
       "Phase VIII is partly developing.",
       "DHA City Karachi is a sub-project with a 16-sector master plan.",
+      "DHA City Karachi has its own official website, linked from the DHA Karachi home page (checked 1 Jan 2027).",
     ],
     phases: [
       { name: "Phase I" }, { name: "Phase II and Extension" },
@@ -120,6 +137,15 @@ export const DHA_AUTHORITIES: DhaAuthority[] = [
       { label: "Phase VIII", src: "/img/dha-maps/karachi/phase-8.jpg", w: 2200, h: 1556, fullSrc: "https://res.cloudinary.com/jnlwr71e/image/upload/v1798735989/dha-maps-full-20261231/karachi/phase-8.jpg", fullW: 7017, fullH: 4963 },
     ],
     photo: { src: "/img/dha/dha-karachi-phase-8.jpg", w: 1600, h: 1051, alt: "DHA Phase 8, Karachi", credit: "Photo: King Eliot, CC BY-SA 4.0, via Wikimedia Commons", creditHref: "https://commons.wikimedia.org/wiki/File:DHA_Phase_8_Karachi.jpg" },
+    logo: { src: "/img/dha/logo-karachi.png", w: 400, h: 400 },
+    gallery: [
+      { src: "/img/dha/dha-karachi-phase-8.jpg", w: 1600, h: 1051, alt: "DHA Phase 8, Karachi", credit: "Photo: King Eliot, CC BY-SA 4.0, via Wikimedia Commons", creditHref: "https://commons.wikimedia.org/wiki/File:DHA_Phase_8_Karachi.jpg" },
+      { src: "/img/gallery/dha-karachi-akd-towers.jpg", w: 1600, h: 1047, alt: "AKD Towers, DHA Karachi", credit: "Photo: King Eliot, CC BY-SA 4.0, via Wikimedia Commons", creditHref: "https://commons.wikimedia.org/wiki/File:AKD_Towers_Karachi.jpg" },
+      { src: "/img/gallery/dha-karachi-marina-towers.jpg", w: 1600, h: 1065, alt: "Marina towers under construction, DHA Phase 8 Karachi, 2022", credit: "Photo: King Eliot, CC BY-SA 4.0, via Wikimedia Commons", creditHref: "https://commons.wikimedia.org/wiki/File:Marina_Tower_DHA8_Karachi.jpg" },
+      { src: "/img/gallery/dha-karachi-mosque.jpg", w: 1600, h: 1064, alt: "Mosque in DHA, Karachi", credit: "Photo: Saki, CC BY-SA 3.0, via Wikimedia Commons", creditHref: "https://commons.wikimedia.org/wiki/File:Mosque_in_DHA,_Karachi.JPG" },
+      { src: "/img/gallery/dha-karachi-nisar-shaheed-park.jpg", w: 1600, h: 900, alt: "Nisar Shaheed Park, DHA Karachi", credit: "Photo: Crosji, CC0, via Wikimedia Commons (resized)", creditHref: "https://commons.wikimedia.org/wiki/File:Nisar_Shaheed_Park.jpg" },
+      { src: "/img/gallery/dha-karachi-tooba-mosque.jpg", w: 1600, h: 1200, alt: "Masjid-e-Tooba, DHA Karachi", credit: "Photo: Muhammad Saqib Khan, CC BY-SA 3.0, via Wikimedia Commons", creditHref: "https://commons.wikimedia.org/wiki/File:Tooba_Mosque-3.jpg" },
+    ],
     sourceName: "official DHA Karachi website",
     sourceUrl: "https://www.dhakarachi.org/dha-karachi-maps/",
     mapsNote: "7 official guide maps. Tap a map to open the full readable map. Pinch, drag, or use the zoom buttons to read plot numbers.",
@@ -144,6 +170,9 @@ export const DHA_AUTHORITIES: DhaAuthority[] = [
     ],
     maps: [],
     photo: { src: "/img/dha/dha-islamabad.jpg", w: 800, h: 535, alt: "World Trade Centre and Defence Housing Authority building, Islamabad", credit: "Photo: Sizzling hnny, CC BY-SA 3.0, via Wikimedia Commons", creditHref: "https://commons.wikimedia.org/wiki/File:World_trade_Centre_and_Defence_Housing_Authority_in_Islamabad.jpg" },
+    gallery: [
+      { src: "/img/dha/dha-islamabad.jpg", w: 800, h: 535, alt: "World Trade Centre and Defence Housing Authority building, Islamabad", credit: "Photo: Sizzling hnny, CC BY-SA 3.0, via Wikimedia Commons", creditHref: "https://commons.wikimedia.org/wiki/File:World_trade_Centre_and_Defence_Housing_Authority_in_Islamabad.jpg" },
+    ],
     sourceName: "official DHA Islamabad-Rawalpindi website",
     sourceUrl: "https://www.dhai-r.com.pk/",
     mapsNote: "No official map files are published by this authority. Check the official website for current phase information.",
@@ -157,6 +186,7 @@ export const DHA_AUTHORITIES: DhaAuthority[] = [
     facts: [
       "Mainly Phase I lettered sectors, plus DHA Villas, Rumanza, business districts and Education City.",
       "Sector maps open in the official DHA Multan viewer. Tap a sector below to open its official map.",
+      "Authority office: Muhammad Ali Jinnah Avenue, Sector H, DHA Multan. Phone 061-111-111-189 (official website, checked 1 Jan 2027).",
     ],
     phases: [
       { name: "Phase I sectors" }, { name: "DHA Villas" },
@@ -200,6 +230,11 @@ export const DHA_AUTHORITIES: DhaAuthority[] = [
       { label: "Sector X", href: "https://eapp.dhamultan.org/Maps/map.php?type=eA==" },
       { label: "Sector Y", href: "https://eapp.dhamultan.org/Maps/map.php?type=eQ==" },
     ],
+    photo: { src: "/img/dha/city-multan.jpg", w: 1600, h: 1067, alt: "Tomb of Shah Rukn-e-Alam, Multan city landmark (city photo, not DHA Multan)", credit: "Photo: Junaidshah11, CC BY-SA 4.0, via Wikimedia Commons (resized)", creditHref: "https://commons.wikimedia.org/wiki/File:Tomb_of_Shah_Rukn-e-Alam_in_Multan_PK_1.jpg" },
+    logo: { src: "/img/dha/logo-multan.png", w: 256, h: 256 },
+    gallery: [
+      { src: "/img/dha/city-multan.jpg", w: 1600, h: 1067, alt: "Tomb of Shah Rukn-e-Alam, Multan city landmark (city photo, not DHA Multan)", credit: "Photo: Junaidshah11, CC BY-SA 4.0, via Wikimedia Commons (resized)", creditHref: "https://commons.wikimedia.org/wiki/File:Tomb_of_Shah_Rukn-e-Alam_in_Multan_PK_1.jpg" },
+    ],
     sourceName: "official DHA Multan website",
     sourceUrl: "https://www.dhamultan.org/",
     mapsNote: "Maps stay on the official DHA Multan viewer, so they are always the current version. Tap a name to open that official map.",
@@ -213,6 +248,7 @@ export const DHA_AUTHORITIES: DhaAuthority[] = [
       "Official maps cover Phase 1 sectors A, B, C, D, E, G, J, K, L, M and Q, the Executive Block and commercial zones.",
       "Sheets are marked provisional by the authority and layouts can change.",
       "Phase 2 and Sector H claims are unconfirmed.",
+      "The authority reported its 132 kV grid station fully energized on its official home page (checked 1 Jan 2027).",
     ],
     phases: [
       { name: "Sector A" }, { name: "Sector B" }, { name: "Sector C" },
@@ -244,6 +280,11 @@ export const DHA_AUTHORITIES: DhaAuthority[] = [
       { label: "Sector M Main Commercial", src: "/img/dha-maps/gujranwala/sector-m-commercial.jpg", w: 2200, h: 1556, fullSrc: "https://res.cloudinary.com/jnlwr71e/image/upload/v1798736028/dha-maps-full-20261231/gujranwala/sector-m-commercial.jpg", fullW: 8000, fullH: 5658 },
       { label: "Dealer Enclave and Commercial Zone 4", src: "/img/dha-maps/gujranwala/dealer-enclave.jpg", w: 1479, h: 2200, fullSrc: "https://res.cloudinary.com/jnlwr71e/image/upload/v1798736023/dha-maps-full-20261231/gujranwala/dealer-enclave.jpg", fullW: 4716, fullH: 7015 },
     ],
+    photo: { src: "/img/dha/city-gujranwala.jpg", w: 1600, h: 1200, alt: "Gujranwala flyover at dusk, Gujranwala city (city photo, not DHA Gujranwala)", credit: "Photo: Faraz Ishfaq Shah, CC BY-SA 4.0, via Wikimedia Commons (resized)", creditHref: "https://commons.wikimedia.org/wiki/File:Gujranwala_flyover.jpg" },
+    logo: { src: "/img/dha/logo-gujranwala.png", w: 225, h: 224 },
+    gallery: [
+      { src: "/img/dha/city-gujranwala.jpg", w: 1600, h: 1200, alt: "Gujranwala flyover at dusk, Gujranwala city (city photo, not DHA Gujranwala)", credit: "Photo: Faraz Ishfaq Shah, CC BY-SA 4.0, via Wikimedia Commons (resized)", creditHref: "https://commons.wikimedia.org/wiki/File:Gujranwala_flyover.jpg" },
+    ],
     sourceName: "official DHA Gujranwala website",
     sourceUrl: "https://www.dhagwa.com/Home/LocationMap",
     mapsNote: "20 official maps, marked provisional by the authority. Tap a map to open the full readable map. Pinch, drag, or use the zoom buttons to read plot numbers.",
@@ -256,6 +297,7 @@ export const DHA_AUTHORITIES: DhaAuthority[] = [
     facts: [
       "Official key plans name sectors A, B, C, D, E, F, G, H, J, M, N, P and Q, plus Orchard Enclave, villas and Defence Gardenia.",
       "Possession opening was reported for sectors D, F and N. Confirm current status with the authority.",
+      "Head office: Jinnah Avenue (MB-2), APE Canal Road, Bahawalpur. Phone +92 62 111 111 518 (official website, checked 1 Jan 2027).",
     ],
     phases: [
       { name: "Sectors A to Q", note: "Lettered sectors on official key plans." },
@@ -268,6 +310,11 @@ export const DHA_AUTHORITIES: DhaAuthority[] = [
       { label: "Sector P", src: "/img/dha-maps/bahawalpur/sector-p.jpg", w: 2200, h: 1556, fullSrc: "https://res.cloudinary.com/jnlwr71e/image/upload/v1798736029/dha-maps-full-20261231/bahawalpur/sector-p.jpg", fullW: 6617, fullH: 4678 },
       { label: "Orchard Enclave", src: "/img/dha-maps/bahawalpur/orchard-enclave.jpg", w: 2200, h: 1556, fullSrc: "https://res.cloudinary.com/jnlwr71e/image/upload/v1798736031/dha-maps-full-20261231/bahawalpur/orchard-enclave.jpg", fullW: 6617, fullH: 4678 },
       { label: "Defence Gardenia", src: "/img/dha-maps/bahawalpur/defence-gardenia.jpg", w: 2200, h: 1556, fullSrc: "https://res.cloudinary.com/jnlwr71e/image/upload/v1798736031/dha-maps-full-20261231/bahawalpur/defence-gardenia.jpg", fullW: 6617, fullH: 4678 },
+    ],
+    photo: { src: "/img/dha/city-bahawalpur.jpg", w: 1600, h: 1202, alt: "Noor Mahal, Bahawalpur city landmark (city photo, not DHA Bahawalpur)", credit: "Photo: Muhammad Ashar, CC BY-SA 3.0, via Wikimedia Commons (resized)", creditHref: "https://commons.wikimedia.org/wiki/File:Front_Elevation_of_Noor_Mahal.jpg" },
+    logo: { src: "/img/dha/logo-bahawalpur.png", w: 186, h: 70 },
+    gallery: [
+      { src: "/img/dha/city-bahawalpur.jpg", w: 1600, h: 1202, alt: "Noor Mahal, Bahawalpur city landmark (city photo, not DHA Bahawalpur)", credit: "Photo: Muhammad Ashar, CC BY-SA 3.0, via Wikimedia Commons (resized)", creditHref: "https://commons.wikimedia.org/wiki/File:Front_Elevation_of_Noor_Mahal.jpg" },
     ],
     sourceName: "official DHA Bahawalpur website",
     sourceUrl: "https://dhabahawalpur.com/about",
@@ -282,6 +329,8 @@ export const DHA_AUTHORITIES: DhaAuthority[] = [
       "Sectors A, B, C, Prism and G are developed or completed in milestone reporting. Sector E is developing.",
       "Sector Prism here is inside DHA Peshawar. It is not Lahore Phase IX Prism.",
       "Expansion sector letters beyond these are unconfirmed.",
+      "Announced in 2014 under the Provincial Assembly Act, 2009. It sits by the Northern Bypass and Ring Road, with direct access to University Road (official website, checked 1 Jan 2027).",
+      "Official news: Sector G development completed and inaugurated, Sector E development commenced (checked 1 Jan 2027).",
     ],
     phases: [
       { name: "Sector A" }, { name: "Sector B" }, { name: "Sector C" },
@@ -302,6 +351,11 @@ export const DHA_AUTHORITIES: DhaAuthority[] = [
       { label: "Central Commercial District", src: "/img/dha-maps/peshawar/central-commercial.jpg", w: 1565, h: 1080, fullSrc: "https://res.cloudinary.com/jnlwr71e/image/upload/v1798736034/dha-maps-full-20261231/peshawar/central-commercial.jpg", fullW: 1565, fullH: 1080 },
       { label: "Roads Naming Map", src: "/img/dha-maps/peshawar/roads-naming.jpg", w: 1527, h: 1080, fullSrc: "https://res.cloudinary.com/jnlwr71e/image/upload/v1798736034/dha-maps-full-20261231/peshawar/roads-naming.jpg", fullW: 1527, fullH: 1080 },
     ],
+    photo: { src: "/img/dha/city-peshawar.jpg", w: 1600, h: 796, alt: "Islamia College, Peshawar city landmark (city photo, not DHA Peshawar)", credit: "Photo: Zafarmaini, CC BY-SA 4.0, via Wikimedia Commons (resized)", creditHref: "https://commons.wikimedia.org/wiki/File:Islamia_College_Peshawar_(Public_Sector_University),_Khyber_Pakhtunkhwa,_Pakistan_cropped.jpg" },
+    logo: { src: "/img/dha/logo-peshawar.png", w: 120, h: 120 },
+    gallery: [
+      { src: "/img/dha/city-peshawar.jpg", w: 1600, h: 796, alt: "Islamia College, Peshawar city landmark (city photo, not DHA Peshawar)", credit: "Photo: Zafarmaini, CC BY-SA 4.0, via Wikimedia Commons (resized)", creditHref: "https://commons.wikimedia.org/wiki/File:Islamia_College_Peshawar_(Public_Sector_University),_Khyber_Pakhtunkhwa,_Pakistan_cropped.jpg" },
+    ],
     sourceName: "official DHA Peshawar website",
     sourceUrl: "https://www.dhapeshawar.org/",
     mapsNote: "10 official maps. Tap a map to open the full readable map. Pinch, drag, or use the zoom buttons to read plot numbers.",
@@ -315,6 +369,8 @@ export const DHA_AUTHORITIES: DhaAuthority[] = [
       "Early Bird A1, A2 and A3 have partial possession. Zarghoon A4/2 possession was reported in November 2026.",
       "The wider sector list is unconfirmed.",
       "No downloadable official map is published, so no map is hosted here. Use the official website link below.",
+      "The authority says DHA Quetta spans 10,000 acres on RCD Highway, Kuchlak (official website, checked 1 Jan 2027).",
+      "Early Bird A1 is reached from Jinnah Entrance Gate. A2 has the central mosque and first house. A3 is nearest Central Park, with the zoo and bird aviary (official website, checked 1 Jan 2027).",
     ],
     phases: [
       { name: "Early Bird A1, A2, A3", note: "Partial possession." },
@@ -322,11 +378,33 @@ export const DHA_AUTHORITIES: DhaAuthority[] = [
       { name: "Wider sectors", note: "Unconfirmed.", unconfirmed: true },
     ],
     maps: [],
+    photo: { src: "/img/dha/city-quetta.jpg", w: 1600, h: 1067, alt: "Hanna Lake near Quetta (city photo, not DHA Quetta)", credit: "Photo: Aysafaran, CC BY-SA 4.0, via Wikimedia Commons (resized)", creditHref: "https://commons.wikimedia.org/wiki/File:Hanna_Lake_Quetta.jpg" },
+    logo: { src: "/img/dha/logo-quetta.svg", w: 475, h: 200 },
+    gallery: [
+      { src: "/img/dha/city-quetta.jpg", w: 1600, h: 1067, alt: "Hanna Lake near Quetta (city photo, not DHA Quetta)", credit: "Photo: Aysafaran, CC BY-SA 4.0, via Wikimedia Commons (resized)", creditHref: "https://commons.wikimedia.org/wiki/File:Hanna_Lake_Quetta.jpg" },
+    ],
     sourceName: "official DHA Quetta website",
     sourceUrl: "https://www.dhaquetta.org/about",
     mapsNote: "No downloadable official map is published by this authority. Check the official website for current information.",
   },
 ];
+
+// Owner order for the Societies DHA grid, 1 Jan 2027: Karachi
+// (including DHA City Karachi), Lahore, Islamabad-Rawalpindi,
+// Multan, Bahawalpur, Gujranwala, Peshawar, Quetta.
+export const DHA_DISPLAY_ORDER = [
+  "karachi",
+  "lahore",
+  "islamabad-rawalpindi",
+  "multan",
+  "bahawalpur",
+  "gujranwala",
+  "peshawar",
+  "quetta",
+];
+export const DHA_AUTHORITIES_ORDERED: DhaAuthority[] = DHA_DISPLAY_ORDER.map(
+  (slug) => DHA_AUTHORITIES.find((a) => a.slug === slug) as DhaAuthority
+);
 
 export function getDhaAuthority(slug: string): DhaAuthority | undefined {
   return DHA_AUTHORITIES.find((a) => a.slug === slug);

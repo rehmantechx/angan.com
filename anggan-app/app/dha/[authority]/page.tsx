@@ -9,10 +9,15 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DHA_AUTHORITIES, getDhaAuthority } from "../../../lib/dha";
 import { Reveal } from "../../../components/Reveal";
-import { DhaCta, DhaMapCard } from "../../../components/DhaGuide";
+import { DhaCta, DhaMapCard, DHA_OFFICE_PHONE, DHA_TEL_HREF } from "../../../components/DhaGuide";
+import { LISTINGS } from "../../../lib/seed";
+import type { Listing } from "../../../lib/seed";
+import { getListings } from "../../../lib/db";
+import { PhotoNameCard } from "../../../components/PhotoNameCard";
+import { formatPrice } from "../../../lib/formatPrice";
 
 export const dynamic = "force-static";
-export const revalidate = 3600;
+export const revalidate = 60;
 
 export function generateStaticParams() {
   return DHA_AUTHORITIES.map((a) => ({ authority: a.slug }));
@@ -28,9 +33,23 @@ export function generateMetadata({ params }: { params: { authority: string } }):
   };
 }
 
-export default function DhaAuthorityPage({ params }: { params: { authority: string } }) {
+export default async function DhaAuthorityPage({ params }: { params: { authority: string } }) {
   const a = getDhaAuthority(params.authority);
   if (!a) notFound();
+
+  // REAL LISTINGS 1 Jan 2027 (owner order): only listings already
+  // on Anngan, matched by city and DHA in the location or title.
+  // Today that is DHA Lahore only. Every other authority shows an
+  // honest no-listings box with the office number. No dummy or
+  // invented Sold Out properties, ever.
+  const allListings = await getListings().catch(() => LISTINGS);
+  const listings: Listing[] = allListings.filter(
+    (l) =>
+      l.city === a.city &&
+      l.liveStatus === "live" &&
+      l.visible !== false &&
+      /dha|defence/i.test(l.loc + " " + l.title)
+  );
 
   return (
     <div>
@@ -39,8 +58,42 @@ export default function DhaAuthorityPage({ params }: { params: { authority: stri
           &larr; All DHA cities
         </Link>
       </p>
-      <h1 className="text-4xl sm:text-5xl font-black text-black mt-2">{a.name}</h1>
-      <p className="text-gray-500 mt-2">{a.tagline}</p>
+      <div className="mt-2 flex items-start gap-4">
+        {a.logo ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={a.logo.src}
+            alt={a.name + " official logo"}
+            width={a.logo.w}
+            height={a.logo.h}
+            className="h-16 sm:h-20 w-auto max-w-[120px] shrink-0 object-contain"
+          />
+        ) : null}
+        <div className="min-w-0">
+          <h1 className="text-4xl sm:text-5xl font-black text-black">{a.name}</h1>
+          <p className="text-gray-500 mt-2">{a.tagline}</p>
+        </div>
+      </div>
+      <p className="text-xs text-gray-500 mt-2">
+        {a.logo ? (
+          <>
+            Logo: {a.name}, from the{" "}
+            <a href={a.sourceUrl} target="_blank" rel="noopener" className="underline">
+              {a.sourceName}
+            </a>
+            , shown for identification only. Anngan is not endorsed by {a.name}.
+          </>
+        ) : (
+          <>
+            Official logo not shown: the {a.sourceName} blocked our fetch on 1 Jan 2027, so no
+            unofficial copy is used. See the{" "}
+            <a href={a.sourceUrl} target="_blank" rel="noopener" className="underline">
+              {a.sourceName}
+            </a>
+            .
+          </>
+        )}
+      </p>
 
       {a.photo ? (
         <Reveal>
@@ -86,7 +139,7 @@ export default function DhaAuthorityPage({ params }: { params: { authority: stri
             <a href={a.sourceUrl} target="_blank" rel="noopener" className="underline">
               {a.sourceName}
             </a>
-            . Checked 31 Dec 2026.
+            . Checked 31 Dec 2026, updated 1 Jan 2027.
           </p>
         </section>
       </Reveal>
@@ -155,6 +208,91 @@ export default function DhaAuthorityPage({ params }: { params: { authority: stri
             </a>
           </p>
         ) : null}
+      </section>
+
+      {a.gallery && a.gallery.length > 0 ? (
+        <section className="mt-8" aria-label={a.name + " photos"}>
+          <h2 className="text-2xl font-bold text-navy">Photos</h2>
+          <p className="text-gray-600 text-sm mt-1">
+            Real photos only, each credited. City landmark photos are labelled as city photos,
+            not as {a.name} itself.
+          </p>
+          <div className="grid gap-4 mt-4 sm:grid-cols-2 lg:grid-cols-3">
+            {a.gallery.map((g) => (
+              <figure key={g.src} className="rounded-lg border border-gray-200 bg-white shadow-sm overflow-hidden">
+                <Image
+                  src={g.src}
+                  alt={g.alt}
+                  width={g.w}
+                  height={g.h}
+                  loading="lazy"
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                  className="w-full aspect-[3/2] object-cover"
+                />
+                <figcaption className="p-3 text-xs text-gray-500">
+                  {g.alt}.{" "}
+                  <a href={g.creditHref} target="_blank" rel="noopener" className="underline">
+                    {g.credit}
+                  </a>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      <section className="mt-8" aria-label={a.name + " listings on Anngan"}>
+        <h2 className="text-2xl font-bold text-navy">{a.name} listings on Anngan</h2>
+        {listings.length > 0 ? (
+          <>
+            <p className="text-gray-600 text-sm mt-1">
+              {listings.length} real {listings.length === 1 ? "listing" : "listings"} already on
+              Anngan, with the real status on each card. Call {DHA_OFFICE_PHONE} for today&apos;s
+              availability.
+            </p>
+            <div className="grid gap-4 sm:gap-6 mt-4 sm:grid-cols-2">
+              {listings.map((l) => {
+                const price = formatPrice(l.n, l.status) + (l.price.includes("per month") ? " / mo" : "");
+                const soldOutPill =
+                  l.status === "Sold out" ? (
+                    <span className="inline-flex items-center rounded font-extrabold tracking-wide bg-[#DD3333] text-white shadow px-2 py-0.5 text-xs">
+                      SOLD OUT
+                    </span>
+                  ) : null;
+                return (
+                  <PhotoNameCard
+                    key={l.id}
+                    href={"/properties/" + l.id}
+                    img={l.img.startsWith("http") ? l.img : "/img/" + l.img}
+                    alt={l.title}
+                    name={l.loc}
+                    nameClass="text-2xl sm:text-3xl"
+                    badge={soldOutPill}
+                  >
+                    <div className="p-4 flex flex-col gap-1">
+                      <p className="font-bold text-navy text-lg leading-snug">{price}</p>
+                      <p className="text-sm text-gray-600">
+                        {l.beds} bed &middot; {l.baths} bath &middot; {l.size} &middot; {l.type}
+                      </p>
+                      <p className="text-sm text-gray-600">{l.title}</p>
+                    </div>
+                  </PhotoNameCard>
+                );
+              })}
+            </div>
+          </>
+        ) : (
+          <div className="mt-4 rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
+            <p className="font-bold text-navy">No {a.name} listings on Anngan yet.</p>
+            <p className="text-gray-600 text-sm mt-1">
+              We do not invent listings. Call the office on {DHA_OFFICE_PHONE} and we will tell
+              you honestly what is available in {a.name} today.
+            </p>
+            <a href={DHA_TEL_HREF} className="btn btn-navy mt-3">
+              Call {DHA_OFFICE_PHONE}
+            </a>
+          </div>
+        )}
       </section>
 
       {a.guideHref ? (

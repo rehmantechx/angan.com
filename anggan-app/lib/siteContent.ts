@@ -474,7 +474,16 @@ export function siteContentFromSettings(s: OfficeSettings): SiteContent {
   const itSeed = storedHaseeb
     ? DEFAULT_IT_TEAM.map((m) =>
         m.id === HASEEB_ID
-          ? { ...m, ...storedHaseeb, name: storedHaseeb.name || m.name, role: storedHaseeb.role || m.role }
+          ? {
+              ...m,
+              ...storedHaseeb,
+              name: storedHaseeb.name || m.name,
+              role: storedHaseeb.role || m.role,
+              // PHOTO MIGRATION 1 Jan 2027: a stored empty photo
+              // must not hide the owner-supplied seed photo. An
+              // office-set photo still wins.
+              photoUrl: storedHaseeb.photoUrl || m.photoUrl,
+            }
           : m
       )
     : DEFAULT_IT_TEAM;

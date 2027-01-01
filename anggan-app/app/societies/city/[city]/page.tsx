@@ -22,6 +22,8 @@ import { getSiteContent, cityCardSrc, projectCardSrc } from "../../../../lib/sit
 import { getListings, getProjects } from "../../../../lib/db";
 import { PhotoNameCard } from "../../../../components/PhotoNameCard";
 import { StatusBadge } from "../../../../components/StatusBadge";
+import { getDhaAuthority } from "../../../../lib/dha";
+import { DhaCard } from "../../../../components/DhaCard";
 import { formatPrice } from "../../../../lib/formatPrice";
 
 // CACHING 7 Dec 2026 (user order: site must be live and fast, full
@@ -61,6 +63,16 @@ export default async function CityPage({ params }: { params: { city: string } })
       )
     : [];
   const projects: Project[] = allProjects.filter((p) => city.projectCities.includes(p.city));
+  // DHA ENTRY 1 Jan 2027 (owner order): Browse by city shows the
+  // city DHA clearly at the top, same pictorial card as Societies.
+  const dhaSlugByCity: Record<string, string> = {
+    lahore: "lahore",
+    karachi: "karachi",
+    islamabad: "islamabad-rawalpindi",
+    rawalpindi: "islamabad-rawalpindi",
+    multan: "multan",
+  };
+  const dha = dhaSlugByCity[city.slug] ? getDhaAuthority(dhaSlugByCity[city.slug]) : undefined;
 
   return (
     <div>
@@ -71,6 +83,15 @@ export default async function CityPage({ params }: { params: { city: string } })
       </p>
       <h1 className="text-4xl sm:text-5xl font-black text-black mt-2">{city.name}</h1>
       <p className="text-gray-500 mt-2">Societies, projects and homes in {city.name}</p>
+
+      {dha ? (
+        <section aria-label={"DHA in " + city.name}>
+          <h2 className="text-2xl font-bold text-navy mt-8">DHA in {city.name}</h2>
+          <div className="grid gap-4 sm:gap-6 mt-4 sm:grid-cols-2">
+            <DhaCard a={dha} priority />
+          </div>
+        </section>
+      ) : null}
 
       {guides.length > 0 ? (
         <section aria-label={"Society guides in " + city.name}>

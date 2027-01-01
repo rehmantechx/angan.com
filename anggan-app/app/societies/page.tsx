@@ -12,6 +12,8 @@
 // gateway is the entry, the guides stay the destination.
 import { GATEWAY_CITIES } from "../../lib/cityGateway";
 import { PhotoNameCard } from "../../components/PhotoNameCard";
+import { DHA_AUTHORITIES_ORDERED } from "../../lib/dha";
+import { DhaCard } from "../../components/DhaCard";
 import Link from "next/link";
 
 // CACHING 7 Dec 2026 (user order: site must be live and fast, full
@@ -40,17 +42,31 @@ export default function SocietiesPage() {
           />
         ))}
       </div>
-      {/* DHA AREA GUIDE 31 Dec 2026 (owner order): one wide entry
-          under the city grid to the DHA hub with official maps. */}
-      <div className="mt-6 rounded-lg border border-gray-200 bg-white p-4 shadow-sm sm:flex sm:items-center sm:justify-between gap-4">
-        <div>
-          <p className="font-bold text-navy text-lg">DHA Pakistan Area Guide</p>
-          <p className="text-gray-600 text-sm mt-1">
-            All 8 DHA cities, their phases and official maps, in one place.
-          </p>
+      {/* DHA IN PAKISTAN 1 Jan 2027 (owner order): every DHA as
+          its own pictorial card in the DHA Lahore card style, in
+          the owner order Karachi (including DHA City Karachi),
+          Lahore, Islamabad-Rawalpindi, Multan, Bahawalpur,
+          Gujranwala, Peshawar, Quetta. Each card opens that
+          authority page with its phases, official maps and real
+          listings where Anngan has them. */}
+      <section id="dha" aria-label="DHA in Pakistan" className="mt-10 scroll-mt-24">
+        <h2 className="text-3xl sm:text-4xl font-black text-black">DHA in Pakistan</h2>
+        <p className="text-gray-500 mt-2">
+          Every DHA city, its phases and its official maps. Pick a DHA.
+        </p>
+        <div className="grid gap-4 sm:gap-6 mt-6 sm:grid-cols-2">
+          {DHA_AUTHORITIES_ORDERED.map((a) => (
+            <DhaCard key={a.slug} a={a} />
+          ))}
         </div>
-        <Link href="/dha" className="btn btn-red mt-3 sm:mt-0 shrink-0">Open DHA guide</Link>
-      </div>
+        <p className="mt-4 text-sm text-gray-600">
+          All 8 DHA authorities in one guide:{" "}
+          <Link href="/dha" className="text-navy font-semibold underline">
+            Open the DHA Pakistan guide
+          </Link>
+          . Call +92 3008523399 for today&apos;s availability.
+        </p>
+      </section>
     </div>
   );
 }

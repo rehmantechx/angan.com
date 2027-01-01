@@ -150,7 +150,12 @@ export const DEFAULT_IT_TEAM: TeamMember[] = [
   { id: "it-daud-lashari", name: "Daud Lashari", role: "IT Manager", photoUrl: "" },
   { id: "it-abdurrehman", name: "AbdurRehman", role: "Operational Manager", photoUrl: "" },
   { id: "it-bilal-shah", name: "Bilal Shah", role: "Technical Director", photoUrl: "" },
-  { id: "team-muhammad-haseeb", name: "Muhammad Haseeb", role: "Manager Coordination", photoUrl: "" },
+  // PHOTO 1 Jan 2027 (owner supplied): navy suit portrait,
+  // cropped head and shoulders to the IT card 4:3 frame as
+  // team-muhammad-haseeb-20270101.jpg (640x480, from the owner
+  // file Gemini_Generated_Image_697fcd1c220400aa.jpeg, face and
+  // shoulders checked by eye in the card frame).
+  { id: "team-muhammad-haseeb", name: "Muhammad Haseeb", role: "Manager Coordination", photoUrl: "/img/team-muhammad-haseeb-20270101.jpg" },
 ];
 // SALES CONTACT 31 Dec 2026 (owner order): Raja Asim, Director
 // Sales, for sales and trade inquiries on the contact page. Call
