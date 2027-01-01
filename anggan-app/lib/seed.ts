@@ -157,12 +157,14 @@ export const DEFAULT_TEAM: TeamMember[] = [
 // 4:3 frame and checked by eye. Daud 442x332 from
 // image-dfb3a1a5.png (suit, blue tie, glasses). AbdurRehman
 // 800x600 from Formal_Portrait_Under_Blue_Skies.png (black suit,
-// outdoor). Bilal Shah picture was not supplied, so his card
-// keeps clean initials until the office uploads one.
+// outdoor). Bilal Shah third, 800x600 from
+// Professional_Office_Portrait.png (black suit, office), crop
+// x=78, y=10, 1000x750 resized, full hair, face, chin, neck and
+// both shoulders checked by eye in the card frame.
 export const DEFAULT_IT_TEAM: TeamMember[] = [
   { id: "it-daud-lashari", name: "Daud Lashari", role: "IT Manager", photoUrl: "/img/team-daud-lashari-20270101.jpg" },
   { id: "it-abdurrehman", name: "AbdurRehman", role: "Operational Manager", photoUrl: "/img/team-abdurrehman-20270101.jpg" },
-  { id: "it-bilal-shah", name: "Bilal Shah", role: "Technical Director", photoUrl: "" },
+  { id: "it-bilal-shah", name: "Bilal Shah", role: "Technical Director", photoUrl: "/img/team-bilal-shah-20270101.jpg" },
   // PHOTO 1 Jan 2027 (owner supplied): navy suit portrait,
   // cropped head and shoulders to the IT card 4:3 frame as
   // team-muhammad-haseeb-20270101.jpg (640x480, from the owner

@@ -170,8 +170,8 @@ export default function AboutPage() {
 
       {/* IT TEAM 31 Dec 2026 (owner order): separate sub-team
           below the main team, smaller cards, narrower grid.
-          Owner photos added 1 Jan 2027 for Daud and AbdurRehman;
-          Bilal Shah keeps initials, no picture supplied yet. */}
+          Owner photos added 1 Jan 2027 for Daud, AbdurRehman
+          and Bilal Shah, third card, Technical Director. */}
       <h2 className="text-xl font-bold text-navy mt-12">IT Team</h2>
       <p className="text-gray-600 text-sm mt-1 max-w-3xl">The IT team behind the Anngan website.</p>
       <div className="grid gap-4 mt-4 sm:grid-cols-2 lg:grid-cols-4 max-w-4xl">
